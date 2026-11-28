@@ -11,6 +11,7 @@ return [
     'suspended' => 'The ad was suspended.',
     'reinstated' => 'The ad was reinstated.',
     'category_moved' => 'The ad was moved to another category.',
+    'moved_to_package' => 'The ad moved into the package; its duration now follows the subscription.',
     'event_recorded' => 'Event recorded.',
 
     'no_free_allowance' => 'No free ads are left this month.',

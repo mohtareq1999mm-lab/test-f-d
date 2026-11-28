@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\MyAdResource;
 use App\Models\Ad;
 use App\Models\Category;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Ads\AdFieldValidator;
 use App\Services\Ads\AdService;
@@ -115,6 +116,34 @@ class MyAdController extends Controller
         return response()->json([
             'data' => new MyAdResource($resumed->load(['category', 'location', 'approvedContent', 'pendingContent'])),
             'message' => __('ads.resumed'),
+        ]);
+    }
+
+    /**
+     * Moving a free ad into a package asks for confirmation on the screen,
+     * because the subscription may start now: that is the client's job, and
+     * this endpoint does the move it confirmed.
+     */
+    public function moveToPackage(Request $request, Ad $ad): JsonResponse
+    {
+        $this->ensureOwner($request, $ad);
+
+        $data = $request->validate([
+            'subscription_id' => [
+                'nullable', 'integer',
+                Rule::exists('subscriptions', 'id')->where('user_id', $request->user()->getKey()),
+            ],
+        ]);
+
+        $subscription = isset($data['subscription_id'])
+            ? Subscription::query()->forUser($request->user()->getKey())->findOrFail($data['subscription_id'])
+            : null;
+
+        $moved = $this->ads->moveToPackage($ad, $subscription, $request->user());
+
+        return response()->json([
+            'data' => new MyAdResource($moved->load(['category', 'location', 'approvedContent', 'pendingContent'])),
+            'message' => __('ads.moved_to_package'),
         ]);
     }
 
