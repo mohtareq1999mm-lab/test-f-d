@@ -16,3 +16,19 @@ use Tests\TestCase;
 uses(TestCase::class, RefreshDatabase::class)->in('Feature');
 
 uses(TestCase::class)->in('Unit');
+
+/*
+|--------------------------------------------------------------------------
+| Helpers
+|--------------------------------------------------------------------------
+|
+| A test runs several HTTP requests inside one process, while a real request
+| always starts from a fresh container. Resetting the guards between requests
+| keeps the second request honest about what the database now says.
+|
+*/
+
+function forgetGuards(): void
+{
+    app('auth')->forgetGuards();
+}

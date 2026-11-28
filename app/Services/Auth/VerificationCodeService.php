@@ -9,6 +9,7 @@ use App\Exceptions\Auth\InvalidCodeException;
 use App\Exceptions\Auth\TooManyCodeRequestsException;
 use App\Models\User;
 use App\Models\VerificationCode;
+use App\Notifications\ResetPasswordCode;
 use App\Notifications\VerifyEmailCode;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -105,6 +106,7 @@ class VerificationCodeService
     {
         $user->notify(match ($purpose) {
             VerificationPurpose::EmailVerification => new VerifyEmailCode($code),
+            VerificationPurpose::PasswordReset => new ResetPasswordCode($code),
         });
     }
 
