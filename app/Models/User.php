@@ -84,4 +84,15 @@ class User extends Authenticatable implements JWTSubject
     {
         return ['ver' => $this->token_version];
     }
+
+    /**
+     * Layout direction for the language this user reads the platform in.
+     */
+    public function direction(): string
+    {
+        return config(
+            'ads.directions.'.($this->locale ?? config('ads.default_locale')),
+            'ltr',
+        );
+    }
 }

@@ -63,7 +63,8 @@ it('lets a user switch language at any time', function () {
         ->assertOk()
         ->assertJsonPath('data.locale', 'en');
 
-    expect($user->refresh()->locale)->toBe('en');
+    expect($user->refresh()->locale)->toBe('en')
+        ->and($user->direction())->toBe('ltr');
 });
 
 it('refuses a language the platform does not ship', function () {

@@ -24,6 +24,10 @@ class UserResource extends JsonResource
             'area' => $this->area,
             'status' => $this->status->value,
             'locale' => $this->locale,
+            'direction' => config(
+                'ads.directions.'.($this->locale ?? config('ads.default_locale')),
+                'ltr',
+            ),
             'email_verified_at' => $this->email_verified_at?->toIso8601String(),
             'terms_version' => $this->terms_version,
             'terms_accepted_at' => $this->terms_accepted_at?->toIso8601String(),

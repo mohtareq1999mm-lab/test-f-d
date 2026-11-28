@@ -28,6 +28,9 @@ return [
 
     'locales' => ['ar', 'en'],
 
+    // Layout direction per language, so every client screen reads the same way.
+    'directions' => ['ar' => 'rtl', 'en' => 'ltr'],
+
     'default_locale' => 'ar',
 
     'fallback_locale' => 'ar',
