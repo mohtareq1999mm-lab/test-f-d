@@ -116,6 +116,7 @@ Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'us
     Route::get('packages', [AdminPackageController::class, 'index'])->middleware('permission:packages.manage');
     Route::post('packages', [AdminPackageController::class, 'store'])->middleware('permission:packages.manage');
     Route::patch('packages/{package}', [AdminPackageController::class, 'update'])->middleware('permission:packages.manage');
+    Route::post('packages/{package}/grant', [AdminPackageController::class, 'grant'])->middleware('permission:packages.manage');
 
     Route::get('ads', [AdminAdController::class, 'index'])->middleware('permission:ads.manage');
     Route::post('ads/{ad}/approve', [AdminAdController::class, 'approve'])->middleware('permission:ads.manage');

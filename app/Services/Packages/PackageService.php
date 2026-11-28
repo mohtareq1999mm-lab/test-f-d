@@ -75,12 +75,19 @@ class PackageService
             'ads_count' => $package->ads_count,
             'period_days' => $package->period_days,
             'is_active' => $package->is_active,
+            'auto_grant' => $package->auto_grant,
         ];
 
         return DB::transaction(function () use ($package, $data, $admin, $old) {
+            // Handing a package to every new registration only makes sense for
+            // the free one; a paid package is bought, not switched on.
+            if (array_key_exists('auto_grant', $data) && (bool) $data['auto_grant'] && ! $package->is_free) {
+                throw ValidationException::withMessages(['auto_grant' => __('packages.auto_grant_only_free')]);
+            }
+
             $package->fill(collect($data)->only([
                 'name', 'slug', 'price', 'ads_count', 'period_days', 'home_ads_count',
-                'top_of_category', 'related_ads', 'is_active', 'position',
+                'top_of_category', 'related_ads', 'is_active', 'auto_grant', 'position',
             ])->all());
 
             if (array_key_exists('price', $data)) {
@@ -114,6 +121,7 @@ class PackageService
                 'ads_count' => $package->ads_count,
                 'period_days' => $package->period_days,
                 'is_active' => $package->is_active,
+                'auto_grant' => $package->auto_grant,
             ], $admin);
 
             return $package->refresh()->load(['slots', 'categories']);
