@@ -18,6 +18,10 @@
 - **Idempotent:** الـunique index على `(grant_id, user_id)` معناه إن نفس العملية
   ما توصلش لنفس المستخدم مرتين، فلو الـjob اتكرر مفيش اشتراك زيادة. وضغطة تانية
   والعملية لسه شغالة بترجع `422` (`packages.grant_running`) بدل ما تدخل وراها.
+- **عملية واقفة:** لو الـjobs وقعت والعملية فضلت `running`، الأدمن بيبعت
+  `force: true` مع الضغطة الجديدة: العملية القديمة بتتحول `abandoned` والـchunks
+  بتاعتها بتتجاهل نفسها، والجديدة بتبدأ. بيتسجل `package.grant_abandoned` في
+  الـaudit.
 - الباقة المدفوعة مش بتتمنح لكل الناس (`packages.grant_only_free`) — الفردي ليه
   هدية الأدمن E4-07.
 - Audit: `package.grant_started` مرة، و`subscription.granted` / `subscription.renewed`
