@@ -16,6 +16,7 @@ use App\Notifications\AdReinstated;
 use App\Notifications\AdRejected;
 use App\Notifications\AdSuspended;
 use App\Services\Audit\AuditLogger;
+use App\Services\Packages\SubscriptionService;
 use App\Support\Ads\AdSlug;
 use App\Support\Categories\CategoryFieldResolver;
 use App\Support\Time\BusinessClock;
@@ -40,6 +41,7 @@ class AdService
         private readonly CategoryFieldResolver $fields,
         private readonly AdSlug $slugs,
         private readonly BusinessClock $clock,
+        private readonly SubscriptionService $subscriptions,
     ) {}
 
     /**
@@ -52,29 +54,45 @@ class AdService
 
         $funding = AdFunding::tryFrom((string) ($data['funding'] ?? AdFunding::Free->value)) ?? AdFunding::Free;
 
+        $subscription = null;
+        $slot = null;
+
         if ($funding === AdFunding::Package) {
-            // Subscriptions arrive in Epic 4; until then an ad is a free ad.
-            throw ValidationException::withMessages(['funding' => __('ads.package_not_available')]);
+            // A paid ad takes a place under a subscription that still has ads
+            // and that opens this category.
+            $subscription = $this->subscriptions->usableFor($owner, $category);
+            $slot = $subscription === null ? null : $this->subscriptions->nextSlot($subscription);
+
+            if ($subscription === null || $slot === null) {
+                throw ValidationException::withMessages(['funding' => __('packages.no_subscription')]);
+            }
+        } elseif ($category->isRestrictedBranch()) {
+            // A restricted category is open to subscribers only.
+            throw ValidationException::withMessages(['category_id' => __('packages.restricted_category')]);
         }
 
-        if (! $this->allowance->canTake($owner)) {
+        if ($funding === AdFunding::Free && ! $this->allowance->canTake($owner)) {
             throw ValidationException::withMessages(['funding' => __('ads.no_free_allowance')]);
         }
 
-        return DB::transaction(function () use ($owner, $data, $files, $category) {
+        return DB::transaction(function () use ($owner, $data, $files, $category, $funding, $subscription, $slot) {
             $ad = Ad::create([
                 'user_id' => $owner->getKey(),
+                'subscription_id' => $subscription?->getKey(),
+                'package_slot_id' => $slot?->getKey(),
                 'category_id' => $category->getKey(),
                 'location_id' => $data['location_id'] ?? null,
                 'status' => AdStatus::Pending,
-                'funding_source' => AdFunding::Free,
+                'funding_source' => $funding,
                 'contact_whatsapp' => (bool) ($data['contact_whatsapp'] ?? false),
                 'contact_phone' => (bool) ($data['contact_phone'] ?? false),
                 'whatsapp_number' => $data['whatsapp_number'] ?? null,
                 'phone_number' => $data['phone_number'] ?? null,
             ]);
 
-            $this->allowance->take($ad);
+            if ($funding === AdFunding::Free) {
+                $this->allowance->take($ad);
+            }
 
             $content = $this->writeContent($ad, $category, $data, $files);
 
@@ -83,7 +101,7 @@ class AdService
             $this->audit->record('ad.created', $ad, [], [
                 'status' => AdStatus::Pending->value,
                 'category_id' => $ad->category_id,
-                'funding' => AdFunding::Free->value,
+                'funding' => $funding->value,
             ], $owner);
 
             return $ad->refresh();
@@ -177,6 +195,10 @@ class AdService
                 'status' => AdStatus::Live->value,
                 'version' => $content->version,
             ], $admin);
+
+            // A paid ad that goes live starts its subscription: the period
+            // runs from here, not from the payment.
+            $this->subscriptions->startForAd($ad->refresh());
 
             $ad->user->notify(new AdApproved($ad));
 

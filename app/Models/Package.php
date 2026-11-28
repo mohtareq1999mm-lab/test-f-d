@@ -49,6 +49,31 @@ class Package extends Model
         return $this->hasMany(Subscription::class);
     }
 
+    /**
+     * Whether this package opens the given category: it must list the category
+     * itself or one of its ancestors (the tree is open depth).
+     */
+    public function unlocks(Category $category): bool
+    {
+        $unlocked = $this->categories->pluck('id')->all();
+
+        if ($unlocked === []) {
+            return false;
+        }
+
+        $node = $category;
+
+        while ($node !== null) {
+            if (in_array($node->getKey(), $unlocked, true)) {
+                return true;
+            }
+
+            $node = $node->parent;
+        }
+
+        return false;
+    }
+
     public function scopeOnSale(Builder $query): Builder
     {
         return $query->where('is_active', true)->orderBy('position');

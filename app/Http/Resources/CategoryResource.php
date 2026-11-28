@@ -24,6 +24,7 @@ class CategoryResource extends JsonResource
             'slug' => $this->slug,
             'position' => $this->position,
             'is_hidden' => $this->is_hidden,
+            'is_restricted' => (bool) $this->is_restricted,
             'children' => CategoryResource::collection($this->loadedChildren()),
         ];
     }

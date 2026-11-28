@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\AdFunding;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MyAdResource;
 use App\Models\Ad;
 use App\Models\Category;
+use App\Models\User;
 use App\Services\Ads\AdFieldValidator;
 use App\Services\Ads\AdService;
 use App\Services\Ads\FreeAllowance;
+use App\Services\Packages\SubscriptionService;
 use App\Services\Settings\SettingService;
 use App\Support\Categories\CategoryFieldResolver;
 use App\Support\Media\MediaLimits;
@@ -27,6 +30,7 @@ class MyAdController extends Controller
         private readonly AdFieldValidator $validator,
         private readonly FreeAllowance $allowance,
         private readonly CategoryFieldResolver $fields,
+        private readonly SubscriptionService $subscriptions,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -58,7 +62,10 @@ class MyAdController extends Controller
 
         $category = Category::query()->findOrFail($chosen['category_id']);
 
-        $data = $request->validate($this->validator->rules($category, $this->limits()));
+        $data = $request->validate($this->validator->rules(
+            $category,
+            $this->limitsFor($request->user(), $category, $request->input('funding')),
+        ));
 
         $ad = $this->ads->create($request->user(), $data, $this->files($request, $category));
 
@@ -74,7 +81,10 @@ class MyAdController extends Controller
 
         $category = $ad->category;
 
-        $data = $request->validate($this->validator->rules($category, $this->limits()));
+        $data = $request->validate($this->validator->rules(
+            $category,
+            $ad->packageSlot?->limits() ?? $this->limitsFor($request->user(), $category, $ad->funding_source->value),
+        ));
 
         $updated = $this->ads->submitEdit($ad, $data, $this->files($request, $category), $request->user());
 
@@ -128,11 +138,20 @@ class MyAdController extends Controller
     }
 
     /**
-     * Until packages carry their own slots (Epic 4), an ad's media limits are the
-     * platform defaults.
+     * A paid ad is built under the limits of the package slot it takes; a free
+     * ad uses the platform defaults until the free package carries its own.
      */
-    private function limits(): MediaLimits
+    private function limitsFor(?User $user, Category $category, mixed $funding): MediaLimits
     {
+        if ($user !== null && AdFunding::tryFrom((string) $funding) === AdFunding::Package) {
+            $subscription = $this->subscriptions->usableFor($user, $category);
+            $slot = $subscription === null ? null : $this->subscriptions->nextSlot($subscription);
+
+            if ($slot !== null) {
+                return $slot->limits();
+            }
+        }
+
         return MediaLimits::fromSettings(app(SettingService::class));
     }
 

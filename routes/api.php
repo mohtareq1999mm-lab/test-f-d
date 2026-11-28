@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\LocationController;
 use App\Http\Controllers\Api\V1\MyAdController;
 use App\Http\Controllers\Api\V1\PackageController;
+use App\Http\Controllers\Api\V1\SubscriptionController;
 use App\Support\Admin\AdminPermissions;
 use Illuminate\Support\Facades\Route;
 
@@ -58,6 +59,7 @@ Route::middleware(['auth:api', 'active', 'session.current', 'user.locale'])->gro
     Route::get('ads/{ad}/contact', [AdContactController::class, 'show']);
     Route::post('ads/{ad}/contact-events', [AdContactController::class, 'store']);
 
+    Route::get('my/subscriptions', [SubscriptionController::class, 'index']);
     Route::get('my/ads/allowance', [MyAdController::class, 'allowance']);
     Route::get('my/ads', [MyAdController::class, 'index']);
     Route::post('my/ads', [MyAdController::class, 'store']);

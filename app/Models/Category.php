@@ -27,7 +27,7 @@ class Category extends Model implements Sortable
     ];
 
     protected $fillable = [
-        'parent_id', 'name', 'slug', 'position', 'is_hidden', 'hidden_at',
+        'parent_id', 'name', 'slug', 'position', 'is_hidden', 'hidden_at', 'is_restricted',
     ];
 
     protected function casts(): array
@@ -35,6 +35,7 @@ class Category extends Model implements Sortable
         return [
             'name' => 'array',
             'is_hidden' => 'boolean',
+            'is_restricted' => 'boolean',
             'hidden_at' => 'datetime',
             'position' => 'integer',
         ];
@@ -53,5 +54,24 @@ class Category extends Model implements Sortable
     public function buildSortQuery()
     {
         return static::query()->where('parent_id', $this->parent_id);
+    }
+
+    /**
+     * A restricted category closes its whole branch: the Admin marks the top
+     * of it and every child follows.
+     */
+    public function isRestrictedBranch(): bool
+    {
+        $node = $this;
+
+        while ($node !== null) {
+            if ($node->is_restricted) {
+                return true;
+            }
+
+            $node = $node->parent;
+        }
+
+        return false;
     }
 }
