@@ -32,3 +32,18 @@ function forgetGuards(): void
 {
     app('auth')->forgetGuards();
 }
+
+/*
+|--------------------------------------------------------------------------
+| Admin requests
+|--------------------------------------------------------------------------
+|
+| The admin endpoints all authenticate with a JWT, so the tests share one
+| header builder instead of repeating the bearer string.
+|
+*/
+
+function asAdmin(string $token): array
+{
+    return ['Authorization' => "Bearer {$token}"];
+}

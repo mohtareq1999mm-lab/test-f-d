@@ -32,6 +32,13 @@ class UpdateProfileRequest extends FormRequest
                 Rule::unique('users', 'mobile')->ignore($this->user()?->getKey()),
             ],
             'area' => ['required', 'string', 'max:100'],
+            'location_id' => [
+                'sometimes',
+                'nullable',
+                'integer',
+                // Only an area is a place an account can pick: it must have a parent.
+                Rule::exists('locations', 'id')->whereNotNull('parent_id'),
+            ],
             'name' => ['sometimes', 'nullable', 'string', 'max:255'],
         ];
     }

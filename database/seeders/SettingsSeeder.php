@@ -16,6 +16,7 @@ class SettingsSeeder extends Seeder
             ['key' => 'placement.category_top_hours', 'value' => 24, 'type' => 'integer', 'group' => 'placement'],
             ['key' => 'content.media_max_images', 'value' => 10, 'type' => 'integer', 'group' => 'content'],
             ['key' => 'content.media_max_video_mb', 'value' => 50, 'type' => 'integer', 'group' => 'content'],
+            ['key' => 'content.media_max_image_kb', 'value' => 5120, 'type' => 'integer', 'group' => 'content'],
             ['key' => 'payments.invoice_signature_path', 'value' => null, 'type' => 'string', 'group' => 'payments'],
             ['key' => 'packages.free_ad_quota', 'value' => 5, 'type' => 'integer', 'group' => 'packages'],
             ['key' => 'general.currency', 'value' => 'EGP', 'type' => 'string', 'group' => 'general'],

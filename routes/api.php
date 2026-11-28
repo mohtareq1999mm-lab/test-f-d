@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
+use App\Http\Controllers\Api\V1\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\V1\Admin\CategoryFieldController as AdminCategoryFieldController;
+use App\Http\Controllers\Api\V1\Admin\FieldTypeController as AdminFieldTypeController;
+use App\Http\Controllers\Api\V1\Admin\LocationController as AdminLocationController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Admin\UserController;
@@ -10,6 +14,8 @@ use App\Http\Controllers\Api\V1\Auth\MeController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
+use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\LocationController;
 use App\Support\Admin\AdminPermissions;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +48,10 @@ Route::middleware(['auth:api', 'active', 'session.current', 'user.locale'])->gro
     Route::patch('me/password', [MeController::class, 'changePassword']);
 });
 
+Route::get('categories', [CategoryController::class, 'index']);
+Route::get('categories/{category}/form', [CategoryController::class, 'form']);
+Route::get('locations', [LocationController::class, 'index']);
+
 Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'user.locale'])->group(function (): void {
     Route::get('roles', [RoleController::class, 'index'])->middleware('permission:roles.manage');
     Route::post('roles', [RoleController::class, 'store'])->middleware('permission:roles.manage');
@@ -58,4 +68,21 @@ Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'us
     Route::patch('settings/{setting}', [SettingController::class, 'update'])->middleware('permission:settings.manage');
 
     Route::get('audit-logs', [AuditLogController::class, 'index'])->middleware('permission:audit.view');
+
+    Route::get('categories', [AdminCategoryController::class, 'index'])->middleware('permission:content.manage');
+    Route::post('categories', [AdminCategoryController::class, 'store'])->middleware('permission:content.manage');
+    Route::post('categories/reorder', [AdminCategoryController::class, 'reorder'])->middleware('permission:content.manage');
+    Route::patch('categories/{category}', [AdminCategoryController::class, 'update'])->middleware('permission:content.manage');
+    Route::delete('categories/{category}', [AdminCategoryController::class, 'destroy'])->middleware('permission:content.manage');
+
+    Route::get('field-types', [AdminFieldTypeController::class, 'index'])->middleware('permission:content.manage');
+    Route::post('categories/{category}/fields', [AdminCategoryFieldController::class, 'store'])->middleware('permission:content.manage');
+    Route::patch('category-fields/{field}', [AdminCategoryFieldController::class, 'update'])->middleware('permission:content.manage');
+    Route::delete('category-fields/{field}', [AdminCategoryFieldController::class, 'destroy'])->middleware('permission:content.manage');
+
+    Route::get('locations', [AdminLocationController::class, 'index'])->middleware('permission:content.manage');
+    Route::post('locations', [AdminLocationController::class, 'store'])->middleware('permission:content.manage');
+    Route::post('locations/reorder', [AdminLocationController::class, 'reorder'])->middleware('permission:content.manage');
+    Route::patch('locations/{location}', [AdminLocationController::class, 'update'])->middleware('permission:content.manage');
+    Route::delete('locations/{location}', [AdminLocationController::class, 'destroy'])->middleware('permission:content.manage');
 });

@@ -24,7 +24,7 @@ class MeController extends Controller
     {
         $user = $request->user();
 
-        $user->forceFill($request->safe()->only(['mobile', 'area', 'name']))->save();
+        $user->forceFill($request->safe()->only(['mobile', 'area', 'location_id', 'name']))->save();
 
         return response()->json([
             'data' => new UserResource($user->refresh()),
