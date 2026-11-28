@@ -2,8 +2,8 @@
 
 use App\Models\Ad;
 use App\Models\AdContent;
+use App\Models\Package;
 use App\Models\User;
-use App\Services\Settings\SettingService;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;
@@ -73,7 +73,10 @@ it('refuses an ad without the required answers', function () {
 });
 
 it('refuses more images than the ad allows', function () {
-    app(SettingService::class)->set('content.media_max_images', 2);
+    // A free ad is built on the free package's first slot, so that is where the
+    // Admin sets how many images an ad may carry.
+    Package::query()->where('is_free', true)->firstOrFail()
+        ->slots()->where('position', 1)->update(['max_images' => 2]);
 
     $payload = adPayload($this->category);
     $payload['images'] = [
@@ -89,7 +92,8 @@ it('refuses more images than the ad allows', function () {
 });
 
 it('refuses an image larger than the ad allows', function () {
-    app(SettingService::class)->set('content.media_max_image_kb', 512);
+    Package::query()->where('is_free', true)->firstOrFail()
+        ->slots()->where('position', 1)->update(['max_image_kb' => 512]);
 
     $payload = adPayload($this->category);
     $payload['images'] = [UploadedFile::fake()->create('big.jpg', 2048, 'image/jpeg')];

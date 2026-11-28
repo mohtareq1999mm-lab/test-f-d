@@ -172,7 +172,19 @@ class MyAdController extends Controller
      */
     private function limitsFor(?User $user, Category $category, mixed $funding): MediaLimits
     {
-        if ($user !== null && AdFunding::tryFrom((string) $funding) === AdFunding::Package) {
+        // No funding in the request means a free ad, the same default the
+        // service takes.
+        $funding = AdFunding::tryFrom((string) $funding) ?? AdFunding::Free;
+
+        if ($user !== null && $funding === AdFunding::Free) {
+            $slot = $this->allowance->nextSlot($user);
+
+            if ($slot !== null) {
+                return $slot->limits();
+            }
+        }
+
+        if ($user !== null && $funding === AdFunding::Package) {
             $subscription = $this->subscriptions->usableFor($user, $category);
             $slot = $subscription === null ? null : $this->subscriptions->nextSlot($subscription);
 

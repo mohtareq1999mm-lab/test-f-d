@@ -77,11 +77,15 @@ class AdService
             throw ValidationException::withMessages(['funding' => __('ads.no_free_allowance')]);
         }
 
-        return DB::transaction(function () use ($owner, $data, $files, $category, $funding, $subscription, $slot) {
+        // A free ad is built on the free package's slot too, so the Admin edits
+        // its media limits in the same place as the allowance numbers.
+        $freeSlot = $funding === AdFunding::Free ? $this->allowance->nextSlot($owner) : null;
+
+        return DB::transaction(function () use ($owner, $data, $files, $category, $funding, $subscription, $slot, $freeSlot) {
             $ad = Ad::create([
                 'user_id' => $owner->getKey(),
                 'subscription_id' => $subscription?->getKey(),
-                'package_slot_id' => $slot?->getKey(),
+                'package_slot_id' => ($slot ?? $freeSlot)?->getKey(),
                 'category_id' => $category->getKey(),
                 'location_id' => $data['location_id'] ?? null,
                 'status' => AdStatus::Pending,

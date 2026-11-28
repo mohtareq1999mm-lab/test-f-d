@@ -10,4 +10,7 @@ enum GrantStatus: string
     case Queued = 'queued';
     case Running = 'running';
     case Completed = 'completed';
+
+    /** A run the Admin abandoned with a forced new one; its chunks stop. */
+    case Abandoned = 'abandoned';
 }

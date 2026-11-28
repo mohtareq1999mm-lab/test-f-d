@@ -33,7 +33,7 @@ class GrantFreePackageChunk implements ShouldQueue
     {
         $grant = PackageGrant::query()->with('package')->find($this->grantId);
 
-        if ($grant === null || $grant->package === null) {
+        if ($grant === null || $grant->package === null || $grant->status === GrantStatus::Abandoned) {
             return;
         }
 

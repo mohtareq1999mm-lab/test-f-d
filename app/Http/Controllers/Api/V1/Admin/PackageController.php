@@ -59,7 +59,11 @@ class PackageController extends Controller
      */
     public function grant(Request $request, Package $package): JsonResponse
     {
-        $grant = $this->grants->start($package, $request->user());
+        $data = $request->validate([
+            'force' => ['sometimes', 'boolean'],
+        ]);
+
+        $grant = $this->grants->start($package, $request->user(), (bool) ($data['force'] ?? false));
 
         return response()->json([
             'data' => [

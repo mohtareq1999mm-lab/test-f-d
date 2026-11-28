@@ -6,6 +6,7 @@ use App\Enums\AdFunding;
 use App\Enums\AdStatus;
 use App\Models\Ad;
 use App\Models\Package;
+use App\Models\PackageSlot;
 use App\Models\User;
 use App\Services\Settings\SettingService;
 use App\Support\Time\BusinessClock;
@@ -48,6 +49,30 @@ class FreeAllowance
     {
         return $this->freePackage()?->period_days
             ?? (int) $this->settings->get('packages.free_ad_days', 30);
+    }
+
+    /**
+     * The free package slot a free ad is built on. The place it takes decides
+     * the slot, so a package whose slots carry different media limits still
+     * gives each free ad its own limits.
+     */
+    public function nextSlot(User $user, ?CarbonInterface $at = null): ?PackageSlot
+    {
+        $package = $this->freePackage();
+
+        if ($package === null) {
+            return null;
+        }
+
+        $slots = $package->slots()->orderBy('position')->get();
+
+        if ($slots->isEmpty()) {
+            return null;
+        }
+
+        $position = $this->used($user, $at) + 1;
+
+        return $slots->firstWhere('position', $position) ?? $slots->last();
     }
 
     public function renewsMonthly(): bool

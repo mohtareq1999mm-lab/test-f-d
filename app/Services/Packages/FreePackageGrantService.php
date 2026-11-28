@@ -39,7 +39,7 @@ class FreePackageGrantService
      * Starts a run for the users registered right now. The users are granted in
      * chunks by queued jobs, so a large table never runs inside the request.
      */
-    public function start(Package $package, User $admin): PackageGrant
+    public function start(Package $package, User $admin, bool $force = false): PackageGrant
     {
         if (! $package->is_free) {
             throw ValidationException::withMessages(['package' => __('packages.grant_only_free')]);
@@ -48,12 +48,25 @@ class FreePackageGrantService
         $running = PackageGrant::query()
             ->where('package_id', $package->getKey())
             ->whereIn('status', [GrantStatus::Queued, GrantStatus::Running])
-            ->exists();
+            ->get();
 
         // A second click while the first run is still going would hand out two
-        // subscriptions, so it is refused instead of queued behind it.
-        if ($running) {
+        // subscriptions, so it is refused instead of queued behind it. A stuck
+        // run can be abandoned on purpose, and its chunks then stop.
+        if ($running->isNotEmpty() && ! $force) {
             throw ValidationException::withMessages(['package' => __('packages.grant_running')]);
+        }
+
+        foreach ($running as $abandoned) {
+            $abandoned->forceFill([
+                'status' => GrantStatus::Abandoned,
+                'finished_at' => now(),
+            ])->save();
+
+            $this->audit->record('package.grant_abandoned', $abandoned, [], [
+                'granted_count' => $abandoned->granted_count,
+                'total_users' => $abandoned->total_users,
+            ], $admin);
         }
 
         $grant = PackageGrant::create([
@@ -96,9 +109,20 @@ class FreePackageGrantService
                 ->lockForUpdate()
                 ->first();
 
-            $live = $current !== null && $current->ends_at !== null && $current->ends_at->isFuture();
+            // A subscription that is paid for and waiting for its first ad has
+            // no end date yet. Granting the same package again would leave the
+            // user holding two of it, so the grant is skipped and said so.
+            if ($current !== null && $current->ends_at === null) {
+                $this->audit->record('subscription.grant_skipped', $current, [], [
+                    'package_id' => $package->getKey(),
+                    'grant_id' => $grant?->getKey(),
+                    'reason' => 'already holds this package',
+                ], $actor);
 
-            if ($live) {
+                return null;
+            }
+
+            if ($current !== null) {
                 // A registration is granted once; a retried job must not keep
                 // pushing the end date out.
                 if ($grant === null && $current->note === self::AUTO_NOTE) {
@@ -107,8 +131,13 @@ class FreePackageGrantService
 
                 $old = ['ends_at' => $current->ends_at?->toIso8601String()];
 
+                // A period that already ran out is renewed from now, not from
+                // its old end, so the user gets the whole period again.
+                $from = $current->ends_at->isFuture() ? $current->ends_at : $this->clock->now();
+
                 $current->forceFill([
-                    'ends_at' => $current->periodEndFrom($current->ends_at, $this->clock),
+                    'status' => SubscriptionStatus::Active,
+                    'ends_at' => $current->periodEndFrom($from, $this->clock),
                     'grant_id' => $grant?->getKey() ?? $current->grant_id,
                     'granted_by' => $actor?->getKey() ?? $current->granted_by,
                 ])->save();

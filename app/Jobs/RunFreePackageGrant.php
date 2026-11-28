@@ -26,7 +26,7 @@ class RunFreePackageGrant implements ShouldQueue
     {
         $grant = PackageGrant::query()->find($this->grantId);
 
-        if ($grant === null || $grant->isFinished()) {
+        if ($grant === null || $grant->isFinished() || $grant->status === GrantStatus::Abandoned) {
             return;
         }
 

@@ -1,11 +1,13 @@
 <?php
 
+use App\Models\Ad;
 use App\Models\Package;
 use App\Models\User;
 use App\Services\Ads\FreeAllowance;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 /*
@@ -38,6 +40,32 @@ it('ships with one free package carrying the allowance numbers', function () {
         ->and($free->ads_count)->toBe(5)
         ->and($free->period_days)->toBe(30)
         ->and($free->slots()->count())->toBe(5);
+});
+
+it('builds a free ad on the free package slot limits', function () {
+    $free = Package::query()->free()->firstOrFail();
+
+    $free->slots()->where('position', 1)->update(['max_images' => 1]);
+
+    $payload = adPayload($this->category);
+    $payload['images'] = [
+        UploadedFile::fake()->create('a.jpg', 50, 'image/jpeg'),
+        UploadedFile::fake()->create('b.jpg', 50, 'image/jpeg'),
+    ];
+
+    withAuth(authHeaders(User::factory()->create()))
+        ->post('/api/v1/my/ads', $payload)
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('images');
+
+    $owner = User::factory()->create();
+    $ok = adPayload($this->category);
+    $ok['images'] = [UploadedFile::fake()->create('a.jpg', 50, 'image/jpeg')];
+
+    withAuth(authHeaders($owner))->post('/api/v1/my/ads', $ok)->assertCreated();
+
+    expect(Ad::query()->latest('id')->firstOrFail()->package_slot_id)
+        ->toBe($free->slots()->where('position', 1)->value('id'));
 });
 
 it('reads the allowance from the free package', function () {

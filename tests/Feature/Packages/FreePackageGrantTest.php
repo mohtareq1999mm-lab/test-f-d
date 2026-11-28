@@ -181,6 +181,62 @@ it('does not extend the same registration twice when the job is retried', functi
         ->and($subscription->first()->ends_at->equalTo($endsAt))->toBeTrue();
 });
 
+it('skips a user who already holds the package and has not started it', function () {
+    $user = User::factory()->create();
+
+    $paid = adSubscription($user, $this->free);
+
+    withAuth($this->adminHeaders)->postJson("/api/v1/admin/packages/{$this->free->getKey()}/grant")->assertStatus(202);
+
+    $subscriptions = Subscription::query()->where('user_id', $user->getKey())->get();
+
+    expect($subscriptions)->toHaveCount(1)
+        ->and($subscriptions->first()->getKey())->toBe($paid->getKey())
+        ->and($subscriptions->first()->status)->toBe(SubscriptionStatus::Approved);
+
+    $this->assertDatabaseHas('audit_logs', ['action' => 'subscription.grant_skipped']);
+});
+
+it('renews a period that already ran out from now', function () {
+    $user = User::factory()->create();
+
+    $old = adSubscription($user, $this->free);
+    $old->forceFill([
+        'status' => SubscriptionStatus::Active,
+        'starts_at' => now()->subDays(40),
+        'ends_at' => now()->subDays(10),
+    ])->save();
+
+    withAuth($this->adminHeaders)->postJson("/api/v1/admin/packages/{$this->free->getKey()}/grant")->assertStatus(202);
+
+    $renewed = $old->refresh();
+
+    expect($renewed->status)->toBe(SubscriptionStatus::Active)
+        ->and($renewed->ends_at->isFuture())->toBeTrue();
+});
+
+it('abandons a stuck run when the admin forces a new one', function () {
+    Queue::fake();
+
+    $user = User::factory()->create();
+
+    withAuth($this->adminHeaders)->postJson("/api/v1/admin/packages/{$this->free->getKey()}/grant")->assertStatus(202);
+
+    $stuck = PackageGrant::query()->latest('id')->firstOrFail();
+
+    withAuth($this->adminHeaders)
+        ->postJson("/api/v1/admin/packages/{$this->free->getKey()}/grant", ['force' => true])
+        ->assertStatus(202);
+
+    expect($stuck->refresh()->status)->toBe(GrantStatus::Abandoned);
+
+    // The abandoned run's chunks stop instead of granting behind the new run.
+    (new GrantFreePackageChunk($stuck->getKey(), [$user->getKey()]))
+        ->handle(app(FreePackageGrantService::class));
+
+    expect(freeSubscriptionsOf($user))->toBe(0);
+});
+
 it('refuses granting a paid package to everyone', function () {
     $paid = adPackage();
 
