@@ -12,8 +12,9 @@
 
 **الجدول `category_fields`:** `category_id`, `field_type_id`, `key`, `label` (JSON),
 `placeholder` (JSON, nullable), `is_required`, `is_filterable`, `position`, `is_hidden`,
-`hidden_at`, وحدود الملفات `max_files` / `max_size_kb` / `allows_link`.
-قيد unique على `(category_id, key)` بين الحقول الظاهرة.
+`hidden_at`, و`allows_link` (هل الفيديو ينفع لينك). قيد unique على `(category_id, key)`
+بين الحقول الظاهرة. حدود الملفات **مش هنا**: بتيجي من إعدادات خانة الإعلان في الباقة
+(شوف E2-04).
 
 **الجدول `category_field_options`:** `category_field_id`, `value` (نص ثابت زي `petrol`),
 `name` (JSON), `position`, وقيد unique على `(category_field_id, value)`.

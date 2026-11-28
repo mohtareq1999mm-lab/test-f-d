@@ -1,10 +1,12 @@
 <?php
 
 use App\Models\Category;
+use App\Models\CategoryField;
 use App\Models\FieldType;
 use App\Models\User;
 use App\Services\Categories\CategoryMediaRules;
 use App\Services\Settings\SettingService;
+use App\Support\Media\MediaLimits;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;
@@ -14,13 +16,14 @@ use Illuminate\Support\Facades\Validator;
 
 /*
 |--------------------------------------------------------------------------
-| E2-04: image and video limits per category
+| E2-04: image and video limits
 |--------------------------------------------------------------------------
 |
-| The limits live on the field the Admin built, the defaults come from the
-| settings, and the same rules decide what an upload may be. The ad form of
-| Epic 3 validates with these rules, so the tests here are the contract the
-| ad form inherits.
+| The category decides which media fields the ad asks for and whether a video
+| may be a link. How many files and how large they may be belongs to the ad's
+| slot inside the package (Product Owner decision, Nov 29), so the rules take
+| the limits as an argument: the same category allows more files for a bigger
+| slot, and nothing about the limits is stored on the category.
 |
 */
 
@@ -44,62 +47,57 @@ function fakeImage(string $name = 'photo.jpg', int $kilobytes = 200): UploadedFi
     return UploadedFile::fake()->create($name, $kilobytes, 'image/jpeg');
 }
 
-it('takes the media limits from the settings by default', function () {
-    $this->withHeaders(asAdmin($this->token))
-        ->postJson('/api/v1/admin/categories', ['name' => ['ar' => 'سيارات'], 'slug' => 'cars'])
-        ->assertCreated();
+function slotLimits(
+    int $images = 5,
+    int $imageKb = 2048,
+    int $videoFiles = 1,
+    int $videoKb = 51200,
+): MediaLimits {
+    return new MediaLimits($images, $imageKb, $videoFiles, $videoKb);
+}
 
-    $field = Category::firstWhere('slug', 'cars')->fields()->first();
+function imageField(Category $category): CategoryField
+{
+    return $category->fields()->create([
+        'field_type_id' => FieldType::query()->where('key', 'images')->value('id'),
+        'key' => 'images',
+        'label' => ['ar' => 'الصور'],
+    ]);
+}
 
-    expect($field->max_files)->toBe(10)
-        ->and($field->max_size_kb)->toBe(5120);
+function videoField(Category $category, bool $allowsLink = true): CategoryField
+{
+    return $category->fields()->create([
+        'field_type_id' => FieldType::query()->where('key', 'video')->value('id'),
+        'key' => 'video',
+        'label' => ['ar' => 'فيديو'],
+        'allows_link' => $allowsLink,
+    ]);
+}
 
-    app(SettingService::class)->set('content.media_max_images', 3);
-    app(SettingService::class)->set('content.media_max_image_kb', 1024);
-
-    $this->withHeaders(asAdmin($this->token))
-        ->postJson('/api/v1/admin/categories', ['name' => ['ar' => 'عقارات'], 'slug' => 'property'])
-        ->assertCreated();
-
-    $newField = Category::firstWhere('slug', 'property')->fields()->first();
-
-    expect($newField->max_files)->toBe(3)
-        ->and($newField->max_size_kb)->toBe(1024);
-});
-
-it('lets the admin set the limits per category', function () {
+it('keeps the media limits off the category', function () {
     $id = $this->withHeaders(asAdmin($this->token))
         ->postJson('/api/v1/admin/categories', ['name' => ['ar' => 'سيارات'], 'slug' => 'cars'])
         ->assertCreated()->json('data.id');
 
-    $field = Category::find($id)->fields()->first();
-
     $this->withHeaders(asAdmin($this->token))
-        ->patchJson("/api/v1/admin/category-fields/{$field->id}", [
-            'max_files' => 4,
-            'max_size_kb' => 2048,
-        ])->assertOk();
+        ->postJson("/api/v1/admin/categories/{$id}/fields", [
+            'field_type' => 'images', 'key' => 'gallery', 'label' => ['ar' => 'معرض'],
+        ])->assertCreated();
 
     $shown = collect($this->getJson("/api/v1/categories/{$id}/form")->assertOk()->json('data.fields'))
-        ->firstWhere('key', 'images');
+        ->firstWhere('key', 'gallery');
 
-    expect($shown['max_files'])->toBe(4)
-        ->and($shown['max_size_kb'])->toBe(2048)
-        ->and($this->media->forCategory(Category::find($id))['images'])->toBe(['array', 'max:4'])
-        ->and($this->media->forCategory(Category::find($id))['images.*'])->toBe(['file', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048']);
+    expect($shown)->not->toHaveKey('max_files')
+        ->and($shown)->not->toHaveKey('max_size_kb')
+        ->and(Category::find($id)->fields()->first()->getAttributes())->not->toHaveKey('max_files');
 });
 
-it('refuses more images than the category allows', function () {
+it('refuses more images than the ad allows', function () {
     $category = Category::create(['name' => ['ar' => 'سيارات'], 'slug' => 'cars']);
-    $field = $category->fields()->create([
-        'field_type_id' => FieldType::query()->where('key', 'images')->value('id'),
-        'key' => 'images',
-        'label' => ['ar' => 'الصور'],
-        'max_files' => 2,
-        'max_size_kb' => 5120,
-    ]);
+    $field = imageField($category);
 
-    $rules = $this->media->forField($field);
+    $rules = $this->media->forField($field, slotLimits(images: 2));
 
     $two = mediaValidator($rules, ['images' => [fakeImage('a.jpg'), fakeImage('b.jpg')]]);
     $three = mediaValidator($rules, ['images' => [fakeImage('a.jpg'), fakeImage('b.jpg'), fakeImage('c.jpg')]]);
@@ -109,17 +107,11 @@ it('refuses more images than the category allows', function () {
         ->and($three->errors()->has('images'))->toBeTrue();
 });
 
-it('refuses an image larger than the category allows', function () {
+it('refuses an image larger than the ad allows', function () {
     $category = Category::create(['name' => ['ar' => 'سيارات'], 'slug' => 'cars']);
-    $field = $category->fields()->create([
-        'field_type_id' => FieldType::query()->where('key', 'images')->value('id'),
-        'key' => 'images',
-        'label' => ['ar' => 'الصور'],
-        'max_files' => 10,
-        'max_size_kb' => 1024,
-    ]);
+    $field = imageField($category);
 
-    $rules = $this->media->forField($field);
+    $rules = $this->media->forField($field, slotLimits(imageKb: 1024));
 
     $small = mediaValidator($rules, ['images' => [fakeImage('small.jpg', 500)]]);
     $big = mediaValidator($rules, ['images' => [fakeImage('big.jpg', 2048)]]);
@@ -129,28 +121,28 @@ it('refuses an image larger than the category allows', function () {
         ->and($big->errors()->has('images.0'))->toBeTrue();
 });
 
+it('allows more images for a bigger ad slot', function () {
+    $category = Category::create(['name' => ['ar' => 'سيارات'], 'slug' => 'cars']);
+    $field = imageField($category);
+
+    $smallSlot = $this->media->forField($field, slotLimits(images: 3));
+    $bigSlot = $this->media->forField($field, slotLimits(images: 15));
+
+    $five = [fakeImage('1.jpg'), fakeImage('2.jpg'), fakeImage('3.jpg'), fakeImage('4.jpg'), fakeImage('5.jpg')];
+
+    expect(mediaValidator($smallSlot, ['images' => $five])->fails())->toBeTrue()
+        ->and(mediaValidator($bigSlot, ['images' => $five])->passes())->toBeTrue();
+});
+
 it('refuses a file of the wrong kind', function () {
     $category = Category::create(['name' => ['ar' => 'سيارات'], 'slug' => 'cars']);
-    $images = $category->fields()->create([
-        'field_type_id' => FieldType::query()->where('key', 'images')->value('id'),
-        'key' => 'images',
-        'label' => ['ar' => 'الصور'],
-        'max_files' => 5,
-        'max_size_kb' => 5120,
-    ]);
-    $video = $category->fields()->create([
-        'field_type_id' => FieldType::query()->where('key', 'video')->value('id'),
-        'key' => 'video',
-        'label' => ['ar' => 'فيديو'],
-        'max_files' => 1,
-        'max_size_kb' => 51200,
-        'allows_link' => true,
-    ]);
+    $images = imageField($category);
+    $video = videoField($category);
 
-    $pdfOnImages = mediaValidator($this->media->forField($images), [
+    $pdfOnImages = mediaValidator($this->media->forField($images, slotLimits()), [
         'images' => [UploadedFile::fake()->create('contract.pdf', 100, 'application/pdf')],
     ]);
-    $imageOnVideo = mediaValidator($this->media->forField($video), [
+    $imageOnVideo = mediaValidator($this->media->forField($video, slotLimits()), [
         'video' => [fakeImage('photo.jpg')],
     ]);
 
@@ -168,7 +160,7 @@ it('accepts a video link when the category allows links', function () {
             'field_type' => 'video', 'key' => 'video', 'label' => ['ar' => 'فيديو'],
         ])->assertCreated()->assertJsonPath('data.allows_link', true);
 
-    $rules = $this->media->forCategory(Category::find($id));
+    $rules = $this->media->forCategory(Category::find($id), slotLimits());
 
     $link = mediaValidator($rules, ['video_link' => 'https://www.youtube.com/watch?v=abc123']);
     $junk = mediaValidator($rules, ['video_link' => 'not a link']);
@@ -191,7 +183,7 @@ it('refuses a video link when the category turned links off', function () {
             'field_type' => 'video', 'key' => 'video', 'label' => ['ar' => 'فيديو'], 'allows_link' => false,
         ])->assertCreated()->assertJsonPath('data.allows_link', false);
 
-    $rules = $this->media->forCategory(Category::find($id));
+    $rules = $this->media->forCategory(Category::find($id), slotLimits());
 
     $link = mediaValidator($rules, ['video_link' => 'https://www.youtube.com/watch?v=abc123']);
     $upload = mediaValidator($rules, [
@@ -202,25 +194,39 @@ it('refuses a video link when the category turned links off', function () {
         ->and($upload->passes())->toBeTrue();
 });
 
-it('allows one video file by default', function () {
+it('takes the video count and size from the ad slot too', function () {
     $category = Category::create(['name' => ['ar' => 'سيارات'], 'slug' => 'cars']);
-    $field = $category->fields()->create([
-        'field_type_id' => FieldType::query()->where('key', 'video')->value('id'),
-        'key' => 'video',
-        'label' => ['ar' => 'فيديو'],
-        'max_files' => 1,
-        'max_size_kb' => 51200,
-        'allows_link' => true,
-    ]);
+    $field = videoField($category);
 
-    $rules = $this->media->forField($field);
+    $oneFile = $this->media->forField($field, slotLimits(videoFiles: 1, videoKb: 51200));
+    $twoFiles = $this->media->forField($field, slotLimits(videoFiles: 2, videoKb: 10240));
 
-    $one = mediaValidator($rules, ['video' => [UploadedFile::fake()->create('a.mp4', 1000, 'video/mp4')]]);
-    $two = mediaValidator($rules, ['video' => [
+    $two = [
         UploadedFile::fake()->create('a.mp4', 1000, 'video/mp4'),
         UploadedFile::fake()->create('b.mp4', 1000, 'video/mp4'),
-    ]]);
+    ];
+    $tooBig = [UploadedFile::fake()->create('c.mp4', 20480, 'video/mp4')];
 
-    expect($one->passes())->toBeTrue()
-        ->and($two->fails())->toBeTrue();
+    expect(mediaValidator($oneFile, ['video' => $two])->fails())->toBeTrue()
+        ->and(mediaValidator($twoFiles, ['video' => $two])->passes())->toBeTrue()
+        ->and(mediaValidator($twoFiles, ['video' => $tooBig])->fails())->toBeTrue();
+});
+
+it('starts a new package slot from the platform settings', function () {
+    $settings = app(SettingService::class);
+
+    $defaults = MediaLimits::fromSettings($settings);
+
+    expect($defaults->maxImages)->toBe(10)
+        ->and($defaults->maxImageKb)->toBe(5120)
+        ->and($defaults->maxVideoFiles)->toBe(1)
+        ->and($defaults->maxVideoKb)->toBe(51200);
+
+    $settings->set('content.media_max_images', 7);
+    $settings->set('content.media_max_image_kb', 2048);
+
+    $changed = MediaLimits::fromSettings(app(SettingService::class));
+
+    expect($changed->maxImages)->toBe(7)
+        ->and($changed->maxImageKb)->toBe(2048);
 });

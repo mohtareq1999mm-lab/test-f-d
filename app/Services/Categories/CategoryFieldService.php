@@ -7,7 +7,6 @@ use App\Models\CategoryField;
 use App\Models\FieldType;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
-use App\Services\Settings\SettingService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -18,10 +17,7 @@ use Illuminate\Validation\ValidationException;
  */
 class CategoryFieldService
 {
-    public function __construct(
-        private readonly AuditLogger $audit,
-        private readonly SettingService $settings,
-    ) {}
+    public function __construct(private readonly AuditLogger $audit) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -68,13 +64,11 @@ class CategoryFieldService
             'is_required' => $field->is_required,
             'is_filterable' => $field->is_filterable,
             'is_hidden' => $field->is_hidden,
-            'max_files' => $field->max_files,
-            'max_size_kb' => $field->max_size_kb,
         ];
 
         $attributes = [];
 
-        foreach (['field_type_id', 'label', 'placeholder', 'is_required', 'is_filterable', 'max_files', 'max_size_kb', 'allows_link'] as $key) {
+        foreach (['field_type_id', 'label', 'placeholder', 'is_required', 'is_filterable', 'allows_link'] as $key) {
             if (array_key_exists($key, $data)) {
                 $attributes[$key] = $data[$key];
             }
@@ -99,8 +93,6 @@ class CategoryFieldService
                 'is_required' => $field->is_required,
                 'is_filterable' => $field->is_filterable,
                 'is_hidden' => $field->is_hidden,
-                'max_files' => $field->max_files,
-                'max_size_kb' => $field->max_size_kb,
             ], $actor);
         });
 
@@ -139,14 +131,6 @@ class CategoryFieldService
             $changes['options'] = $data['options'];
         }
 
-        if (array_key_exists('max_files', $data)) {
-            $changes['max_files'] = $data['max_files'];
-        }
-
-        if (array_key_exists('max_size_kb', $data)) {
-            $changes['max_size_kb'] = $data['max_size_kb'];
-        }
-
         return $this->update($field, $changes, $actor);
     }
 
@@ -166,26 +150,7 @@ class CategoryFieldService
             'allows_link' => (bool) ($data['allows_link'] ?? $type->key === 'video'),
         ];
 
-        if ($type->is_media) {
-            $attributes['max_files'] = $data['max_files'] ?? $this->defaultMaxFiles($type->key);
-            $attributes['max_size_kb'] = $data['max_size_kb'] ?? $this->defaultMaxSize($type->key);
-        }
-
         return $attributes;
-    }
-
-    private function defaultMaxFiles(string $typeKey): int
-    {
-        return $typeKey === 'images'
-            ? (int) $this->settings->get('content.media_max_images', 10)
-            : 1;
-    }
-
-    private function defaultMaxSize(string $typeKey): int
-    {
-        return $typeKey === 'images'
-            ? (int) $this->settings->get('content.media_max_image_kb', 5120)
-            : (int) $this->settings->get('content.media_max_video_mb', 50) * 1024;
     }
 
     /**

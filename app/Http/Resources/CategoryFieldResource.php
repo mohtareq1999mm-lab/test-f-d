@@ -27,8 +27,6 @@ class CategoryFieldResource extends JsonResource
             'is_filterable' => $this->is_filterable,
             'position' => $this->position,
             'is_hidden' => $this->is_hidden,
-            'max_files' => $this->max_files,
-            'max_size_kb' => $this->max_size_kb,
             'allows_link' => $this->allows_link,
             'options' => $this->whenLoaded('options', fn () => $this->options->map(fn ($option) => [
                 'value' => $option->value,

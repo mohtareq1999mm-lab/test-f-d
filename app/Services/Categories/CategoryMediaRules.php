@@ -4,14 +4,15 @@ namespace App\Services\Categories;
 
 use App\Models\Category;
 use App\Models\CategoryField;
-use App\Services\Settings\SettingService;
 use App\Support\Categories\CategoryFieldResolver;
+use App\Support\Media\MediaLimits;
 
 /**
- * The upload rules of a category, built from the limits the Admin set on its
- * media fields. The web client shows the same numbers before a file is picked,
- * and the ad form validates against them in Epic 3, so a limit is written once
- * and enforced in one place.
+ * The upload rules of a category, built from the limits the ad carries. The
+ * category decides which media fields the ad asks for and whether a video can
+ * be linked; how many files and how large they may be comes from the ad's slot
+ * inside the package, so the same category allows more or fewer files depending
+ * on what the seller bought.
  */
 class CategoryMediaRules
 {
@@ -21,15 +22,12 @@ class CategoryMediaRules
     /** @var array<int, string> */
     public const VIDEO_MIMES = ['mp4', 'mov', 'webm', 'm4v'];
 
-    public function __construct(
-        private readonly CategoryFieldResolver $resolver,
-        private readonly SettingService $settings,
-    ) {}
+    public function __construct(private readonly CategoryFieldResolver $resolver) {}
 
     /**
      * @return array<string, array<int, mixed>>
      */
-    public function forCategory(Category $category): array
+    public function forCategory(Category $category, MediaLimits $limits): array
     {
         $rules = [];
 
@@ -38,7 +36,7 @@ class CategoryMediaRules
                 continue;
             }
 
-            $rules = array_merge($rules, $this->forField($field));
+            $rules = array_merge($rules, $this->forField($field, $limits));
         }
 
         return $rules;
@@ -47,11 +45,17 @@ class CategoryMediaRules
     /**
      * @return array<string, array<int, mixed>>
      */
-    public function forField(CategoryField $field): array
+    public function forField(CategoryField $field, MediaLimits $limits): array
     {
+        $typeKey = $this->typeKey($field) ?? 'images';
+
         $rules = [
-            $field->key => ['array', 'max:'.$this->maxFiles($field)],
-            $field->key.'.*' => ['file', 'mimes:'.implode(',', $this->mimes($field)), 'max:'.$this->maxSizeKb($field)],
+            $field->key => ['array', 'max:'.$limits->maxFilesFor($typeKey)],
+            $field->key.'.*' => [
+                'file',
+                'mimes:'.implode(',', $this->mimes($field)),
+                'max:'.$limits->maxSizeKbFor($typeKey),
+            ],
         ];
 
         // A video can be uploaded, linked, or both; a category that turned links
@@ -63,26 +67,6 @@ class CategoryMediaRules
         }
 
         return $rules;
-    }
-
-    public function maxFiles(CategoryField $field): int
-    {
-        if ($field->max_files !== null) {
-            return $field->max_files;
-        }
-
-        return $this->isVideo($field) ? 1 : (int) $this->settings->get('content.media_max_images', 10);
-    }
-
-    public function maxSizeKb(CategoryField $field): int
-    {
-        if ($field->max_size_kb !== null) {
-            return $field->max_size_kb;
-        }
-
-        return $this->isVideo($field)
-            ? (int) $this->settings->get('content.media_max_video_mb', 50) * 1024
-            : (int) $this->settings->get('content.media_max_image_kb', 5120);
     }
 
     /**

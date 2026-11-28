@@ -22,7 +22,7 @@ class CategoryController extends Controller
         $categories = Category::query()
             ->visible()
             ->whereNull('parent_id')
-            ->with(['children' => fn ($query) => $query->where('is_hidden', false)])
+            ->with('visibleChildren')
             ->orderBy('position')
             ->get();
 

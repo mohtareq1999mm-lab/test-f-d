@@ -30,16 +30,78 @@ it('creates a main category with its image field', function () {
         ->and($category->fields()->first()->fieldType->key)->toBe('images');
 });
 
-it('refuses a third level', function () {
-    $main = Category::create(['name' => ['ar' => 'عقارات'], 'slug' => 'property']);
-    $sub = Category::create(['name' => ['ar' => 'شقق'], 'slug' => 'apartments', 'parent_id' => $main->id]);
+it('builds a category tree as deep as the admin wants', function () {
+    $root = $this->withHeaders(asAdmin($this->token))
+        ->postJson('/api/v1/admin/categories', ['name' => ['ar' => 'عقارات'], 'slug' => 'property'])
+        ->assertCreated()->json('data.id');
+
+    $apartments = $this->withHeaders(asAdmin($this->token))
+        ->postJson('/api/v1/admin/categories', [
+            'parent_id' => $root, 'name' => ['ar' => 'شقق'], 'slug' => 'apartments',
+        ])->assertCreated()->json('data.id');
+
+    $rent = $this->withHeaders(asAdmin($this->token))
+        ->postJson('/api/v1/admin/categories', [
+            'parent_id' => $apartments, 'name' => ['ar' => 'شقق للإيجار'], 'slug' => 'apartments-rent',
+        ])->assertCreated()->json('data.id');
 
     $this->withHeaders(asAdmin($this->token))
         ->postJson('/api/v1/admin/categories', [
-            'parent_id' => $sub->id,
-            'name' => ['ar' => 'غرف'],
-            'slug' => 'rooms',
-        ])->assertStatus(422);
+            'parent_id' => $rent,
+            'name' => ['ar' => 'شقق للإيجار في القاهرة'],
+            'slug' => 'apartments-rent-cairo',
+        ])->assertCreated();
+
+    $tree = $this->getJson('/api/v1/categories')->assertOk()->json('data');
+
+    expect($tree)->toHaveCount(1)
+        ->and($tree[0]['children'][0]['children'][0]['children'][0]['name']['ar'])
+        ->toBe('شقق للإيجار في القاهرة');
+});
+
+it('moves a category and refuses a move inside itself', function () {
+    $cars = Category::create(['name' => ['ar' => 'سيارات'], 'slug' => 'cars']);
+    $toyota = Category::create(['name' => ['ar' => 'تويوتا'], 'slug' => 'toyota', 'parent_id' => $cars->id]);
+    $corolla = Category::create(['name' => ['ar' => 'كورولا'], 'slug' => 'corolla', 'parent_id' => $toyota->id]);
+    $property = Category::create(['name' => ['ar' => 'عقارات'], 'slug' => 'property']);
+
+    $this->withHeaders(asAdmin($this->token))
+        ->patchJson("/api/v1/admin/categories/{$toyota->id}", ['parent_id' => $property->id])
+        ->assertOk()->assertJsonPath('data.parent_id', $property->id);
+
+    expect($toyota->refresh()->parent_id)->toBe($property->id)
+        ->and($corolla->refresh()->parent_id)->toBe($toyota->id);
+
+    // Under its own grandchild would cut that branch off the tree.
+    $trucks = Category::create(['name' => ['ar' => 'نقل'], 'slug' => 'trucks']);
+    $vans = Category::create(['name' => ['ar' => 'فان'], 'slug' => 'vans', 'parent_id' => $trucks->id]);
+    $mini = Category::create(['name' => ['ar' => 'ميني فان'], 'slug' => 'mini-van', 'parent_id' => $vans->id]);
+
+    $this->withHeaders(asAdmin($this->token))
+        ->patchJson("/api/v1/admin/categories/{$trucks->id}", ['parent_id' => $mini->id])
+        ->assertStatus(422);
+
+    $this->withHeaders(asAdmin($this->token))
+        ->patchJson("/api/v1/admin/categories/{$trucks->id}", ['parent_id' => $trucks->id])
+        ->assertStatus(422);
+
+    expect($trucks->refresh()->parent_id)->toBeNull()
+        ->and($mini->refresh()->parent_id)->toBe($vans->id);
+});
+
+it('hides a branch at any depth from the public tree', function () {
+    $root = Category::create(['name' => ['ar' => 'عقارات'], 'slug' => 'property']);
+    $apartments = Category::create(['name' => ['ar' => 'شقق'], 'slug' => 'apartments', 'parent_id' => $root->id]);
+    Category::create(['name' => ['ar' => 'شقق للإيجار'], 'slug' => 'apartments-rent', 'parent_id' => $apartments->id]);
+
+    $this->withHeaders(asAdmin($this->token))
+        ->patchJson("/api/v1/admin/categories/{$apartments->id}", ['is_hidden' => true])
+        ->assertOk();
+
+    $tree = $this->getJson('/api/v1/categories')->assertOk()->json('data');
+
+    expect($tree)->toHaveCount(1)
+        ->and($tree[0]['children'])->toHaveCount(0);
 });
 
 it('reorders only inside one level', function () {

@@ -3,19 +3,20 @@
 namespace App\Models;
 
 use App\Support\Translation\HasTranslations;
+use App\Support\Tree\HasTree;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\EloquentSortable\Sortable;
 use Spatie\EloquentSortable\SortableTrait;
 
 /**
- * The location tree: a governorate and its areas. Two levels, ordered per
- * parent; an account points at an area and an ad will point at one too.
+ * The location tree: a governorate, its areas, and as many levels below them as
+ * the Admin builds. An account points at one node; an ad will point at one too.
  */
 class Location extends Model implements Sortable
 {
     use HasTranslations;
+    use HasTree;
     use SortableTrait;
 
     /** @var array<string, mixed> */
@@ -40,23 +41,8 @@ class Location extends Model implements Sortable
         return $this->belongsTo(self::class, 'parent_id');
     }
 
-    public function children(): HasMany
-    {
-        return $this->hasMany(self::class, 'parent_id')->orderBy('position');
-    }
-
-    public function isMain(): bool
-    {
-        return $this->parent_id === null;
-    }
-
     public function buildSortQuery()
     {
         return static::query()->where('parent_id', $this->parent_id);
-    }
-
-    public function scopeVisible($query)
-    {
-        return $query->where('is_hidden', false);
     }
 }
