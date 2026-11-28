@@ -82,6 +82,16 @@ class Ad extends Model
             ->orderByDesc('version');
     }
 
+    public function subscription(): BelongsTo
+    {
+        return $this->belongsTo(Subscription::class);
+    }
+
+    public function packageSlot(): BelongsTo
+    {
+        return $this->belongsTo(PackageSlot::class);
+    }
+
     public function contactEvents(): HasMany
     {
         return $this->hasMany(AdContactEvent::class);
