@@ -6,14 +6,14 @@ use App\Models\Category;
 use App\Models\FieldType;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
-use App\Services\Settings\SettingService;
 use App\Support\Categories\AdUsage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * The category tree: two levels, ordered per level, hidden rather than deleted
- * once ads point at a category.
+ * The category tree: as deep as the Admin builds it, ordered inside each level,
+ * hidden rather than deleted once ads point at a category, and never moved
+ * inside itself.
  */
 class CategoryService
 {
@@ -30,13 +30,7 @@ class CategoryService
         $parentId = $data['parent_id'] ?? null;
 
         if ($parentId !== null) {
-            $parent = Category::query()->findOrFail($parentId);
-
-            if (! $parent->isMain()) {
-                throw ValidationException::withMessages([
-                    'parent_id' => __('admin.categories_two_levels'),
-                ]);
-            }
+            Category::query()->findOrFail($parentId);
         }
 
         return DB::transaction(function () use ($data, $actor) {
@@ -49,17 +43,15 @@ class CategoryService
             ]);
 
             // Every category has an image field (Product Owner decision), and a
-            // subcategory inherits its parent's, so only a main category gets
-            // its own automatically.
-            if ($category->isMain()) {
+            // subcategory inherits its parent's, so only a top level category
+            // gets its own automatically.
+            if ($category->isRoot()) {
                 $category->fields()->create([
                     'field_type_id' => FieldType::query()->where('key', 'images')->value('id'),
                     'key' => 'images',
                     'label' => ['ar' => 'الصور', 'en' => 'Images'],
                     'is_required' => true,
                     'position' => 1,
-                    'max_files' => (int) app(SettingService::class)->get('content.media_max_images', 10),
-                    'max_size_kb' => (int) app(SettingService::class)->get('content.media_max_image_kb', 5120),
                 ]);
             }
 
@@ -80,6 +72,7 @@ class CategoryService
         $old = [
             'name' => $category->name,
             'slug' => $category->slug,
+            'parent_id' => $category->parent_id,
             'is_hidden' => $category->is_hidden,
         ];
 
@@ -87,6 +80,19 @@ class CategoryService
             'name' => $data['name'] ?? null,
             'slug' => $data['slug'] ?? null,
         ], fn ($value) => $value !== null);
+
+        if (array_key_exists('parent_id', $data)) {
+            $parentId = $this->resolveParent($category, $data['parent_id']);
+
+            if ($parentId !== $category->parent_id) {
+                $attributes['parent_id'] = $parentId;
+                // A moved category goes to the end of its new level instead of
+                // keeping a position that belongs to the old one.
+                $attributes['position'] = (int) Category::query()
+                    ->where('parent_id', $parentId)
+                    ->max('position') + 1;
+            }
+        }
 
         if (array_key_exists('is_hidden', $data)) {
             $attributes['is_hidden'] = (bool) $data['is_hidden'];
@@ -98,6 +104,7 @@ class CategoryService
         $this->audit->record('category.updated', $category, $old, [
             'name' => $category->name,
             'slug' => $category->slug,
+            'parent_id' => $category->parent_id,
             'is_hidden' => $category->is_hidden,
         ], $actor);
 
@@ -158,5 +165,26 @@ class CategoryService
                 'ids' => $ids,
             ], $actor);
         });
+    }
+
+    /**
+     * With a tree of any depth, a node moved under its own child would cut that
+     * branch off the tree for good. The move is refused before it happens.
+     */
+    private function resolveParent(Category $category, ?int $parentId): ?int
+    {
+        if ($parentId === null) {
+            return null;
+        }
+
+        if ($parentId === (int) $category->getKey() || in_array($parentId, $category->descendantIds(), true)) {
+            throw ValidationException::withMessages([
+                'parent_id' => __('admin.category_cannot_move_inside_itself'),
+            ]);
+        }
+
+        Category::query()->findOrFail($parentId);
+
+        return $parentId;
     }
 }

@@ -17,7 +17,7 @@ class LocationController extends Controller
         $locations = Location::query()
             ->visible()
             ->whereNull('parent_id')
-            ->with(['children' => fn ($query) => $query->where('is_hidden', false)])
+            ->with('visibleChildren')
             ->orderBy('position')
             ->get();
 

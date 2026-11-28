@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Collection;
 
 /**
  * @mixin Category
@@ -23,7 +24,25 @@ class CategoryResource extends JsonResource
             'slug' => $this->slug,
             'position' => $this->position,
             'is_hidden' => $this->is_hidden,
-            'children' => CategoryResource::collection($this->whenLoaded('children')),
+            'children' => CategoryResource::collection($this->loadedChildren()),
         ];
+    }
+
+    /**
+     * The tree is as deep as the Admin built it, so the resource walks whichever
+     * level relation the controller loaded: every level for the Admin, only the
+     * visible ones for the public side.
+     *
+     * @return Collection<int, Category>
+     */
+    private function loadedChildren(): Collection
+    {
+        foreach (['childrenRecursive', 'visibleChildren', 'children'] as $relation) {
+            if ($this->relationLoaded($relation)) {
+                return $this->{$relation};
+            }
+        }
+
+        return collect();
     }
 }

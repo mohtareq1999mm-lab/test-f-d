@@ -5,12 +5,16 @@ namespace App\Http\Resources;
 use App\Models\Location;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Collection;
 
 /**
  * @mixin Location
  */
 class LocationResource extends JsonResource
 {
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(Request $request): array
     {
         return [
@@ -20,7 +24,21 @@ class LocationResource extends JsonResource
             'slug' => $this->slug,
             'position' => $this->position,
             'is_hidden' => $this->is_hidden,
-            'children' => LocationResource::collection($this->whenLoaded('children')),
+            'children' => LocationResource::collection($this->loadedChildren()),
         ];
+    }
+
+    /**
+     * @return Collection<int, Location>
+     */
+    private function loadedChildren(): Collection
+    {
+        foreach (['childrenRecursive', 'visibleChildren', 'children'] as $relation) {
+            if ($this->relationLoaded($relation)) {
+                return $this->{$relation};
+            }
+        }
+
+        return collect();
     }
 }

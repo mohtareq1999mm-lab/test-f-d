@@ -39,15 +39,54 @@ it('builds a governorate and its areas', function () {
         ->and($tree[0]['children'][0]['name']['ar'])->toBe('الدقي');
 });
 
-it('refuses a third level', function () {
-    $governorate = Location::create(['name' => ['ar' => 'الجيزة'], 'slug' => 'giza']);
-    $area = Location::create(['name' => ['ar' => 'الدقي'], 'slug' => 'dokki', 'parent_id' => $governorate->id]);
+it('builds a location tree as deep as the admin wants', function () {
+    $governorate = $this->withHeaders(adminHeaders($this->token))
+        ->postJson('/api/v1/admin/locations', ['name' => ['ar' => 'الجيزة'], 'slug' => 'giza'])
+        ->assertCreated()->json('data.id');
+
+    $area = $this->withHeaders(adminHeaders($this->token))
+        ->postJson('/api/v1/admin/locations', [
+            'parent_id' => $governorate, 'name' => ['ar' => 'الدقي'], 'slug' => 'dokki',
+        ])->assertCreated()->json('data.id');
+
+    $street = $this->withHeaders(adminHeaders($this->token))
+        ->postJson('/api/v1/admin/locations', [
+            'parent_id' => $area, 'name' => ['ar' => 'شارع التحرير'], 'slug' => 'tahrir',
+        ])->assertCreated()->json('data.id');
 
     $this->withHeaders(adminHeaders($this->token))
         ->postJson('/api/v1/admin/locations', [
-            'parent_id' => $area->id,
-            'name' => ['ar' => 'شارع'], 'slug' => 'street',
-        ])->assertStatus(422);
+            'parent_id' => $street, 'name' => ['ar' => 'عمارة ٥'], 'slug' => 'building-5',
+        ])->assertCreated();
+
+    $tree = $this->getJson('/api/v1/locations')->assertOk()->json('data');
+
+    expect($tree[0]['children'][0]['children'][0]['children'][0]['name']['ar'])->toBe('عمارة ٥');
+});
+
+it('moves a location and refuses a move inside itself', function () {
+    $giza = Location::create(['name' => ['ar' => 'الجيزة'], 'slug' => 'giza']);
+    $dokki = Location::create(['name' => ['ar' => 'الدقي'], 'slug' => 'dokki', 'parent_id' => $giza->id]);
+    $street = Location::create(['name' => ['ar' => 'شارع'], 'slug' => 'street', 'parent_id' => $dokki->id]);
+    $cairo = Location::create(['name' => ['ar' => 'القاهرة'], 'slug' => 'cairo']);
+
+    $this->withHeaders(adminHeaders($this->token))
+        ->patchJson("/api/v1/admin/locations/{$dokki->id}", ['parent_id' => $cairo->id])
+        ->assertOk()->assertJsonPath('data.parent_id', $cairo->id);
+
+    expect($dokki->refresh()->parent_id)->toBe($cairo->id)
+        ->and($street->refresh()->parent_id)->toBe($dokki->id);
+
+    $alex = Location::create(['name' => ['ar' => 'الإسكندرية'], 'slug' => 'alex']);
+    $sidi = Location::create(['name' => ['ar' => 'سيدي جابر'], 'slug' => 'sidi-gaber', 'parent_id' => $alex->id]);
+    $block = Location::create(['name' => ['ar' => 'بلوك ٣'], 'slug' => 'block-3', 'parent_id' => $sidi->id]);
+
+    $this->withHeaders(adminHeaders($this->token))
+        ->patchJson("/api/v1/admin/locations/{$alex->id}", ['parent_id' => $block->id])
+        ->assertStatus(422);
+
+    expect($alex->refresh()->parent_id)->toBeNull()
+        ->and($block->refresh()->parent_id)->toBe($sidi->id);
 });
 
 it('stores the area an account picked', function () {

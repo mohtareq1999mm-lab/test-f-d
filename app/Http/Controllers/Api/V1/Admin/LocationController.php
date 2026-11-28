@@ -18,7 +18,7 @@ class LocationController extends Controller
     {
         $locations = Location::query()
             ->whereNull('parent_id')
-            ->with('children')
+            ->with('childrenRecursive')
             ->orderBy('position')
             ->get();
 
@@ -38,7 +38,7 @@ class LocationController extends Controller
 
         $location = $this->locations->create($data, $request->user());
 
-        return response()->json(['data' => new LocationResource($location->load('children'))], 201);
+        return response()->json(['data' => new LocationResource($location->load('childrenRecursive'))], 201);
     }
 
     public function update(Request $request, Location $location): JsonResponse
@@ -48,12 +48,13 @@ class LocationController extends Controller
             'name.ar' => ['required_with:name', 'string', 'max:120'],
             'name.en' => ['nullable', 'string', 'max:120'],
             'slug' => ['sometimes', 'string', 'max:120', 'alpha_dash', Rule::unique('locations', 'slug')->ignore($location->id)],
+            'parent_id' => ['sometimes', 'nullable', 'integer', Rule::exists('locations', 'id')],
             'is_hidden' => ['sometimes', 'boolean'],
         ]);
 
         $updated = $this->locations->update($location, $data, $request->user());
 
-        return response()->json(['data' => new LocationResource($updated->load('children'))]);
+        return response()->json(['data' => new LocationResource($updated->load('childrenRecursive'))]);
     }
 
     public function destroy(Request $request, Location $location): JsonResponse

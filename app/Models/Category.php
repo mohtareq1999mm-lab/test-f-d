@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Translation\HasTranslations;
+use App\Support\Tree\HasTree;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,13 +11,13 @@ use Spatie\EloquentSortable\Sortable;
 use Spatie\EloquentSortable\SortableTrait;
 
 /**
- * A category of the two level tree: a main category (no parent) and its
- * subcategories. Ordering is kept per level, so reordering the subcategories of
- * one parent never touches another parent.
+ * A category of the tree: as deep as the Admin builds it, ordered inside each
+ * level, and hidden rather than deleted once ads point at it.
  */
 class Category extends Model implements Sortable
 {
     use HasTranslations;
+    use HasTree;
     use SortableTrait;
 
     /** @var array<string, mixed> */
@@ -44,28 +45,13 @@ class Category extends Model implements Sortable
         return $this->belongsTo(self::class, 'parent_id');
     }
 
-    public function children(): HasMany
-    {
-        return $this->hasMany(self::class, 'parent_id')->orderBy('position');
-    }
-
     public function fields(): HasMany
     {
         return $this->hasMany(CategoryField::class)->orderBy('position');
     }
 
-    public function isMain(): bool
-    {
-        return $this->parent_id === null;
-    }
-
     public function buildSortQuery()
     {
         return static::query()->where('parent_id', $this->parent_id);
-    }
-
-    public function scopeVisible($query)
-    {
-        return $query->where('is_hidden', false);
     }
 }

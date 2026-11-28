@@ -28,7 +28,7 @@ class CategoryField extends Model implements Sortable
     protected $fillable = [
         'category_id', 'field_type_id', 'key', 'label', 'placeholder',
         'is_required', 'is_filterable', 'position', 'is_hidden', 'hidden_at',
-        'max_files', 'max_size_kb', 'allows_link',
+        'allows_link',
     ];
 
     protected function casts(): array
@@ -41,8 +41,6 @@ class CategoryField extends Model implements Sortable
             'is_hidden' => 'boolean',
             'hidden_at' => 'datetime',
             'position' => 'integer',
-            'max_files' => 'integer',
-            'max_size_kb' => 'integer',
             'allows_link' => 'boolean',
         ];
     }
