@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Support\Categories\AdUsage;
+use App\Support\Categories\NoAdsYet;
 use App\Support\Resilience\CircuitBreaker;
 use App\Support\Resilience\FailoverRepository;
 use Illuminate\Contracts\Foundation\Application;
@@ -12,7 +14,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->bind(AdUsage::class, NoAdsYet::class);
     }
 
     public function boot(): void
