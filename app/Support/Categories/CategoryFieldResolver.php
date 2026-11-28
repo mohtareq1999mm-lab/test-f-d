@@ -20,9 +20,17 @@ class CategoryFieldResolver
     {
         $inherited = $category->parent === null
             ? collect()
-            : $category->parent->fields()->with('options')->where('is_hidden', false)->get();
+            : $category->parent->fields()->with(['options', 'fieldType'])->where('is_hidden', false)->get();
 
-        $own = $category->fields()->with('options')->where('is_hidden', false)->get();
+        // The subcategory cannot remove an inherited field, so a key the parent
+        // already asks is answered once, by the parent's field.
+        $inheritedKeys = $inherited->pluck('key');
+
+        $own = $category->fields()
+            ->with(['options', 'fieldType'])
+            ->where('is_hidden', false)
+            ->get()
+            ->reject(fn (CategoryField $field) => $inheritedKeys->contains($field->key));
 
         return $inherited->concat($own)->values();
     }

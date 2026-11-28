@@ -30,6 +30,18 @@ class CategoryFieldService
     {
         $type = FieldType::query()->where('key', $data['field_type'])->firstOrFail();
 
+        // The Admin is bringing back a field he removed earlier. The row and the
+        // answers saved on ads are reused rather than duplicated, so nothing an
+        // ad stored is orphaned by the second visit to the same key.
+        $removed = $category->fields()
+            ->where('key', $data['key'])
+            ->where('is_hidden', true)
+            ->first();
+
+        if ($removed !== null) {
+            return $this->restore($removed, $type, $data, $actor);
+        }
+
         return DB::transaction(function () use ($category, $type, $data, $actor) {
             $field = $category->fields()->create($this->attributes($type, $data));
 
@@ -62,7 +74,7 @@ class CategoryFieldService
 
         $attributes = [];
 
-        foreach (['label', 'placeholder', 'is_required', 'is_filterable', 'max_files', 'max_size_kb', 'allows_link'] as $key) {
+        foreach (['field_type_id', 'label', 'placeholder', 'is_required', 'is_filterable', 'max_files', 'max_size_kb', 'allows_link'] as $key) {
             if (array_key_exists($key, $data)) {
                 $attributes[$key] = $data[$key];
             }
@@ -101,6 +113,41 @@ class CategoryFieldService
     public function hide(CategoryField $field, ?User $actor = null): CategoryField
     {
         return $this->update($field, ['is_hidden' => true], $actor);
+    }
+
+    /**
+     * Un-hides a field the Admin removed, with the values he typed now, and
+     * keeps its primary key so every answer saved against it stays attached.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function restore(CategoryField $field, FieldType $type, array $data, ?User $actor): CategoryField
+    {
+        $changes = [
+            'field_type_id' => $type->getKey(),
+            'label' => $data['label'],
+            'placeholder' => $data['placeholder'] ?? null,
+            'is_required' => (bool) ($data['is_required'] ?? false),
+            'is_filterable' => (bool) ($data['is_filterable'] ?? false),
+            'allows_link' => (bool) ($data['allows_link'] ?? $type->key === 'video'),
+            'is_hidden' => false,
+        ];
+
+        // Options the Admin did not send are left as they were: a field that
+        // comes back without them keeps the answers its ads already hold.
+        if (array_key_exists('options', $data)) {
+            $changes['options'] = $data['options'];
+        }
+
+        if (array_key_exists('max_files', $data)) {
+            $changes['max_files'] = $data['max_files'];
+        }
+
+        if (array_key_exists('max_size_kb', $data)) {
+            $changes['max_size_kb'] = $data['max_size_kb'];
+        }
+
+        return $this->update($field, $changes, $actor);
     }
 
     /**

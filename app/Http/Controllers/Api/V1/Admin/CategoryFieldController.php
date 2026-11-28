@@ -19,7 +19,11 @@ class CategoryFieldController extends Controller
     {
         $data = $request->validate([
             'field_type' => ['required', 'string', Rule::exists('field_types', 'key')],
-            'key' => ['required', 'string', 'max:60', 'alpha_dash', Rule::unique('category_fields', 'key')->where('category_id', $category->id)],
+            // A key taken by a hidden field is free again: storing it brings that
+            // field back instead of duplicating it.
+            'key' => ['required', 'string', 'max:60', 'alpha_dash', Rule::unique('category_fields', 'key')
+                ->where('category_id', $category->id)
+                ->where('is_hidden', false)],
             'label' => ['required', 'array'],
             'label.ar' => ['required', 'string', 'max:120'],
             'label.en' => ['nullable', 'string', 'max:120'],

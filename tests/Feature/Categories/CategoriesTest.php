@@ -16,11 +16,6 @@ beforeEach(function () {
     $this->token = auth('api')->login($this->admin);
 });
 
-function asAdmin(string $token): array
-{
-    return ['Authorization' => "Bearer {$token}"];
-}
-
 it('creates a main category with its image field', function () {
     $response = $this->withHeaders(asAdmin($this->token))
         ->postJson('/api/v1/admin/categories', [
