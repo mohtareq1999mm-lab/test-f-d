@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Models\Ad;
+use App\Models\AdContent;
+use App\Support\Categories\CategoryFieldResolver;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * What a visitor sees of an ad: the approved version only, and whether the
+ * advertiser chose to show contact details, never the numbers themselves.
+ *
+ * @mixin Ad
+ */
+class AdResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        $content = $this->approvedContent;
+
+        return [
+            'id' => $this->id,
+            'address' => $this->address(),
+            'path' => '/ads/'.$this->address(),
+            'title' => $content?->title,
+            'description' => $content?->description,
+            'category' => [
+                'id' => $this->category?->getKey(),
+                'name' => $this->category?->name,
+                'slug' => $this->category?->slug,
+            ],
+            'location' => $this->location === null ? null : [
+                'id' => $this->location->getKey(),
+                'name' => $this->location->name,
+                'parent_id' => $this->location->parent_id,
+            ],
+            'fields' => $this->answers($content),
+            'media' => $this->media($content),
+            'contact' => [
+                'whatsapp' => (bool) $this->contact_whatsapp,
+                'phone' => (bool) $this->contact_phone,
+            ],
+            'published_at' => $this->published_at?->toIso8601String(),
+            'expires_at' => $this->expires_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * The answers the current category still asks for. A field the Admin hid, or
+     * one that belongs to a category the ad has moved away from, keeps its value
+     * in the database but is not shown here.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function answers(?AdContent $content): array
+    {
+        if ($content === null || $this->category === null) {
+            return [];
+        }
+
+        $fields = app(CategoryFieldResolver::class)->forCategory($this->category)->keyBy('id');
+        $answers = [];
+
+        foreach ($content->values()->with('field')->get() as $value) {
+            $field = $fields->get($value->category_field_id);
+
+            if ($field === null) {
+                continue;
+            }
+
+            $answers[] = [
+                'field_id' => $field->getKey(),
+                'key' => $field->key,
+                'label' => $field->label,
+                'type' => $field->fieldType?->key,
+                'value' => $value->value,
+            ];
+        }
+
+        return $answers;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function media(?AdContent $content): array
+    {
+        if ($content === null) {
+            return ['images' => [], 'video' => null, 'video_link' => null];
+        }
+
+        return [
+            'images' => $content->getMedia(AdContent::COLLECTION_IMAGES)
+                ->map(fn ($media) => [
+                    'id' => $media->getKey(),
+                    'url' => $media->getUrl(),
+                    'name' => $media->file_name,
+                ])->values()->all(),
+            'video' => $content->getFirstMediaUrl(AdContent::COLLECTION_VIDEO) ?: null,
+            'video_link' => $content->video_link,
+        ];
+    }
+}

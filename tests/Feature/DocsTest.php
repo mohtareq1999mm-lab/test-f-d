@@ -18,5 +18,11 @@ it('describes the routes the api ships', function () {
         ->and($paths)->toContain('/auth/register')
         ->and($paths)->toContain('/me')
         ->and($paths)->toContain('/admin/roles')
+        ->and($paths)->toContain('/ads')
+        ->and($paths)->toContain('/ads/{ad}/contact')
+        ->and($paths)->toContain('/my/ads')
+        ->and($paths)->toContain('/my/ads/allowance')
+        ->and($paths)->toContain('/admin/ads')
+        ->and($paths)->toContain('/admin/ads/{ad}/approve')
         ->and($response->json('components.securitySchemes'))->not->toBeEmpty();
 });

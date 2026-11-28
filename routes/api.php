@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AdContactController;
+use App\Http\Controllers\Api\V1\AdController;
+use App\Http\Controllers\Api\V1\Admin\AdController as AdminAdController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\V1\Admin\CategoryFieldController as AdminCategoryFieldController;
@@ -16,6 +19,7 @@ use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\LocationController;
+use App\Http\Controllers\Api\V1\MyAdController;
 use App\Support\Admin\AdminPermissions;
 use Illuminate\Support\Facades\Route;
 
@@ -46,11 +50,28 @@ Route::middleware(['auth:api', 'active', 'session.current', 'user.locale'])->gro
     Route::patch('me/profile', [MeController::class, 'updateProfile']);
     Route::patch('me/locale', [MeController::class, 'updateLocale']);
     Route::patch('me/password', [MeController::class, 'changePassword']);
+
+    // Contact details are for logged-in users only; the numbers are never in the
+    // ad's public body.
+    Route::get('ads/{ad}/contact', [AdContactController::class, 'show']);
+    Route::post('ads/{ad}/contact-events', [AdContactController::class, 'store']);
+
+    Route::get('my/ads/allowance', [MyAdController::class, 'allowance']);
+    Route::get('my/ads', [MyAdController::class, 'index']);
+    Route::post('my/ads', [MyAdController::class, 'store']);
+    Route::patch('my/ads/{ad}', [MyAdController::class, 'update']);
+    Route::post('my/ads/{ad}/pause', [MyAdController::class, 'pause']);
+    Route::post('my/ads/{ad}/resume', [MyAdController::class, 'resume']);
+    Route::delete('my/ads/{ad}', [MyAdController::class, 'destroy']);
 });
 
 Route::get('categories', [CategoryController::class, 'index']);
 Route::get('categories/{category}/form', [CategoryController::class, 'form']);
 Route::get('locations', [LocationController::class, 'index']);
+
+// Visitors browse without an account, and only ever see approved, live ads.
+Route::get('ads', [AdController::class, 'index']);
+Route::get('ads/{address}', [AdController::class, 'show'])->where('address', '[0-9][^/]*');
 
 Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'user.locale'])->group(function (): void {
     Route::get('roles', [RoleController::class, 'index'])->middleware('permission:roles.manage');
@@ -85,4 +106,11 @@ Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'us
     Route::post('locations/reorder', [AdminLocationController::class, 'reorder'])->middleware('permission:content.manage');
     Route::patch('locations/{location}', [AdminLocationController::class, 'update'])->middleware('permission:content.manage');
     Route::delete('locations/{location}', [AdminLocationController::class, 'destroy'])->middleware('permission:content.manage');
+
+    Route::get('ads', [AdminAdController::class, 'index'])->middleware('permission:ads.manage');
+    Route::post('ads/{ad}/approve', [AdminAdController::class, 'approve'])->middleware('permission:ads.manage');
+    Route::post('ads/{ad}/reject', [AdminAdController::class, 'reject'])->middleware('permission:ads.manage');
+    Route::patch('ads/{ad}/category', [AdminAdController::class, 'moveCategory'])->middleware('permission:ads.manage');
+    Route::post('ads/{ad}/suspend', [AdminAdController::class, 'suspend'])->middleware('permission:ads.manage');
+    Route::post('ads/{ad}/reinstate', [AdminAdController::class, 'reinstate'])->middleware('permission:ads.manage');
 });

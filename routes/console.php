@@ -2,7 +2,21 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+/*
+|--------------------------------------------------------------------------
+| Scheduled work
+|--------------------------------------------------------------------------
+|
+| Expiry and the permanent removal of deleted ads run on their own, so an ad
+| never outlives its duration because nobody opened the admin panel.
+|
+*/
+
+Schedule::command('ads:expire')->everyTenMinutes()->withoutOverlapping();
+Schedule::command('ads:purge')->dailyAt('03:30')->withoutOverlapping();

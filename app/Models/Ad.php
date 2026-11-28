@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\AdContentStatus;
+use App\Enums\AdFunding;
+use App\Enums\AdStatus;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * One ad: who owns it, where it sits, what state it is in, and how long it may
+ * stay live. The words and the answers live in its content versions, so an edit
+ * can wait for review while the approved version keeps being the one visitors
+ * read.
+ */
+class Ad extends Model
+{
+    use SoftDeletes;
+
+    protected $fillable = [
+        'user_id', 'category_id', 'location_id', 'status', 'funding_source',
+        'free_cycle_started_on', 'slug', 'contact_whatsapp', 'contact_phone',
+        'whatsapp_number', 'phone_number', 'published_at', 'expires_at',
+        'rejection_reason', 'suspension_reason',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => AdStatus::class,
+            'funding_source' => AdFunding::class,
+            'free_cycle_started_on' => 'date',
+            'contact_whatsapp' => 'boolean',
+            'contact_phone' => 'boolean',
+            'published_at' => 'datetime',
+            'expires_at' => 'datetime',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class);
+    }
+
+    public function contents(): HasMany
+    {
+        return $this->hasMany(AdContent::class)->orderByDesc('version');
+    }
+
+    /**
+     * The version visitors read: the newest approved one.
+     */
+    public function approvedContent(): HasOne
+    {
+        return $this->hasOne(AdContent::class)
+            ->where('status', AdContentStatus::Approved)
+            ->orderByDesc('version');
+    }
+
+    /**
+     * The version waiting for the Admin, if any.
+     */
+    public function pendingContent(): HasOne
+    {
+        return $this->hasOne(AdContent::class)
+            ->where('status', AdContentStatus::Pending)
+            ->orderByDesc('version');
+    }
+
+    public function contactEvents(): HasMany
+    {
+        return $this->hasMany(AdContactEvent::class);
+    }
+
+    /**
+     * What a visitor may see: live, not expired, not deleted.
+     */
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->where('status', AdStatus::Live)
+            ->where(fn (Builder $inner) => $inner
+                ->whereNull('expires_at')
+                ->orWhere('expires_at', '>', now()));
+    }
+
+    public function scopeOwnedBy(Builder $query, int $userId): Builder
+    {
+        return $query->where('user_id', $userId);
+    }
+
+    public function isVisible(): bool
+    {
+        return $this->status === AdStatus::Live
+            && ($this->expires_at === null || $this->expires_at->isFuture());
+    }
+
+    public function address(): string
+    {
+        return $this->slug === null || $this->slug === ''
+            ? (string) $this->getKey()
+            : $this->getKey().'-'.$this->slug;
+    }
+}

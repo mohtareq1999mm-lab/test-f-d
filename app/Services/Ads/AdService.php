@@ -1,0 +1,430 @@
+<?php
+
+namespace App\Services\Ads;
+
+use App\Enums\AdContentStatus;
+use App\Enums\AdFunding;
+use App\Enums\AdStatus;
+use App\Models\Ad;
+use App\Models\AdContent;
+use App\Models\AdFieldValue;
+use App\Models\Category;
+use App\Models\User;
+use App\Notifications\AdApproved;
+use App\Notifications\AdCategoryMoved;
+use App\Notifications\AdReinstated;
+use App\Notifications\AdRejected;
+use App\Notifications\AdSuspended;
+use App\Services\Audit\AuditLogger;
+use App\Support\Ads\AdSlug;
+use App\Support\Categories\CategoryFieldResolver;
+use App\Support\Time\BusinessClock;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * The life of an ad: created pending, approved by the Admin, live until it
+ * expires, paused or deleted by its owner, suspended by the Admin.
+ *
+ * An edit never overwrites what visitors see. It becomes a new pending content
+ * version, and the approved version keeps serving the ad until the Admin
+ * approves the new one.
+ */
+class AdService
+{
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly FreeAllowance $allowance,
+        private readonly AdFieldValidator $validator,
+        private readonly CategoryFieldResolver $fields,
+        private readonly AdSlug $slugs,
+        private readonly BusinessClock $clock,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array<string, UploadedFile|array<int, UploadedFile>>  $files
+     */
+    public function create(User $owner, array $data, array $files = []): Ad
+    {
+        $category = Category::query()->findOrFail($data['category_id']);
+
+        $funding = AdFunding::tryFrom((string) ($data['funding'] ?? AdFunding::Free->value)) ?? AdFunding::Free;
+
+        if ($funding === AdFunding::Package) {
+            // Subscriptions arrive in Epic 4; until then an ad is a free ad.
+            throw ValidationException::withMessages(['funding' => __('ads.package_not_available')]);
+        }
+
+        if (! $this->allowance->canTake($owner)) {
+            throw ValidationException::withMessages(['funding' => __('ads.no_free_allowance')]);
+        }
+
+        return DB::transaction(function () use ($owner, $data, $files, $category) {
+            $ad = Ad::create([
+                'user_id' => $owner->getKey(),
+                'category_id' => $category->getKey(),
+                'location_id' => $data['location_id'] ?? null,
+                'status' => AdStatus::Pending,
+                'funding_source' => AdFunding::Free,
+                'contact_whatsapp' => (bool) ($data['contact_whatsapp'] ?? false),
+                'contact_phone' => (bool) ($data['contact_phone'] ?? false),
+                'whatsapp_number' => $data['whatsapp_number'] ?? null,
+                'phone_number' => $data['phone_number'] ?? null,
+            ]);
+
+            $this->allowance->take($ad);
+
+            $content = $this->writeContent($ad, $category, $data, $files);
+
+            $ad->forceFill(['slug' => $content->slug])->save();
+
+            $this->audit->record('ad.created', $ad, [], [
+                'status' => AdStatus::Pending->value,
+                'category_id' => $ad->category_id,
+                'funding' => AdFunding::Free->value,
+            ], $owner);
+
+            return $ad->refresh();
+        });
+    }
+
+    /**
+     * An owner sends an edit. On a live or paused ad the approved version keeps
+     * serving visitors; on a rejected or expired ad this is the resubmission and
+     * it takes the place that came back or reopened.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<string, UploadedFile|array<int, UploadedFile>>  $files
+     */
+    public function submitEdit(Ad $ad, array $data, array $files = [], ?User $actor = null): Ad
+    {
+        if ($ad->status === AdStatus::Suspended) {
+            throw ValidationException::withMessages(['ad' => __('ads.suspended_ad')]);
+        }
+
+        $resubmitting = in_array($ad->status, [AdStatus::Rejected, AdStatus::Expired], true);
+
+        if ($resubmitting && $ad->funding_source === AdFunding::Free && ! $this->allowance->canTake($ad->user)) {
+            throw ValidationException::withMessages(['funding' => __('ads.no_free_allowance')]);
+        }
+
+        return DB::transaction(function () use ($ad, $data, $files, $actor, $resubmitting) {
+            $category = $ad->category;
+
+            // A pending edit is replaced, not stacked: the owner is still working
+            // on the same change.
+            $pending = $ad->pendingContent;
+
+            if ($pending !== null) {
+                $this->clearMedia($pending);
+                $pending->values()->delete();
+                $pending->delete();
+            }
+
+            $content = $this->writeContent($ad, $category, $data, $files);
+
+            if ($resubmitting) {
+                if ($ad->funding_source === AdFunding::Free) {
+                    $this->allowance->take($ad);
+                }
+
+                $ad->forceFill([
+                    'status' => AdStatus::Pending,
+                    'rejection_reason' => null,
+                ])->save();
+            }
+
+            $this->audit->record('ad.edit_submitted', $ad, [], [
+                'version' => $content->version,
+                'resubmission' => $resubmitting,
+            ], $actor);
+
+            return $ad->refresh();
+        });
+    }
+
+    public function approve(Ad $ad, User $admin): Ad
+    {
+        $content = $ad->pendingContent;
+
+        if ($content === null) {
+            throw ValidationException::withMessages(['ad' => __('ads.nothing_to_review')]);
+        }
+
+        return DB::transaction(function () use ($ad, $content, $admin) {
+            $old = ['status' => $ad->status->value];
+
+            $content->forceFill([
+                'status' => AdContentStatus::Approved,
+                'reviewed_by' => $admin->getKey(),
+                'reviewed_at' => now(),
+                'rejection_reason' => null,
+            ])->save();
+
+            $publishedAt = $this->clock->now();
+
+            $ad->forceFill([
+                'status' => AdStatus::Live,
+                'published_at' => $publishedAt,
+                'expires_at' => $publishedAt->addDays($this->allowance->durationDays()),
+                'slug' => $content->slug,
+                'rejection_reason' => null,
+            ])->save();
+
+            $this->audit->record('ad.approved', $ad, $old, [
+                'status' => AdStatus::Live->value,
+                'version' => $content->version,
+            ], $admin);
+
+            $ad->user->notify(new AdApproved($ad));
+
+            return $ad->refresh();
+        });
+    }
+
+    public function reject(Ad $ad, User $admin, string $reason): Ad
+    {
+        $content = $ad->pendingContent;
+
+        if ($content === null) {
+            throw ValidationException::withMessages(['ad' => __('ads.nothing_to_review')]);
+        }
+
+        return DB::transaction(function () use ($ad, $content, $admin, $reason) {
+            $hadApproved = $ad->approvedContent()->exists();
+            $old = ['status' => $ad->status->value];
+
+            $content->forceFill([
+                'status' => AdContentStatus::Rejected,
+                'rejection_reason' => $reason,
+                'reviewed_by' => $admin->getKey(),
+                'reviewed_at' => now(),
+            ])->save();
+
+            if ($hadApproved) {
+                // A rejected edit keeps the approved version live.
+                $ad->forceFill(['rejection_reason' => $reason])->save();
+            } else {
+                $ad->forceFill([
+                    'status' => AdStatus::Rejected,
+                    'rejection_reason' => $reason,
+                    'free_cycle_started_on' => null,
+                ])->save();
+            }
+
+            $this->audit->record('ad.rejected', $ad, $old, [
+                'status' => $ad->status->value,
+                'reason' => $reason,
+                'edit_rejected' => $hadApproved,
+            ], $admin);
+
+            $ad->user->notify(new AdRejected($ad, $reason, $hadApproved));
+
+            return $ad->refresh();
+        });
+    }
+
+    public function pause(Ad $ad, ?User $actor = null): Ad
+    {
+        if ($ad->status !== AdStatus::Live) {
+            throw ValidationException::withMessages(['ad' => __('ads.only_live_can_pause')]);
+        }
+
+        $ad->forceFill(['status' => AdStatus::Paused])->save();
+
+        $this->audit->record('ad.paused', $ad, ['status' => AdStatus::Live->value], ['status' => AdStatus::Paused->value], $actor);
+
+        return $ad->refresh();
+    }
+
+    public function resume(Ad $ad, ?User $actor = null): Ad
+    {
+        if ($ad->status !== AdStatus::Paused) {
+            throw ValidationException::withMessages(['ad' => __('ads.only_paused_can_resume')]);
+        }
+
+        if ($ad->expires_at !== null && $ad->expires_at->isPast()) {
+            $ad->forceFill(['status' => AdStatus::Expired])->save();
+
+            throw ValidationException::withMessages(['ad' => __('ads.ad_expired')]);
+        }
+
+        $ad->forceFill(['status' => AdStatus::Live])->save();
+
+        $this->audit->record('ad.resumed', $ad, ['status' => AdStatus::Paused->value], ['status' => AdStatus::Live->value], $actor);
+
+        return $ad->refresh();
+    }
+
+    /**
+     * Deleting is the owner's choice and gives nothing back: the place stays
+     * used, and the ad, its media and its reviews are removed a month later.
+     */
+    public function delete(Ad $ad, ?User $actor = null): void
+    {
+        DB::transaction(function () use ($ad, $actor) {
+            $ad->delete();
+
+            $this->audit->record('ad.deleted', $ad, ['status' => $ad->status->value], ['deleted' => true], $actor);
+        });
+    }
+
+    public function moveCategory(Ad $ad, Category $category, User $admin): Ad
+    {
+        $old = ['category_id' => $ad->category_id];
+
+        $ad->forceFill(['category_id' => $category->getKey()])->save();
+
+        $this->audit->record('ad.category_moved', $ad, $old, ['category_id' => $category->getKey()], $admin);
+
+        $ad->user->notify(new AdCategoryMoved($ad, $category));
+
+        return $ad->refresh();
+    }
+
+    public function suspend(Ad $ad, string $reason, User $admin): Ad
+    {
+        $old = ['status' => $ad->status->value];
+
+        $ad->forceFill([
+            'status' => AdStatus::Suspended,
+            'suspension_reason' => $reason,
+        ])->save();
+
+        $this->audit->record('ad.suspended', $ad, $old, [
+            'status' => AdStatus::Suspended->value,
+            'reason' => $reason,
+        ], $admin);
+
+        $ad->user->notify(new AdSuspended($ad, $reason));
+
+        return $ad->refresh();
+    }
+
+    public function reinstate(Ad $ad, User $admin): Ad
+    {
+        if ($ad->status !== AdStatus::Suspended) {
+            throw ValidationException::withMessages(['ad' => __('ads.not_suspended')]);
+        }
+
+        $expired = $ad->expires_at !== null && $ad->expires_at->isPast();
+
+        $ad->forceFill([
+            'status' => $expired ? AdStatus::Expired : AdStatus::Live,
+            'suspension_reason' => null,
+        ])->save();
+
+        $this->audit->record('ad.reinstated', $ad, ['status' => AdStatus::Suspended->value], [
+            'status' => $ad->status->value,
+        ], $admin);
+
+        $ad->user->notify(new AdReinstated($ad));
+
+        return $ad->refresh();
+    }
+
+    /**
+     * Ads whose time ran out stop being live. Their place does not come back
+     * inside the same cycle: it reopens with the next one.
+     */
+    public function expireDue(): int
+    {
+        $ads = Ad::query()
+            ->where('status', AdStatus::Live)
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<=', now())
+            ->get();
+
+        foreach ($ads as $ad) {
+            $ad->forceFill(['status' => AdStatus::Expired])->save();
+
+            $this->audit->record('ad.expired', $ad, ['status' => AdStatus::Live->value], ['status' => AdStatus::Expired->value]);
+        }
+
+        return $ads->count();
+    }
+
+    /**
+     * A month after deletion the ad and everything under it is gone for good.
+     */
+    public function purgeDeleted(): int
+    {
+        $ads = Ad::onlyTrashed()->where('deleted_at', '<=', now()->subMonth())->get();
+
+        foreach ($ads as $ad) {
+            foreach ($ad->contents()->with('media')->get() as $content) {
+                $this->clearMedia($content);
+                $content->values()->delete();
+                $content->delete();
+            }
+
+            $ad->forceDelete();
+        }
+
+        return $ads->count();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array<string, UploadedFile|array<int, UploadedFile>>  $files
+     */
+    private function writeContent(Ad $ad, Category $category, array $data, array $files): AdContent
+    {
+        $version = (int) $ad->contents()->max('version') + 1;
+
+        $content = $ad->contents()->create([
+            'version' => $version,
+            'status' => AdContentStatus::Pending,
+            'title' => $data['title'],
+            'description' => $data['description'] ?? null,
+            'video_link' => $data['video_link'] ?? null,
+            'slug' => $this->slugs->from((string) ($data['title']['ar'] ?? $data['title']['en'] ?? '')),
+        ]);
+
+        foreach ($this->validator->valuesFrom($category, $data) as $fieldId => $value) {
+            AdFieldValue::create([
+                'ad_content_id' => $content->getKey(),
+                'category_field_id' => $fieldId,
+                'value' => $value,
+            ]);
+        }
+
+        $this->storeMedia($content, $category, $files);
+
+        return $content->refresh();
+    }
+
+    /**
+     * @param  array<string, UploadedFile|array<int, UploadedFile>>  $files
+     */
+    private function storeMedia(AdContent $content, Category $category, array $files): void
+    {
+        foreach ($this->fields->forCategory($category) as $field) {
+            $collection = match ($field->fieldType?->key) {
+                'images' => AdContent::COLLECTION_IMAGES,
+                'video' => AdContent::COLLECTION_VIDEO,
+                default => null,
+            };
+
+            if ($collection === null || ! array_key_exists($field->key, $files)) {
+                continue;
+            }
+
+            $uploads = is_array($files[$field->key]) ? $files[$field->key] : [$files[$field->key]];
+
+            foreach ($uploads as $upload) {
+                if ($upload instanceof UploadedFile) {
+                    $content->addMedia($upload)->toMediaCollection($collection);
+                }
+            }
+        }
+    }
+
+    private function clearMedia(AdContent $content): void
+    {
+        $content->clearMediaCollection(AdContent::COLLECTION_IMAGES);
+        $content->clearMediaCollection(AdContent::COLLECTION_VIDEO);
+    }
+}
