@@ -1,6 +1,12 @@
 <?php
 
+use App\Models\Ad;
+use App\Models\Category;
+use App\Models\FieldType;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 use Tests\TestCase;
 
 /*
@@ -46,4 +52,115 @@ function forgetGuards(): void
 function asAdmin(string $token): array
 {
     return ['Authorization' => "Bearer {$token}"];
+}
+
+/*
+|--------------------------------------------------------------------------
+| Ads
+|--------------------------------------------------------------------------
+|
+| A category the tests can build an ad in, and the request body for one. The
+| image field is what every category carries; the text field is the required
+| answer a test can leave out to prove validation.
+|
+*/
+
+function adCategory(string $slug = 'cars'): Category
+{
+    $category = Category::create(['name' => ['ar' => 'سيارات', 'en' => 'Cars'], 'slug' => $slug]);
+
+    $category->fields()->create([
+        'field_type_id' => FieldType::query()->where('key', 'images')->value('id'),
+        'key' => 'images',
+        'label' => ['ar' => 'الصور', 'en' => 'Images'],
+        'is_required' => true,
+        'position' => 1,
+    ]);
+
+    $category->fields()->create([
+        'field_type_id' => FieldType::query()->where('key', 'short_text')->value('id'),
+        'key' => 'model',
+        'label' => ['ar' => 'الموديل', 'en' => 'Model'],
+        'is_required' => true,
+        'position' => 2,
+    ]);
+
+    return $category->refresh();
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function adPayload(Category $category, array $overrides = []): array
+{
+    $fields = [];
+
+    foreach ($category->fields()->with('fieldType')->get() as $field) {
+        if ($field->fieldType?->key === 'short_text') {
+            $fields[$field->getKey()] = 'كورولا';
+        }
+    }
+
+    return array_merge([
+        'category_id' => $category->getKey(),
+        'title' => ['ar' => 'شقة للإيجار', 'en' => 'Apartment for rent'],
+        'description' => ['ar' => 'وصف الإعلان'],
+        'fields' => $fields,
+        'contact_whatsapp' => true,
+        'whatsapp_number' => '+201000000003',
+    ], $overrides);
+}
+
+/**
+ * @return array<string, string>
+ */
+function authHeaders(User $user): array
+{
+    // Minting the token without logging the guard in keeps a test that holds
+    // two users' headers honest: the request is whoever its bearer token says.
+    forgetGuards();
+
+    return [
+        'Authorization' => 'Bearer '.JWTAuth::fromUser($user),
+        'Accept' => 'application/json',
+    ];
+}
+
+/**
+ * Sends an ad through the API and returns it, so a test can start from a
+ * pending ad without repeating the request body.
+ */
+function withAuth(array $headers)
+{
+    forgetGuards();
+
+    $token = Str::after($headers['Authorization'] ?? '', 'Bearer ');
+
+    if ($token !== '') {
+        // The guard keeps the user it resolved for the rest of the test process,
+        // so a request states who it is here instead of inheriting the user the
+        // previous request authenticated as.
+        app('auth')->guard('api')->setToken($token)->user();
+    }
+
+    test()->flushHeaders();
+
+    return test()->withHeaders($headers);
+}
+
+function submitAd(array $headers, Category $category, array $overrides = []): Ad
+{
+    withAuth($headers)
+        ->postJson('/api/v1/my/ads', adPayload($category, $overrides))
+        ->assertCreated();
+
+    return Ad::query()->latest('id')->firstOrFail();
+}
+
+function adAdmin(): User
+{
+    $admin = User::factory()->create();
+    $admin->givePermissionTo('ads.manage');
+
+    return $admin;
 }
