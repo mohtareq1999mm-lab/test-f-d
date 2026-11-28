@@ -1,15 +1,16 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AuditLogController;
+use App\Http\Controllers\Api\V1\Admin\RoleController;
+use App\Http\Controllers\Api\V1\Admin\SettingController;
+use App\Http\Controllers\Api\V1\Admin\UserController;
 use App\Http\Controllers\Api\V1\Auth\GoogleController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\MeController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
-use App\Http\Controllers\Api\V1\Admin\AuditLogController;
-use App\Http\Controllers\Api\V1\Admin\RoleController;
-use App\Http\Controllers\Api\V1\Admin\SettingController;
-use App\Http\Controllers\Api\V1\Admin\UserController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
+use App\Support\Admin\AdminPermissions;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -47,7 +48,7 @@ Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'us
     Route::patch('roles/{role}', [RoleController::class, 'update'])->middleware('permission:roles.manage');
     Route::delete('roles/{role}', [RoleController::class, 'destroy'])->middleware('permission:roles.manage');
 
-    Route::get('permissions', fn () => response()->json(['data' => \App\Support\Admin\AdminPermissions::all()]))
+    Route::get('permissions', fn () => response()->json(['data' => AdminPermissions::all()]))
         ->middleware('permission:roles.manage');
 
     Route::put('users/{user}/roles', [UserController::class, 'assignRoles'])->middleware('permission:users.manage');

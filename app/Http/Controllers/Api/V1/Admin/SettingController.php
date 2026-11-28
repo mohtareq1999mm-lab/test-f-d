@@ -8,7 +8,6 @@ use App\Http\Resources\SettingResource;
 use App\Models\Setting;
 use App\Services\Settings\SettingService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class SettingController extends Controller
 {

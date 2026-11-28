@@ -1,9 +1,17 @@
 <?php
 
+use App\Http\Middleware\EnsureSessionIsCurrent;
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\UseUserLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,15 +22,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->api(append: [\App\Http\Middleware\SetLocale::class]);
+        $middleware->api(append: [SetLocale::class]);
 
         $middleware->alias([
-            'active' => \App\Http\Middleware\EnsureUserIsActive::class,
-            'session.current' => \App\Http\Middleware\EnsureSessionIsCurrent::class,
-            'user.locale' => \App\Http\Middleware\UseUserLocale::class,
-            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+            'active' => EnsureUserIsActive::class,
+            'session.current' => EnsureSessionIsCurrent::class,
+            'user.locale' => UseUserLocale::class,
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -32,7 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // jwt-auth throws its own exceptions for an expired, malformed or
         // blacklisted token; the API answers all of them the same way.
-        $exceptions->render(function (\PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException $e, Request $request) {
+        $exceptions->render(function (JWTException $e, Request $request) {
             if ($request->is('api/*') || $request->expectsJson()) {
                 return response()->json(['message' => __('auth.unauthenticated')], 401);
             }

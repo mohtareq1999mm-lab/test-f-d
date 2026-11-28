@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserStatus;
 use App\Models\User;
 use App\Notifications\ResetPasswordCode;
 use Illuminate\Support\Facades\Notification;
@@ -165,7 +166,7 @@ it('signs a suspended account out at once', function () {
 
     $this->withHeader('Authorization', "Bearer {$token}")->getJson('/api/v1/me')->assertOk();
 
-    $user->forceFill(['status' => \App\Enums\UserStatus::Suspended, 'suspended_at' => now()])
+    $user->forceFill(['status' => UserStatus::Suspended, 'suspended_at' => now()])
         ->increment('token_version');
 
     forgetGuards();

@@ -2,6 +2,8 @@
 
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);
@@ -23,7 +25,7 @@ function asUser(User $user, string $method, string $uri, array $payload = [])
 }
 
 it('creates a permission for every admin area', function () {
-    expect(\Spatie\Permission\Models\Permission::pluck('name')->all())
+    expect(Permission::pluck('name')->all())
         ->toContain('ads.manage')
         ->toContain('payments.manage')
         ->toContain('packages.manage')
@@ -45,7 +47,7 @@ it('lets a user with roles.manage create a role from a set of permissions', func
     ])->assertCreated()
         ->assertJsonPath('data.name', 'placement-editor');
 
-    $role = \Spatie\Permission\Models\Role::where('name', 'placement-editor')->firstOrFail();
+    $role = Role::where('name', 'placement-editor')->firstOrFail();
 
     expect($role->permissions->pluck('name')->sort()->values()->all())
         ->toBe(['content.manage', 'placement.manage']);
@@ -59,7 +61,7 @@ it('refuses the API, not only the button, when the permission is missing', funct
         'permissions' => ['users.manage'],
     ])->assertForbidden();
 
-    expect(\Spatie\Permission\Models\Role::where('name', 'sneaky')->exists())->toBeFalse();
+    expect(Role::where('name', 'sneaky')->exists())->toBeFalse();
 });
 
 it('gives a user the permissions of the role it holds', function () {

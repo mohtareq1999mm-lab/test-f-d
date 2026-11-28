@@ -16,7 +16,7 @@ use Throwable;
  *
  * @implements \ArrayAccess<string, mixed>
  */
-class FailoverRepository implements Repository, \ArrayAccess
+class FailoverRepository implements \ArrayAccess, Repository
 {
     public function __construct(
         private readonly Closure $primary,
