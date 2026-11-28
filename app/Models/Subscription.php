@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\SubscriptionSource;
 use App\Enums\SubscriptionStatus;
 use App\Support\Time\BusinessClock;
 use Carbon\CarbonImmutable;
@@ -26,7 +27,7 @@ class Subscription extends Model
     {
         return [
             'status' => SubscriptionStatus::class,
-            'source' => \App\Enums\SubscriptionSource::class,
+            'source' => SubscriptionSource::class,
             'approved_at' => 'datetime',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
