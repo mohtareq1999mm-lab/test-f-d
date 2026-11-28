@@ -68,6 +68,7 @@ Route::middleware(['auth:api', 'active', 'session.current', 'user.locale'])->gro
     Route::post('my/ads/{ad}/pause', [MyAdController::class, 'pause']);
     Route::post('my/ads/{ad}/resume', [MyAdController::class, 'resume']);
     Route::post('my/ads/{ad}/package', [MyAdController::class, 'moveToPackage']);
+    Route::post('my/ads/{ad}/free', [MyAdController::class, 'moveToFreeAllowance']);
     Route::delete('my/ads/{ad}', [MyAdController::class, 'destroy']);
 });
 

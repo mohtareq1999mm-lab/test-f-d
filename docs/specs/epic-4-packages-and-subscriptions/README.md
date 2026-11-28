@@ -9,8 +9,10 @@ E4-03 (التصنيفات المقفولة)، E4-04 (دورة حياة الاش�
 E4-08 (الانتهاء المجدول)، الباقة المجانية كصف في `packages`
 ([free-package-row.md](free-package-row.md))، زرار "منح/تجديد" وزرار "تفعيل"
 للباقة المجانية ([free-package-grant.md](free-package-grant.md))، وE4-06 نقل
-إعلان مجاني لباقة ([E4-06](E4-06-move-free-ad-to-package.md))، وE4-07 هدية
-الأدمن ([E4-07](E4-07-admin-gift.md)). اللي فاضل: مراجعة الكود والـPR.
+إعلان مجاني لباقة ([E4-06](E4-06-move-free-ad-to-package.md))，E4-07 هدية
+الأدمن ([E4-07](E4-07-admin-gift.md))، وإرجاع إعلان منتهي للإعلانات المجانية
+([expired-ad-to-free-allowance.md](expired-ad-to-free-allowance.md)). اللي فاضل:
+مراجعة الكود والـPR.
 
 **قاعدة مؤقتة (provisional):** قاعدتين في `SubscriptionService` ممكن يتغيّروا في
 مكان واحد: بداية الهدية من تاريخ الأدمن، ومصير الإعلان بعد انتهاء الاشتراك
@@ -27,6 +29,7 @@ E4-08 (الانتهاء المجدول)، الباقة المجانية كصف �
 | E4-05 الإعلانات المتبقية | #41 | `GET /my/subscriptions` + `remaining_ads` محسوبة |
 | E4-06 نقل إعلان مجاني لباقة | #42 | `POST /my/ads/{ad}/package` — [التفاصيل](E4-06-move-free-ad-to-package.md) |
 | E4-07 هدية الأدمن | #43 | `POST /admin/subscriptions` — [التفاصيل](E4-07-admin-gift.md) |
+| إعلان منتهي → مجاني | — | `POST /my/ads/{ad}/free` |
 | E4-08 الانتهاء المجدول | #44 | `subscriptions:expire` يوميًا 00:05 بتوقيت القاهرة، idempotent |
 
 ## الاتفاق (schema)

@@ -147,6 +147,22 @@ class MyAdController extends Controller
         ]);
     }
 
+    /**
+     * An expired ad the owner still wants: back under the free allowance, on
+     * the free rules, as long as a free place is still unused.
+     */
+    public function moveToFreeAllowance(Request $request, Ad $ad): JsonResponse
+    {
+        $this->ensureOwner($request, $ad);
+
+        $moved = $this->ads->moveToFreeAllowance($ad, $request->user());
+
+        return response()->json([
+            'data' => new MyAdResource($moved->load(['category', 'location', 'approvedContent', 'pendingContent'])),
+            'message' => __('ads.moved_to_free_allowance'),
+        ]);
+    }
+
     public function destroy(Request $request, Ad $ad): JsonResponse
     {
         $this->ensureOwner($request, $ad);

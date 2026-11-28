@@ -11,6 +11,10 @@ return [
     'suspended' => 'The ad was suspended.',
     'reinstated' => 'The ad was reinstated.',
     'category_moved' => 'The ad was moved to another category.',
+    'moved_to_free_allowance' => 'The ad is back under the free allowance, and the free duration now rules it.',
+    'already_free' => 'This ad already counts against the free allowance.',
+    'only_expired_can_go_free' => 'Only an expired ad can go back under the free allowance.',
+    'free_slot_too_small' => 'The ad carries more media than the free package allows; edit it first.',
     'moved_to_package' => 'The ad moved into the package; its duration now follows the subscription.',
     'event_recorded' => 'Event recorded.',
 

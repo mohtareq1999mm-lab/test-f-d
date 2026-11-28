@@ -10,6 +10,7 @@ use App\Models\Ad;
 use App\Models\AdContent;
 use App\Models\AdFieldValue;
 use App\Models\Category;
+use App\Models\PackageSlot;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Notifications\AdApproved;
@@ -241,6 +242,100 @@ class AdService
 
             return $ad->refresh();
         });
+    }
+
+    /**
+     * The other way round: an ad whose time ran out (its paid subscription
+     * ended, or its own period did) goes back under the free allowance, if the
+     * owner still has a free place. It keeps its approved content, so nothing
+     * goes back to review, and it runs on the free rules from that moment.
+     */
+    public function moveToFreeAllowance(Ad $ad, User $actor): Ad
+    {
+        if ($ad->funding_source === AdFunding::Free) {
+            throw ValidationException::withMessages(['ad' => __('ads.already_free')]);
+        }
+
+        if ($ad->status !== AdStatus::Expired) {
+            throw ValidationException::withMessages(['ad' => __('ads.only_expired_can_go_free')]);
+        }
+
+        if (! $ad->approvedContent()->exists()) {
+            throw ValidationException::withMessages(['ad' => __('packages.move_needs_approved_ad')]);
+        }
+
+        if ($ad->category->isRestrictedBranch()) {
+            throw ValidationException::withMessages(['ad' => __('packages.restricted_category')]);
+        }
+
+        if (! $this->allowance->canTake($ad->user)) {
+            throw ValidationException::withMessages(['funding' => __('ads.no_free_allowance')]);
+        }
+
+        $slot = $this->allowance->nextSlot($ad->user);
+
+        // The free package may allow less media than the package the ad came
+        // from. An ad that no longer fits cannot come back free: the owner
+        // edits it, and the edit goes to review like any other.
+        if ($slot !== null && ! $this->fits($ad->approvedContent, $slot)) {
+            throw ValidationException::withMessages(['ad' => __('ads.free_slot_too_small')]);
+        }
+
+        return DB::transaction(function () use ($ad, $slot, $actor) {
+            $old = [
+                'funding' => $ad->funding_source->value,
+                'status' => $ad->status->value,
+                'subscription_id' => $ad->subscription_id,
+            ];
+
+            $publishedAt = $this->clock->now();
+
+            $ad->forceFill([
+                'subscription_id' => null,
+                'package_slot_id' => $slot?->getKey(),
+                'funding_source' => AdFunding::Free,
+                'status' => AdStatus::Live,
+                'published_at' => $publishedAt,
+                'expires_at' => $publishedAt->addDays($this->allowance->durationDays()),
+            ])->save();
+
+            $this->allowance->take($ad);
+
+            $this->audit->record('ad.moved_to_free_allowance', $ad, $old, [
+                'funding' => AdFunding::Free->value,
+                'status' => AdStatus::Live->value,
+                'expires_at' => $ad->expires_at?->toIso8601String(),
+            ], $actor);
+
+            return $ad->refresh();
+        });
+    }
+
+    /**
+     * Whether the ad's approved media fits a slot's limits.
+     */
+    private function fits(AdContent $content, PackageSlot $slot): bool
+    {
+        $images = $content->getMedia(AdContent::COLLECTION_IMAGES);
+        $videos = $content->getMedia(AdContent::COLLECTION_VIDEO);
+
+        if ($images->count() > $slot->max_images || $videos->count() > $slot->max_video_files) {
+            return false;
+        }
+
+        foreach ($images as $image) {
+            if ((int) $image->size > $slot->max_image_kb * 1024) {
+                return false;
+            }
+        }
+
+        foreach ($videos as $video) {
+            if ((int) $video->size > $slot->max_video_kb * 1024) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function approve(Ad $ad, User $admin): Ad
