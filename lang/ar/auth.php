@@ -25,4 +25,6 @@ return [
     'reset_code_subject' => 'كود إعادة تعيين كلمة السر',
     'reset_code_line' => 'كود إعادة التعيين بتاعك هو: :code',
     'reset_code_expiry' => 'الكود صالح لمدة :minutes دقايق.',
+    'google_token_invalid' => 'تسجيل الدخول بجوجل فشل. جرب تاني.',
+    'profile_updated' => 'تم تحديث البيانات.',
 ];

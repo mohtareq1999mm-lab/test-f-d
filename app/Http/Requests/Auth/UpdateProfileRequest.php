@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Requests\Auth;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateProfileRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->mobile)) {
+            $this->merge(['mobile' => preg_replace('/[^0-9+]/', '', $this->mobile)]);
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'mobile' => [
+                'required',
+                'string',
+                'regex:/^\+?[0-9]{8,15}$/',
+                Rule::unique('users', 'mobile')->ignore($this->user()?->getKey()),
+            ],
+            'area' => ['required', 'string', 'max:100'],
+            'name' => ['sometimes', 'nullable', 'string', 'max:255'],
+        ];
+    }
+}

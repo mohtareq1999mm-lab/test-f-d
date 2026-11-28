@@ -25,4 +25,6 @@ return [
     'reset_code_subject' => 'Your password reset code',
     'reset_code_line' => 'Your reset code is: :code',
     'reset_code_expiry' => 'The code is valid for :minutes minutes.',
+    'google_token_invalid' => 'Google sign-in failed. Try again.',
+    'profile_updated' => 'Your details were updated.',
 ];

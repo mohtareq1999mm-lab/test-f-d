@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Auth\GoogleController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\MeController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
@@ -22,6 +23,7 @@ Route::prefix('auth')->group(function (): void {
     Route::post('register/verify', [RegisterController::class, 'verify']);
     Route::post('register/resend', [RegisterController::class, 'resend']);
     Route::post('login', [LoginController::class, 'store']);
+    Route::post('google', [GoogleController::class, 'store']);
     Route::post('refresh', [SessionController::class, 'refresh']);
     Route::post('logout', [SessionController::class, 'destroy'])->middleware('auth:api');
     Route::post('password/forgot', [PasswordResetController::class, 'forgot']);
@@ -30,5 +32,6 @@ Route::prefix('auth')->group(function (): void {
 
 Route::middleware(['auth:api', 'active', 'session.current'])->group(function (): void {
     Route::get('me', [MeController::class, 'show']);
+    Route::patch('me/profile', [MeController::class, 'updateProfile']);
     Route::patch('me/password', [MeController::class, 'changePassword']);
 });

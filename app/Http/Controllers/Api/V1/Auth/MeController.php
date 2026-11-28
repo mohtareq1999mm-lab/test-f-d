@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ChangePasswordRequest;
+use App\Http\Requests\Auth\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Services\Auth\TokenService;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +17,18 @@ class MeController extends Controller
     public function show(Request $request): JsonResponse
     {
         return response()->json(['data' => new UserResource($request->user())]);
+    }
+
+    public function updateProfile(UpdateProfileRequest $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $user->forceFill($request->safe()->only(['mobile', 'area', 'name']))->save();
+
+        return response()->json([
+            'data' => new UserResource($user->refresh()),
+            'message' => __('auth.profile_updated'),
+        ]);
     }
 
     public function changePassword(ChangePasswordRequest $request): JsonResponse
