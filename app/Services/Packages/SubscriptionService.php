@@ -167,6 +167,8 @@ class SubscriptionService
         return Subscription::query()
             ->forUser($user->getKey())
             ->whereIn('status', [SubscriptionStatus::Approved, SubscriptionStatus::Active])
+            // A gift the Admin dated in the future is not spendable yet.
+            ->where(fn ($query) => $query->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
             ->with(['package.slots', 'package.categories'])
             ->orderBy('id')
             ->get()

@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\Admin\LocationController as AdminLocationControl
 use App\Http\Controllers\Api\V1\Admin\PackageController as AdminPackageController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
+use App\Http\Controllers\Api\V1\Admin\SubscriptionController as AdminSubscriptionController;
 use App\Http\Controllers\Api\V1\Admin\UserController;
 use App\Http\Controllers\Api\V1\Auth\GoogleController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
@@ -117,6 +118,8 @@ Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'us
     Route::post('packages', [AdminPackageController::class, 'store'])->middleware('permission:packages.manage');
     Route::patch('packages/{package}', [AdminPackageController::class, 'update'])->middleware('permission:packages.manage');
     Route::post('packages/{package}/grant', [AdminPackageController::class, 'grant'])->middleware('permission:packages.manage');
+    Route::get('subscriptions', [AdminSubscriptionController::class, 'index'])->middleware('permission:packages.manage');
+    Route::post('subscriptions', [AdminSubscriptionController::class, 'store'])->middleware('permission:packages.manage');
 
     Route::get('ads', [AdminAdController::class, 'index'])->middleware('permission:ads.manage');
     Route::post('ads/{ad}/approve', [AdminAdController::class, 'approve'])->middleware('permission:ads.manage');
