@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
+use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Admin\UserController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use Illuminate\Support\Facades\Route;
@@ -50,6 +51,9 @@ Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current'])->g
 
     Route::put('users/{user}/roles', [UserController::class, 'assignRoles'])->middleware('permission:users.manage');
     Route::post('users/{user}/suspend', [UserController::class, 'suspend'])->middleware('permission:users.manage');
+
+    Route::get('settings', [SettingController::class, 'index'])->middleware('permission:settings.manage');
+    Route::patch('settings/{setting}', [SettingController::class, 'update'])->middleware('permission:settings.manage');
 
     Route::get('audit-logs', [AuditLogController::class, 'index'])->middleware('permission:audit.view');
 });
