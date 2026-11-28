@@ -8,4 +8,6 @@ return [
     'no_subscription' => 'مفيش اشتراك فيه إعلانات متبقية.',
     'subscription_started' => 'الاشتراك بدأ.',
     'subscription_ended' => 'الاشتراك خلص.',
+    'free_package_exists' => 'فيه باقة مجانية بالفعل، عدّل عليها بدل ما تعمل واحدة جديدة.',
+    'free_package_price' => 'الباقة المجانية سعرها لازم يفضل صفر.',
 ];

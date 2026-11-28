@@ -74,6 +74,11 @@ class Package extends Model
         return false;
     }
 
+    public function scopeFree(Builder $query): Builder
+    {
+        return $query->where('is_free', true);
+    }
+
     public function scopeOnSale(Builder $query): Builder
     {
         return $query->where('is_active', true)->orderBy('position');

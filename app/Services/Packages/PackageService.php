@@ -10,6 +10,7 @@ use App\Services\Settings\SettingService;
 use App\Support\Media\MediaLimits;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * A package is a counter plus rights. Every ad it sells is a slot with its own
@@ -27,6 +28,12 @@ class PackageService
      */
     public function create(array $data, User $admin): Package
     {
+        // The free package is the one place the free allowance lives, so a
+        // second price-zero package would leave the platform with two answers.
+        if ((float) ($data['price'] ?? 0) === 0.0 && Package::query()->where('is_free', true)->exists()) {
+            throw ValidationException::withMessages(['price' => __('packages.free_package_exists')]);
+        }
+
         return DB::transaction(function () use ($data, $admin) {
             $package = Package::create([
                 'name' => $data['name'],
@@ -77,6 +84,18 @@ class PackageService
             ])->all());
 
             if (array_key_exists('price', $data)) {
+                // The free package stays the free package: a price on it would
+                // leave the platform without one, and the allowance would fall
+                // back to the old settings.
+                if ($package->is_free && (float) $data['price'] > 0) {
+                    throw ValidationException::withMessages(['price' => __('packages.free_package_price')]);
+                }
+
+                if ((float) $data['price'] === 0.0
+                    && Package::query()->where('is_free', true)->whereKeyNot($package->getKey())->exists()) {
+                    throw ValidationException::withMessages(['price' => __('packages.free_package_exists')]);
+                }
+
                 $package->is_free = (float) $data['price'] === 0.0;
             }
 

@@ -5,6 +5,7 @@ namespace App\Services\Ads;
 use App\Enums\AdFunding;
 use App\Enums\AdStatus;
 use App\Models\Ad;
+use App\Models\Package;
 use App\Models\User;
 use App\Services\Settings\SettingService;
 use App\Support\Time\BusinessClock;
@@ -27,14 +28,26 @@ class FreeAllowance
         private readonly BusinessClock $clock,
     ) {}
 
+    /**
+     * The free package: one row with a price of zero that the Admin edits like
+     * any other package. The settings below are only a fallback for a database
+     * that has no free package yet.
+     */
+    public function freePackage(): ?Package
+    {
+        return Package::query()->where('is_free', true)->first();
+    }
+
     public function quota(): int
     {
-        return (int) $this->settings->get('packages.free_ad_quota', 5);
+        return $this->freePackage()?->ads_count
+            ?? (int) $this->settings->get('packages.free_ad_quota', 5);
     }
 
     public function durationDays(): int
     {
-        return (int) $this->settings->get('packages.free_ad_days', 30);
+        return $this->freePackage()?->period_days
+            ?? (int) $this->settings->get('packages.free_ad_days', 30);
     }
 
     public function renewsMonthly(): bool
