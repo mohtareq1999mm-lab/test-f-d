@@ -1,0 +1,22 @@
+<?php
+
+/**
+ * The API documentation is part of the deliverable: every epic adds endpoints
+ * and the docs have to keep up. These tests fail if the docs stop being served
+ * or stop describing the routes that exist.
+ */
+it('serves the api documentation page', function () {
+    $this->get('/docs/api')->assertOk();
+});
+
+it('describes the routes the api ships', function () {
+    $response = $this->getJson('/docs/api.json')->assertOk();
+
+    $paths = array_keys($response->json('paths'));
+
+    expect($paths)->toContain('/auth/login')
+        ->and($paths)->toContain('/auth/register')
+        ->and($paths)->toContain('/me')
+        ->and($paths)->toContain('/admin/roles')
+        ->and($response->json('components.securitySchemes'))->not->toBeEmpty();
+});

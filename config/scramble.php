@@ -1,7 +1,8 @@
 <?php
 
-use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
 use Dedoc\Scramble\OpenApiVersion;
+use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
+use Dedoc\Scramble\Support\Generator\SecurityScheme;
 
 return [
     /*
@@ -171,9 +172,13 @@ return [
      */
     'flatten_deep_query_parameters' => true,
 
+    /*
+     * The documentation is served openly so the frontend team can read it
+     * without a server login. Scramble's RestrictedDocsAccess is removed on
+     * purpose; put it back if the API docs should stay private.
+     */
     'middleware' => [
         'web',
-        RestrictedDocsAccess::class,
     ],
 
     'extensions' => [],
@@ -201,5 +206,11 @@ return [
      * ],
      */
     // 'security_strategy' => \Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
-    'security_strategy' => null,
+    'security_strategy' => [
+        MiddlewareAuthSecurityStrategy::class,
+        [
+            'middleware' => ['auth:api', 'auth:*'],
+            'scheme' => SecurityScheme::http('bearer'),
+        ],
+    ],
 ];
