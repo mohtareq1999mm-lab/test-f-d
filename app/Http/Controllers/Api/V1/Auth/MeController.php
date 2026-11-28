@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Http\Requests\Auth\UpdateProfileRequest;
+use Illuminate\Validation\Rule;
 use App\Http\Resources\UserResource;
 use App\Services\Auth\TokenService;
 use Illuminate\Http\JsonResponse;
@@ -28,6 +29,21 @@ class MeController extends Controller
         return response()->json([
             'data' => new UserResource($user->refresh()),
             'message' => __('auth.profile_updated'),
+        ]);
+    }
+
+    public function updateLocale(Request $request): JsonResponse
+    {
+        $request->validate([
+            'locale' => ['required', 'string', Rule::in(config('ads.locales'))],
+        ]);
+
+        $user = $request->user();
+        $user->forceFill(['locale' => $request->string('locale')->toString()])->save();
+
+        return response()->json([
+            'data' => new UserResource($user->refresh()),
+            'message' => __('auth.locale_updated'),
         ]);
     }
 

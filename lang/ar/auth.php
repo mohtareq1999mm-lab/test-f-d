@@ -27,4 +27,5 @@ return [
     'reset_code_expiry' => 'الكود صالح لمدة :minutes دقايق.',
     'google_token_invalid' => 'تسجيل الدخول بجوجل فشل. جرب تاني.',
     'profile_updated' => 'تم تحديث البيانات.',
+    'locale_updated' => 'تم تغيير اللغة.',
 ];

@@ -34,13 +34,14 @@ Route::prefix('auth')->group(function (): void {
     Route::post('password/reset', [PasswordResetController::class, 'reset']);
 });
 
-Route::middleware(['auth:api', 'active', 'session.current'])->group(function (): void {
+Route::middleware(['auth:api', 'active', 'session.current', 'user.locale'])->group(function (): void {
     Route::get('me', [MeController::class, 'show']);
     Route::patch('me/profile', [MeController::class, 'updateProfile']);
+    Route::patch('me/locale', [MeController::class, 'updateLocale']);
     Route::patch('me/password', [MeController::class, 'changePassword']);
 });
 
-Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current'])->group(function (): void {
+Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'user.locale'])->group(function (): void {
     Route::get('roles', [RoleController::class, 'index'])->middleware('permission:roles.manage');
     Route::post('roles', [RoleController::class, 'store'])->middleware('permission:roles.manage');
     Route::patch('roles/{role}', [RoleController::class, 'update'])->middleware('permission:roles.manage');

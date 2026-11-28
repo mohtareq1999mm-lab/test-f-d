@@ -27,4 +27,5 @@ return [
     'reset_code_expiry' => 'The code is valid for :minutes minutes.',
     'google_token_invalid' => 'Google sign-in failed. Try again.',
     'profile_updated' => 'Your details were updated.',
+    'locale_updated' => 'Your language was changed.',
 ];
