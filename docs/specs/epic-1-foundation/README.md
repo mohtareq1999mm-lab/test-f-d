@@ -43,6 +43,35 @@ php artisan test
 الـseeders: `RolesAndPermissionsSeeder` (صلاحيات وأدوار البداية) و`SettingsSeeder`
 (قيم الإعدادات الافتراضية).
 
+## إعداد النشر (فرونت على Vercel + API على cPanel)
+
+الفرونت والـAPI لازم يكونوا تحت **نفس الدومين الأساسي**: الفرونت على `site.com` أو
+`www.site.com`، والـAPI على `api.site.com`. السبب إن الـrefresh token في HttpOnly cookie،
+والمتصفح بيبعتها مع طلبات الـAPI لأن الاتنين نفس الـsite، بس بشرط إن الأصل مسموح في CORS.
+
+في `.env` على السيرفر:
+
+```dotenv
+APP_ENV=production
+APP_URL=https://api.site.com
+FRONTEND_URL=https://site.com
+REFRESH_COOKIE_DOMAIN=.site.com
+REFRESH_COOKIE_SECURE=true
+REFRESH_COOKIE_SAMESITE=lax
+REFRESH_COOKIE_PATH=/api/v1/auth
+```
+
+- `FRONTEND_URL` هو الأصل الوحيد المسموح في CORS (أكتر من واحد بيتفصل بفاصلة)،
+  والـcredentials مفعّلة، فممنوع `*`.
+- الكوكي `HttpOnly` + `Secure` + `SameSite=Lax`، ومسارها `/api/v1/auth` بس.
+- على cPanel: لازم HTTPS (AutoSSL أو شهادة) وتوجيه كل الطلبات لـ`public/index.php`،
+  و`APP_DEBUG=false`.
+- في التطوير المحلي على `http://localhost`: خلي `REFRESH_COOKIE_SECURE=false` و
+  `REFRESH_COOKIE_DOMAIN` فاضي، وإلا المتصفح مش هيحفظ الكوكي.
+
+تفاصيل القرار والبدائل في `E1-03-sessions-and-password.md`، والاختبارات في
+`tests/Feature/Auth/RefreshCookieAndCorsTest.php`.
+
 ## اللي مش في الـPR
 
 - الفرونت إند: الفورمز والشاشات ومكوّنات RTL. الـPR ده الـAPI اللي بيستدعوه.

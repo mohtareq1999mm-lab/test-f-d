@@ -51,7 +51,20 @@ return [
 
         'refresh_cookie' => env('REFRESH_COOKIE_NAME', 'refresh_token'),
 
-        'refresh_cookie_path' => '/api/v1/auth',
+        // The web client sits on a different host of the same registrable
+        // domain (Vercel on the main domain, the API on api.<domain>), so the
+        // cookie is shared with that parent domain and only ever travels over
+        // HTTPS. SameSite=Lax is enough because both hosts are the same site.
+        'refresh_cookie_path' => env('REFRESH_COOKIE_PATH', '/api/v1/auth'),
+
+        'refresh_cookie_domain' => env('REFRESH_COOKIE_DOMAIN') ?: null,
+
+        'refresh_cookie_secure' => (bool) filter_var(
+            env('REFRESH_COOKIE_SECURE', env('APP_ENV', 'production') === 'production'),
+            FILTER_VALIDATE_BOOLEAN,
+        ),
+
+        'refresh_cookie_samesite' => env('REFRESH_COOKIE_SAMESITE', 'lax'),
 
     ],
 

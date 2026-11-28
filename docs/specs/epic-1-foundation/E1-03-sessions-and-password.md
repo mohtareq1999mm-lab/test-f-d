@@ -12,7 +12,7 @@
 | Method | المسار | الوظيفة |
 | --- | --- | --- |
 | POST | `/api/v1/auth/login` | `identifier` (إيميل أو موبايل) + `password` |
-| POST | `/api/v1/auth/refresh` | يقرأ الـrefresh من الكوكي ويبدّله بزوج جديد |
+| POST | `/api/v1/auth/refresh` | يقرأ الـrefresh من الكوكي ويبدّله بزوج جديد (محتاج CORS بالـcredentials) |
 | POST | `/api/v1/auth/logout` | يلغي الـrefresh، يعمل blacklist للتوكن، يمسح الكوكي |
 | POST | `/api/v1/auth/password/forgot` | يبعت كود استعادة |
 | POST | `/api/v1/auth/password/reset` | يتحقق من الكود ويغيّر الباسورد ويلغي كل الجلسات |
@@ -64,9 +64,40 @@
 ("revocable refresh token in a secure cookie").
 **البدائل:** رجوعه في الـJSON — أسهل لتطبيق موبايل نيتف بيحفظ التوكن بنفسه، بس بيخلي
 التوكن في متناول أي سكربت.
-**⚠️ نقطة مفتوحة:** تطبيق موبايل لازم يحفظ الكوكي (cookie jar) عشان `/auth/refresh` يشتغل.
-لو الفريق قرر إن الكلاينت النيتف مش هيحفظ كوكيز، الحل هو إضافة `refresh_token` في الجسم
-كمان لكلاينت الموبايل بس، أو endpoint منفصل للموبايل. مستنية قرار المستخدم.
+### 4ب. إعداد الكوكي والـCORS للنشر (ويب فقط)
+
+**الوضع المتفق عليه:** الفرونت ويب على Vercel، والـAPI على cPanel، والاتنين تحت نفس
+الدومين الأساسي: الفرونت على `site.com` (أو `www.site.com`) والـAPI على `api.site.com`.
+مفيش تطبيق موبايل، فالـrefresh token بيفضل في الـHttpOnly cookie وبس.
+
+**ليه ده شغال:** `site.com` و`api.site.com` نفس الـsite عند المتصفح (نفس الـregistrable
+domain)، فالكوكي بيتبعت مع طلبات الـAPI حتى مع SameSite=Lax. الفرق إن الطلب cross-origin،
+فمحتاج CORS يسمح بالأصل بالظبط مع `credentials`.
+
+**الإعداد من الـenv:**
+
+| المتغير | القيمة في الإنتاج | بيعمل ايه |
+| --- | --- | --- |
+| `FRONTEND_URL` | `https://site.com` | الأصل الوحيد المسموح في CORS (أكتر من واحد = فاصلة) |
+| `REFRESH_COOKIE_DOMAIN` | `.site.com` | بيشارك الكوكي مع `api.site.com` |
+| `REFRESH_COOKIE_SECURE` | `true` | الكوكي على HTTPS بس (الافتراضي true لما `APP_ENV=production`) |
+| `REFRESH_COOKIE_SAMESITE` | `lax` | كافي لأن الاتنين نفس الـsite |
+| `REFRESH_COOKIE_PATH` | `/api/v1/auth` | الكوكي مش بتتبعت مع أي طلب تاني |
+
+`config/cors.php` بيقرأ `FRONTEND_URL`، و`supports_credentials => true`، والمسارات
+`api/*` و`up`. الأصل لازم يكون مكتوب بالكامل (scheme + host) ومن غير `*`، لأن المتصفح
+بيرفض `Access-Control-Allow-Origin: *` مع الكوكيز.
+
+**في التطوير المحلي:** سيب `REFRESH_COOKIE_DOMAIN` فاضي و`REFRESH_COOKIE_SECURE=false`
+لو بتشتغل على `http://localhost`، وإلا المتصفح مش هيحفظ الكوكي.
+
+**تفصيلة في المكتبة:** لو فيه أصل واحد مسموح، مكتبة CORS بترد بيه على أي أصل تاني،
+والمتصفح هو اللي بيرفض الرد لأن القيمة مش مطابقة. لو فيه أكتر من أصل، الأصل الغريب
+ماياخدش هيدر خالص. الاتنين آمنين، والاختبارات بتغطي الحالة التانية.
+
+**شرط أساسي:** الفرونت والـAPI لازم يفضلوا تحت نفس الدومين الأساسي. لو الفرونت اتنقل
+لدومين مختلف تمامًا، الـHttpOnly cookie مش هتشتغل وساعتها نحتاج نرجع الـrefresh token
+في الـbody أو نستخدم دومين مشترك للـAPI.
 
 ### 5. استعادة كلمة السر بكود مش لينك
 **ليه:** التذكرة نصّت على كود OTP، ونفس البنية بتاعة أكواد التأكيد بتتشارك (جدول واحد،

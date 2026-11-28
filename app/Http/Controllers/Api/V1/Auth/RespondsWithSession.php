@@ -28,14 +28,19 @@ trait RespondsWithSession
             value: $tokens->refreshToken,
             minutes: (int) config('ads.auth.refresh_token_ttl_days') * 24 * 60,
             path: config('ads.auth.refresh_cookie_path'),
-            secure: app()->isProduction(),
+            domain: config('ads.auth.refresh_cookie_domain'),
+            secure: (bool) config('ads.auth.refresh_cookie_secure'),
             httpOnly: true,
-            sameSite: 'lax',
+            sameSite: config('ads.auth.refresh_cookie_samesite'),
         ));
     }
 
     protected function forgetRefreshCookie(): Cookie
     {
-        return cookie()->forget(config('ads.auth.refresh_cookie'), config('ads.auth.refresh_cookie_path'));
+        return cookie()->forget(
+            config('ads.auth.refresh_cookie'),
+            config('ads.auth.refresh_cookie_path'),
+            config('ads.auth.refresh_cookie_domain'),
+        );
     }
 }
