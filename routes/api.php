@@ -5,6 +5,9 @@ use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\MeController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
+use App\Http\Controllers\Api\V1\Admin\AuditLogController;
+use App\Http\Controllers\Api\V1\Admin\RoleController;
+use App\Http\Controllers\Api\V1\Admin\UserController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,4 +37,19 @@ Route::middleware(['auth:api', 'active', 'session.current'])->group(function ():
     Route::get('me', [MeController::class, 'show']);
     Route::patch('me/profile', [MeController::class, 'updateProfile']);
     Route::patch('me/password', [MeController::class, 'changePassword']);
+});
+
+Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current'])->group(function (): void {
+    Route::get('roles', [RoleController::class, 'index'])->middleware('permission:roles.manage');
+    Route::post('roles', [RoleController::class, 'store'])->middleware('permission:roles.manage');
+    Route::patch('roles/{role}', [RoleController::class, 'update'])->middleware('permission:roles.manage');
+    Route::delete('roles/{role}', [RoleController::class, 'destroy'])->middleware('permission:roles.manage');
+
+    Route::get('permissions', fn () => response()->json(['data' => \App\Support\Admin\AdminPermissions::all()]))
+        ->middleware('permission:roles.manage');
+
+    Route::put('users/{user}/roles', [UserController::class, 'assignRoles'])->middleware('permission:users.manage');
+    Route::post('users/{user}/suspend', [UserController::class, 'suspend'])->middleware('permission:users.manage');
+
+    Route::get('audit-logs', [AuditLogController::class, 'index'])->middleware('permission:audit.view');
 });
