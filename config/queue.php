@@ -81,11 +81,14 @@ return [
             'driver' => 'background',
         ],
 
+        /*
+         * Redis is primary; the database queue takes over when Redis is down.
+         */
         'failover' => [
             'driver' => 'failover',
             'connections' => [
+                'redis',
                 'database',
-                'deferred',
             ],
         ],
 

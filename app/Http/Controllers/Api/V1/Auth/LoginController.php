@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\Auth;
+
+use App\Enums\UserStatus;
+use App\Exceptions\Auth\AccountNotActiveException;
+use App\Exceptions\Auth\InvalidCredentialsException;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
+use App\Services\Auth\TokenService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Hash;
+
+class LoginController extends Controller
+{
+    use RespondsWithSession;
+
+    public function __construct(private readonly TokenService $tokens) {}
+
+    public function store(LoginRequest $request): JsonResponse
+    {
+        $identifier = $request->string('identifier')->toString();
+
+        $user = User::query()
+            ->where(filter_var($identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'mobile', $identifier)
+            ->first();
+
+        $password = $request->string('password')->toString();
+
+        if ($user === null || $user->password === null || ! Hash::check($password, $user->password)) {
+            throw new InvalidCredentialsException;
+        }
+
+        if ($user->status === UserStatus::Pending) {
+            throw new AccountNotActiveException('auth.account_pending');
+        }
+
+        if ($user->status === UserStatus::Suspended) {
+            throw new AccountNotActiveException('auth.account_suspended');
+        }
+
+        $tokens = $this->tokens->startSession($user, $request);
+
+        $user->forceFill(['last_login_at' => now()])->save();
+
+        return $this->sessionResponse($tokens, $user);
+    }
+}

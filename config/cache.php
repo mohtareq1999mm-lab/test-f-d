@@ -97,12 +97,14 @@ return [
             'driver' => 'octane',
         ],
 
+        /*
+         * Redis is primary; if it fails the database store takes over behind
+         * a circuit breaker, so the platform keeps running on a slower cache.
+         */
         'failover' => [
             'driver' => 'failover',
-            'stores' => [
-                'database',
-                'array',
-            ],
+            'primary' => 'redis',
+            'fallback' => 'database',
         ],
 
     ],
