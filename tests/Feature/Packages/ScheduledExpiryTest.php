@@ -92,3 +92,25 @@ it('ends a subscription the job missed by a day', function () {
 
     expect($subscription->refresh()->status)->toBe(SubscriptionStatus::Ended);
 });
+
+it('ends at the business midnight and not before it', function () {
+    $subscription = adSubscription($this->owner);
+
+    $ad = submitAd($this->ownerHeaders, $this->category, ['funding' => 'package']);
+    withAuth($this->adminHeaders)->postJson("/api/v1/admin/ads/{$ad->getKey()}/approve")->assertOk();
+
+    // The period ends at 23:59:59 Cairo on the last day.
+    $subscription->refresh()->forceFill(['ends_at' => now()->addHour()])->save();
+
+    $this->travel(30)->minutes();
+
+    $this->artisan('subscriptions:expire')->assertSuccessful();
+
+    expect($subscription->refresh()->status)->toBe(SubscriptionStatus::Active);
+
+    $this->travel(45)->minutes();
+
+    $this->artisan('subscriptions:expire')->assertSuccessful();
+
+    expect($subscription->refresh()->status)->toBe(SubscriptionStatus::Ended);
+});

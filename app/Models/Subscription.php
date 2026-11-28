@@ -76,7 +76,9 @@ class Subscription extends Model
      */
     public function usedAds(): int
     {
-        return $this->ads()->count();
+        // A deleted ad keeps the place it took: the owner chose to remove the
+        // ad, not to buy a cheaper package. Same rule as the free allowance.
+        return $this->ads()->withTrashed()->count();
     }
 
     public function remainingAds(): int
