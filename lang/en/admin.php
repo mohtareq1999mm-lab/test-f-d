@@ -11,4 +11,8 @@ return [
     'category_reordered' => 'Categories reordered.',
     'category_needs_image_field' => 'Every category needs at least one visible image field.',
     'category_field_hidden' => 'Field hidden; the answers already saved stay as they are.',
+    'locations_two_levels' => 'Locations have two levels only: governorate and area.',
+    'location_has_children' => 'This location has areas; move or remove them first.',
+    'location_deleted' => 'Location deleted.',
+    'location_reordered' => 'Locations reordered.',
 ];

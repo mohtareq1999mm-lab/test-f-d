@@ -22,6 +22,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'mobile' => $this->mobile,
             'area' => $this->area,
+            'location_id' => $this->location_id,
             'status' => $this->status->value,
             'locale' => $this->locale,
             'direction' => config(

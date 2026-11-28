@@ -11,4 +11,8 @@ return [
     'category_reordered' => 'تم ترتيب التصنيفات.',
     'category_needs_image_field' => 'كل تصنيف لازم يبقى فيه حقل صور ظاهر واحد على الأقل.',
     'category_field_hidden' => 'تم إخفاء الحقل، والقيم المحفوظة زي ما هي.',
+    'locations_two_levels' => 'المواقع مستويين بس: محافظة ومنطقة.',
+    'location_has_children' => 'الموقع عليه مناطق، لازم تنقلها أو تحذفها الأول.',
+    'location_deleted' => 'تم حذف الموقع.',
+    'location_reordered' => 'تم ترتيب المواقع.',
 ];
