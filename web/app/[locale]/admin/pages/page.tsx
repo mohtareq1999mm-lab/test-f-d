@@ -32,8 +32,9 @@ export default function AdminPagesPage({ params }: { params: { locale: Locale } 
 
   const create = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
     setError(null);
-    const data = new FormData(event.currentTarget);
+    const data = new FormData(form);
 
     try {
       await apiJson('/admin/pages', {
@@ -45,7 +46,7 @@ export default function AdminPagesPage({ params }: { params: { locale: Locale } 
         }),
       });
 
-      event.currentTarget.reset();
+      form.reset();
       await load();
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : t.error);

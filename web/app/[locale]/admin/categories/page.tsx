@@ -108,12 +108,13 @@ export default function AdminCategoriesPage({ params }: { params: { locale: Loca
 
   const addField = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
 
     if (selected === null) {
       return;
     }
 
-    const data = new FormData(event.currentTarget);
+    const data = new FormData(form);
 
     try {
       await apiJson(`/admin/categories/${selected}/fields`, {
@@ -127,7 +128,7 @@ export default function AdminCategoriesPage({ params }: { params: { locale: Loca
         }),
       });
 
-      event.currentTarget.reset();
+      form.reset();
       await loadFields(selected);
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : t.error);

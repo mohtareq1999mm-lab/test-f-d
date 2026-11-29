@@ -59,7 +59,8 @@ export default function AdminPlacementPage({ params }: { params: { locale: Local
 
   const addSection = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
 
     try {
       await apiJson('/admin/home-sections', {
@@ -70,7 +71,7 @@ export default function AdminPlacementPage({ params }: { params: { locale: Local
           is_visible: true,
         }),
       });
-      event.currentTarget.reset();
+      form.reset();
       await load();
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : t.error);
