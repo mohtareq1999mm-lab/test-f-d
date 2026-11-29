@@ -32,3 +32,15 @@ it('refuses to run in production', function () {
 
     (new DemoSeeder)->run();
 })->throws(RuntimeException::class);
+
+it('shows the owner the title of a rejected ad', function () {
+    $this->seed(DemoSeeder::class);
+
+    $owner = User::where('email', 'hala@4deal.test')->firstOrFail();
+    $token = auth('api')->login($owner);
+
+    $rows = $this->withHeader('Authorization', 'Bearer '.$token)->getJson('/api/v1/my/ads')->assertOk()->json('data');
+    $rejected = collect($rows)->firstWhere('status', 'rejected');
+
+    expect($rejected['title'])->not->toBeNull();
+});

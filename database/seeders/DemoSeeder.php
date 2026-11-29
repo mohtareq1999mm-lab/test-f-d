@@ -12,10 +12,13 @@ use App\Modules\Catalog\Services\CategoryService;
 use App\Modules\Content\Services\PageService;
 use App\Modules\Core\Enums\UserStatus;
 use App\Modules\Core\Models\User;
+use App\Modules\Coupons\Services\CouponBatchService;
+use App\Modules\Coupons\Services\PartnerService;
 use App\Modules\Packages\Enums\SubscriptionSource;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Services\PackageService;
 use App\Modules\Packages\Services\SubscriptionService;
+use App\Modules\Payments\Services\PaymentMethodService;
 use App\Modules\Placement\Models\HomeSection;
 use App\Modules\Reviews\Models\ReportReason;
 use Illuminate\Database\Seeder;
@@ -77,7 +80,38 @@ class DemoSeeder extends Seeder
             $this->reportReasons();
             $this->pages($admin);
             $this->notifications();
+            $this->payments($admin);
         });
+    }
+
+    private function payments(User $admin): void
+    {
+        $methods = app(PaymentMethodService::class);
+
+        $methods->create([
+            'name' => ['ar' => 'فودافون كاش', 'en' => 'Vodafone Cash'],
+            'instructions' => ['ar' => 'حوّل المبلغ على الرقم ده وارفع صورة التحويل.', 'en' => 'Transfer the amount to this number and upload the receipt.'],
+            'account_number' => '01012345678',
+        ], $admin);
+
+        $methods->create([
+            'name' => ['ar' => 'إنستا باي', 'en' => 'InstaPay'],
+            'instructions' => ['ar' => 'ابعت على العنوان 4deal@instapay وارفع صورة التحويل.', 'en' => 'Send to 4deal@instapay and upload the receipt.'],
+            'account_number' => '4deal@instapay',
+        ], $admin);
+
+        $partner = app(PartnerService::class)->create(['name' => ['ar' => 'شريك تجريبي', 'en' => 'Demo partner']], $admin);
+
+        app(CouponBatchService::class)->create([
+            'partner_id' => $partner->getKey(),
+            'name' => 'خصم الافتتاح',
+            'quantity' => 3,
+            'prefix' => 'OPEN',
+            'discount_type' => 'percent',
+            'discount_value' => 20,
+            'starts_at' => now()->subDay()->toDateString(),
+            'ends_at' => now()->addMonths(3)->toDateString(),
+        ], $admin);
     }
 
     private function notifications(): void
