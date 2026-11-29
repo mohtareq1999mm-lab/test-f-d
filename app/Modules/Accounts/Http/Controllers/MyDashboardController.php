@@ -6,10 +6,10 @@ use App\Enums\SubscriptionStatus;
 use App\Http\Controllers\Controller;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Services\FreeAllowance;
+use App\Modules\Analytics\Services\AdStatsService;
 use App\Modules\Packages\Services\SubscriptionService;
 use App\Modules\Payments\Models\Invoice;
 use App\Modules\Payments\Models\PaymentRequest;
-use App\Services\Analytics\AdStatsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

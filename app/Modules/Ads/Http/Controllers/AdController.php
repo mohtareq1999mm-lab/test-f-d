@@ -5,9 +5,9 @@ namespace App\Modules\Ads\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Ads\Http\Resources\AdResource;
 use App\Modules\Ads\Models\Ad;
+use App\Modules\Analytics\Services\AdVisitService;
 use App\Modules\Core\Models\User;
 use App\Modules\Search\Services\AdSearchService;
-use App\Services\Analytics\AdVisitService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Services\Analytics;
+namespace App\Modules\Analytics\Services;
 
-use App\Models\AdVisit;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Models\AdContactEvent;
+use App\Modules\Analytics\Models\AdVisit;
 use Illuminate\Support\Collection;
 
 /**

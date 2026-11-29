@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\AdVisit;
 use App\Modules\Ads\Models\AdContactEvent;
+use App\Modules\Analytics\Models\AdVisit;
+use App\Modules\Analytics\Services\AdStatsService;
 use App\Modules\Core\Models\User;
-use App\Services\Analytics\AdStatsService;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

@@ -2,6 +2,7 @@
 
 use App\Modules\Accounts\Providers\AccountsServiceProvider;
 use App\Modules\Ads\Providers\AdsServiceProvider;
+use App\Modules\Analytics\Providers\AnalyticsServiceProvider;
 use App\Modules\Catalog\Providers\CatalogServiceProvider;
 use App\Modules\Content\Providers\ContentServiceProvider;
 use App\Modules\Core\Providers\CoreServiceProvider;
@@ -26,4 +27,5 @@ return [
     SearchServiceProvider::class,
     PlacementServiceProvider::class,
     ContentServiceProvider::class,
+    AnalyticsServiceProvider::class,
 ];
