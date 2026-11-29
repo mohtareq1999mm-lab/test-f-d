@@ -253,6 +253,7 @@ export type Dashboard = {
   }>;
   allowance: {
     ads_count?: number;
+    quota?: number;
     used?: number;
     remaining?: number;
     duration_days?: number;

@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] The edit form starts from the current values
-- [ ] After saving the ad shows a waiting-for-approval label
-- [ ] The live version stays visible until the edit is approved
+- [x] The edit form starts from the current values
+- [x] After saving the ad shows a waiting-for-approval label
+- [x] The live version stays visible until the edit is approved
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

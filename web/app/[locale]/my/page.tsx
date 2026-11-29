@@ -47,7 +47,7 @@ export default function MyDashboardPage({ params }: { params: { locale: Locale }
         <Card>
           <p className="text-sm text-muted">{t.allowance}</p>
           <p className="font-display text-2xl font-bold text-ink">
-            {String(data.allowance.remaining ?? 0)} / {String(data.allowance.ads_count ?? 0)}
+            {String(data.allowance.remaining ?? 0)} / {String(data.allowance.quota ?? data.allowance.ads_count ?? 0)}
           </p>
         </Card>
         <Card>
