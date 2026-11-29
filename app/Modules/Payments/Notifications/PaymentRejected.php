@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Notifications;
+namespace App\Modules\Payments\Notifications;
 
-use App\Models\PaymentRequest;
+use App\Modules\Payments\Models\PaymentRequest;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;

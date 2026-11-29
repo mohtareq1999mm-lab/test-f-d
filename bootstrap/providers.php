@@ -5,6 +5,7 @@ use App\Modules\Ads\Providers\AdsServiceProvider;
 use App\Modules\Catalog\Providers\CatalogServiceProvider;
 use App\Modules\Core\Providers\CoreServiceProvider;
 use App\Modules\Packages\Providers\PackagesServiceProvider;
+use App\Modules\Payments\Providers\PaymentsServiceProvider;
 use App\Modules\Reviews\Providers\ReviewsServiceProvider;
 use App\Providers\AppServiceProvider;
 
@@ -16,4 +17,5 @@ return [
     AdsServiceProvider::class,
     ReviewsServiceProvider::class,
     PackagesServiceProvider::class,
+    PaymentsServiceProvider::class,
 ];

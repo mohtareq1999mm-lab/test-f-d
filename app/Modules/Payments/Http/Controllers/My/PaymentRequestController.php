@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\My;
+namespace App\Modules\Payments\Http\Controllers\My;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\PaymentRequestResource;
-use App\Models\PaymentRequest;
-use App\Services\Payments\PaymentRequestService;
+use App\Modules\Payments\Http\Resources\PaymentRequestResource;
+use App\Modules\Payments\Models\PaymentRequest;
+use App\Modules\Payments\Services\PaymentRequestService;
 use App\Support\Media\MediaResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

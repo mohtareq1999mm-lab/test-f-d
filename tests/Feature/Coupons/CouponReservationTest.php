@@ -2,12 +2,12 @@
 
 use App\Enums\CouponUsageStatus;
 use App\Models\CouponUsage;
-use App\Models\Invoice;
-use App\Models\PaymentMethod;
-use App\Models\PaymentRequest;
 use App\Modules\Core\Models\User;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
+use App\Modules\Payments\Models\Invoice;
+use App\Modules\Payments\Models\PaymentMethod;
+use App\Modules\Payments\Models\PaymentRequest;
 use App\Services\Coupons\CouponReport;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;

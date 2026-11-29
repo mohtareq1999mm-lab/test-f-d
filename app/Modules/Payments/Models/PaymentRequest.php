@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Payments\Models;
 
 use App\Enums\PaymentRequestStatus;
 use App\Modules\Core\Models\User;

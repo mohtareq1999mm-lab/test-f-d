@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Services\Payments\Coupons;
+namespace App\Modules\Payments\Services\Coupons;
 
-use App\Models\PaymentRequest;
+use App\Modules\Payments\Models\PaymentRequest;
 
 /**
  * One use of a coupon, held for a pending request. The reference is whatever

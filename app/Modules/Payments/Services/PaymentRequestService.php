@@ -1,19 +1,19 @@
 <?php
 
-namespace App\Services\Payments;
+namespace App\Modules\Payments\Services;
 
 use App\Enums\PaymentRequestStatus;
 use App\Enums\SubscriptionSource;
-use App\Models\PaymentMethod;
-use App\Models\PaymentRequest;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Services\SubscriptionService;
-use App\Notifications\PaymentApproved;
-use App\Notifications\PaymentRejected;
-use App\Services\Payments\Coupons\CouponGateway;
-use App\Services\Payments\Coupons\CouponReservation;
+use App\Modules\Payments\Models\PaymentMethod;
+use App\Modules\Payments\Models\PaymentRequest;
+use App\Modules\Payments\Notifications\PaymentApproved;
+use App\Modules\Payments\Notifications\PaymentRejected;
+use App\Modules\Payments\Services\Coupons\CouponGateway;
+use App\Modules\Payments\Services\Coupons\CouponReservation;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

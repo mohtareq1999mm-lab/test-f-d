@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Services\Payments;
+namespace App\Modules\Payments\Services;
 
-use App\Models\Invoice;
-use App\Models\PaymentRequest;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Services\SettingService;
 use App\Modules\Core\Support\BusinessClock;
+use App\Modules\Payments\Models\Invoice;
+use App\Modules\Payments\Models\PaymentRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Mpdf\Mpdf;

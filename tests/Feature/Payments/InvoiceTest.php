@@ -1,12 +1,12 @@
 <?php
 
-use App\Models\Invoice;
-use App\Models\PaymentMethod;
-use App\Models\PaymentRequest;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\SettingService;
 use App\Modules\Packages\Models\Package;
-use App\Services\Payments\InvoiceService;
+use App\Modules\Payments\Models\Invoice;
+use App\Modules\Payments\Models\PaymentMethod;
+use App\Modules\Payments\Models\PaymentRequest;
+use App\Modules\Payments\Services\InvoiceService;
 use Carbon\CarbonImmutable;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
