@@ -1,5 +1,5 @@
 import { formatPrice } from '@/lib/format';
-import { localized, type Locale } from '@/lib/i18n';
+import { dictionary, localized, type Locale } from '@/lib/i18n';
 import type { AdFieldAnswer } from '@/lib/types';
 
 function asList(value: unknown): string[] {
@@ -15,14 +15,23 @@ function asList(value: unknown): string[] {
  * back to text so a new field type never blanks the ad page.
  */
 export default function FieldValue({ field, locale }: { field: AdFieldAnswer; locale: Locale }) {
-  const values = asList(field.value);
+  const t = dictionary(locale);
+  const values = asList(field.value).map((value) => {
+    const option = field.options?.[value];
+
+    return option === undefined ? value : localized(option, locale);
+  });
 
   if (values.length === 0) {
     return <span className="text-muted">—</span>;
   }
 
+  if (field.type === 'yes_no') {
+    return <span>{['1', 'true'].includes(values[0]) ? t.yes : t.no}</span>;
+  }
+
   if (field.type === 'price' || field.type === 'number') {
-    const formatted = field.type === 'price' ? formatPrice(values[0], locale) : null;
+    const formatted = field.type === 'price' || field.key === 'price' ? formatPrice(values[0], locale) : null;
 
     return <span>{formatted ?? values[0]}</span>;
   }

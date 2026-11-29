@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] The limits come from the API
-- [ ] Too many or too large a file is refused before upload
-- [ ] The chosen cover is the one the card shows
+- [x] The limits come from the API
+- [x] Too many or too large a file is refused before upload
+- [x] The chosen cover is the one the card shows
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

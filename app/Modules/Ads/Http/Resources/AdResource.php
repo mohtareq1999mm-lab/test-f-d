@@ -127,6 +127,8 @@ class AdResource extends JsonResource
                 'label' => $field->label,
                 'type' => $field->fieldType?->key,
                 'value' => $value->value,
+                // Choice fields store the option value; visitors read its name.
+                'options' => $field->options->mapWithKeys(fn ($option) => [$option->value => $option->name])->all(),
             ];
         }
 

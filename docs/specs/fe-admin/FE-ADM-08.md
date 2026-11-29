@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] A package can be created and edited
-- [ ] Its rights and slots are editable
-- [ ] The free allowance settings save
+- [x] A package can be created and edited
+- [x] Its rights and slots are editable
+- [x] The free allowance settings save
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

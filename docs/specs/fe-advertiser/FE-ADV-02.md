@@ -16,10 +16,10 @@ input نص لكل حاجة: يسيب التحقق للـAPI بس.
 
 ## Acceptance criteria
 
-- [ ] Each type renders an input that fits it
-- [ ] A price field formats as a price
-- [ ] The same type renders as text on the ad page
+- [x] Each type renders an input that fits it
+- [x] A price field formats as a price
+- [x] The same type renders as text on the ad page
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

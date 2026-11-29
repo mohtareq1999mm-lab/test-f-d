@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] An inherited field appears in the form
-- [ ] A new required field is asked for at the next edit
-- [ ] The old value is kept where the field still exists
+- [x] An inherited field appears in the form
+- [x] A new required field is asked for at the next edit
+- [x] The old value is kept where the field still exists
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

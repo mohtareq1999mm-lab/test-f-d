@@ -181,9 +181,8 @@ export default function AdForm({
 
     const body = new FormData();
 
-    if (ad === undefined) {
-      body.set('category_id', categoryId);
-    }
+    // The API wants the category on an edit too, even though it cannot change.
+    body.set('category_id', categoryId);
 
     if (locationId !== '') {
       body.set('location_id', locationId);
@@ -349,6 +348,27 @@ export default function AdForm({
                     </p>
                   )}
                   {mediaError === null ? null : <p role="alert" className="text-xs font-medium text-red-600">{mediaError}</p>}
+                  {images.length === 0 ? null : (
+                    <ul className="flex flex-wrap gap-2" aria-label={t.cover}>
+                      {images.map((image, index) => (
+                        <li key={`${image.name}-${index}`} className="flex w-24 flex-col items-center gap-1 text-xs">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={URL.createObjectURL(image)} alt={image.name} className="h-16 w-24 rounded-lg object-cover" />
+                          {index === 0 ? (
+                            <span className="rounded-full bg-accent px-2 py-0.5 font-bold text-white">{t.cover}</span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="text-accent underline"
+                              onClick={() => setImages((current) => [image, ...current.filter((item) => item !== image)])}
+                            >
+                              {t.makeCover}
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </Field>
               );
             }
