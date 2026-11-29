@@ -5,6 +5,7 @@ import { Alert, Button, Card, Field, Input, SectionTitle, Spinner } from '@/comp
 import { ApiError } from '@/lib/api';
 import { apiFetch, apiJson, jsonBody } from '@/lib/auth';
 import { dictionary, type Locale } from '@/lib/i18n';
+import { settingGroup, settingLabel, settingType } from '@/lib/settings-labels';
 import type { Setting } from '@/lib/types';
 
 export default function AdminSettingsPage({ params }: { params: { locale: Locale } }) {
@@ -82,12 +83,12 @@ export default function AdminSettingsPage({ params }: { params: { locale: Locale
 
       {groups.map((group) => (
         <Card key={group} className="flex flex-col gap-3">
-          <h2 className="font-bold text-ink">{group}</h2>
+          <h2 className="font-bold text-ink">{settingGroup(group, locale)}</h2>
           {settings
             .filter((setting) => setting.group === group)
             .map((setting) => (
               <div key={setting.key} className="flex flex-wrap items-end gap-2">
-                <Field label={setting.key} htmlFor={`setting-${setting.key}`} hint={setting.type}>
+                <Field label={settingLabel(setting.key, locale)} htmlFor={`setting-${setting.key}`} hint={settingType(setting.type, locale)}>
                   <Input
                     id={`setting-${setting.key}`}
                     value={draft[setting.key] ?? ''}

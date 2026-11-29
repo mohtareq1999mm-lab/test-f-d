@@ -69,7 +69,7 @@ export default function MyDashboardPage({ params }: { params: { locale: Locale }
       </div>
 
       <section>
-        <SectionTitle action={<Link href={`/${locale}/my/ads/new`} className="text-sm text-accent-strong">{t.createAd}</Link>}>
+        <SectionTitle as="h2" action={<Link href={`/${locale}/my/ads/new`} className="text-sm text-accent-strong">{t.createAd}</Link>}>
           {t.yourAds}
         </SectionTitle>
 
@@ -101,7 +101,7 @@ export default function MyDashboardPage({ params }: { params: { locale: Locale }
       </section>
 
       <section>
-        <SectionTitle action={<Link href={`/${locale}/my/payments`} className="text-sm text-accent-strong">{t.viewAll}</Link>}>
+        <SectionTitle as="h2" action={<Link href={`/${locale}/my/payments`} className="text-sm text-accent-strong">{t.viewAll}</Link>}>
           {t.paymentRequests}
         </SectionTitle>
 

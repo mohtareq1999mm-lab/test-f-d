@@ -144,7 +144,7 @@ export default async function AdPageView({
           )}
 
           <section>
-            <SectionTitle>{t.reviews}</SectionTitle>
+            <SectionTitle as="h2">{t.reviews}</SectionTitle>
             {reviews === null || reviews.data.length === 0 ? (
               <p className="text-sm text-muted">{t.reviewsEmpty}</p>
             ) : (
@@ -169,7 +169,7 @@ export default async function AdPageView({
 
           {found.related.length === 0 ? null : (
             <section>
-              <SectionTitle>{t.related}</SectionTitle>
+              <SectionTitle as="h2">{t.related}</SectionTitle>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {found.related.map((relatedAd) => (
                   <AdCardTile key={relatedAd.id} ad={relatedAd} locale={locale} />

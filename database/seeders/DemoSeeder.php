@@ -392,7 +392,7 @@ class DemoSeeder extends Seeder
                 'fields' => $fields,
                 'contact_whatsapp' => true,
                 'whatsapp_number' => '+2010011122'.str_pad((string) (20 + $owner), 2, '0', STR_PAD_LEFT),
-            ], ['images' => $this->images($titleEn)]);
+            ], ['images' => $this->images($titleEn, $slug)]);
 
             if ($state === 'live') {
                 $ads->approve($ad->refresh(), $admin);
@@ -403,23 +403,62 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * Two small branded pictures so cards and galleries are not empty. They are
-     * drawn here, so the seeder needs no files and no network.
+     * Two small drawn pictures per ad (a gradient and a simple scene for its
+     * category) so cards and galleries look like real listings. Drawn here, so
+     * the seeder needs no files and no network.
      *
      * @return list<UploadedFile>
      */
-    private function images(string $seed): array
+    private function images(string $seed, string $slug = ''): array
     {
-        $palette = [[20, 45, 78], [255, 138, 39], [66, 65, 69], [149, 151, 153]];
+        $palette = [[[20, 45, 78], [11, 31, 56]], [[255, 138, 39], [233, 114, 14]], [[66, 65, 69], [36, 36, 40]], [[247, 245, 242], [231, 226, 218]]];
         $files = [];
 
         foreach ([0, 1] as $index) {
-            $image = imagecreatetruecolor(800, 600);
-            $pick = $palette[(crc32($seed) + $index) % count($palette)];
-            $other = $palette[(crc32($seed) + $index + 1) % count($palette)];
+            $w = 800;
+            $h = 600;
+            $image = imagecreatetruecolor($w, $h);
+            [$top, $bottom] = $palette[(crc32($seed) + $index) % count($palette)];
 
-            imagefill($image, 0, 0, imagecolorallocate($image, ...$pick));
-            imagefilledellipse($image, 400, 300, 360 + $index * 80, 360 + $index * 80, imagecolorallocate($image, ...$other));
+            for ($y = 0; $y < $h; $y++) {
+                $t = $y / $h;
+                $c = imagecolorallocate(
+                    $image,
+                    (int) ($top[0] + ($bottom[0] - $top[0]) * $t),
+                    (int) ($top[1] + ($bottom[1] - $top[1]) * $t),
+                    (int) ($top[2] + ($bottom[2] - $top[2]) * $t),
+                );
+                imageline($image, 0, $y, $w, $y, $c);
+            }
+
+            $light = imagecolorallocate($image, 247, 245, 242);
+            $accent = imagecolorallocate($image, 255, 138, 39);
+            $dark = imagecolorallocate($image, 20, 45, 78);
+            imagefilledrectangle($image, 0, 470, $w, $h, imagecolorallocatealpha($image, 0, 0, 0, 90));
+
+            if (str_contains($slug, 'car') || str_contains($slug, 'vehicle')) {
+                imagefilledrectangle($image, 140, 320, 660, 430, $light);
+                imagefilledpolygon($image, [230, 320, 300, 230, 520, 230, 590, 320], $light);
+                imagefilledpolygon($image, [270, 320, 315, 255, 395, 255, 395, 320], $dark);
+                imagefilledpolygon($image, [415, 320, 415, 255, 505, 255, 550, 320], $dark);
+                foreach ([240, 560] as $x) {
+                    imagefilledellipse($image, $x, 440, 110, 110, $dark);
+                    imagefilledellipse($image, $x, 440, 50, 50, $accent);
+                }
+            } elseif (str_contains($slug, 'real') || str_contains($slug, 'propert') || str_contains($slug, 'estate')) {
+                imagefilledrectangle($image, 200, 270, 600, 450, $light);
+                imagefilledpolygon($image, [170, 280, 400, 130, 630, 280], $accent);
+                imagefilledrectangle($image, 370, 340, 430, 450, $dark);
+                imagefilledrectangle($image, 240, 320, 320, 380, $dark);
+                imagefilledrectangle($image, 480, 320, 560, 380, $dark);
+            } else {
+                imagefilledrectangle($image, 230, 150, 570, 450, $light);
+                imagefilledrectangle($image, 250, 175, 550, 405, $dark);
+                imagefilledellipse($image, 400, 428, 24, 24, $accent);
+                imagefilledrectangle($image, 290, 230, 510, 250, $accent);
+                imagefilledrectangle($image, 290, 280, 450, 296, $light);
+                imagefilledrectangle($image, 290, 320, 480, 336, $light);
+            }
 
             $path = tempnam(sys_get_temp_dir(), 'demo').'.png';
             imagepng($image, $path);
