@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Laravel\Scout\Searchable;
 
 /**
  * One ad: who owns it, where it sits, what state it is in, and how long it may
@@ -21,13 +22,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Ad extends Model
 {
-    use SoftDeletes;
+    use Searchable, SoftDeletes;
 
     protected $fillable = [
         'user_id', 'subscription_id', 'package_slot_id', 'category_id', 'location_id', 'status', 'funding_source',
         'free_cycle_started_on', 'slug', 'contact_whatsapp', 'contact_phone',
         'whatsapp_number', 'phone_number', 'published_at', 'expires_at',
-        'rejection_reason', 'suspension_reason',
+        'rejection_reason', 'suspension_reason', 'price', 'is_pinned', 'queue_rank',
+        'reviews_count', 'good_reviews_count', 'rating_avg',
     ];
 
     protected function casts(): array
@@ -40,6 +42,12 @@ class Ad extends Model
             'contact_phone' => 'boolean',
             'published_at' => 'datetime',
             'expires_at' => 'datetime',
+            'price' => 'decimal:2',
+            'is_pinned' => 'boolean',
+            'queue_rank' => 'integer',
+            'reviews_count' => 'integer',
+            'good_reviews_count' => 'integer',
+            'rating_avg' => 'decimal:2',
         ];
     }
 
@@ -175,5 +183,51 @@ class Ad extends Model
         return $this->slug === null || $this->slug === ''
             ? (string) $this->getKey()
             : $this->getKey().'-'.$this->slug;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Search
+    |--------------------------------------------------------------------------
+    |
+    | Only a live, unexpired ad belongs in the search engine. What it holds is
+    | the approved version's text, already normalized, so a visitor's spelling
+    | does not decide whether he finds it.
+    |
+    */
+
+    public function searchableAs(): string
+    {
+        return 'ads';
+    }
+
+    public function shouldBeSearchable(): bool
+    {
+        return $this->status === AdStatus::Live
+            && ($this->expires_at === null || $this->expires_at->isFuture());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toSearchableArray(): array
+    {
+        $content = $this->approvedContent;
+
+        return [
+            'id' => (int) $this->getKey(),
+            'title' => $content?->title,
+            'text' => (string) ($content?->search_text ?? ''),
+            'category_id' => (int) $this->category_id,
+            'location_id' => $this->location_id === null ? null : (int) $this->location_id,
+            'price' => $this->price === null ? null : (float) $this->price,
+            'published_at' => $this->published_at?->getTimestamp(),
+            'is_pinned' => (bool) $this->is_pinned,
+            'queue_rank' => $this->queue_rank,
+            'funding_source' => $this->funding_source->value,
+            'reviews_count' => (int) $this->reviews_count,
+            'good_reviews_count' => (int) $this->good_reviews_count,
+            'rating_avg' => (float) $this->rating_avg,
+        ];
     }
 }

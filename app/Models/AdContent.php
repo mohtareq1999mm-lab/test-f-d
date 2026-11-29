@@ -24,7 +24,7 @@ class AdContent extends Model implements HasMedia
 
     protected $fillable = [
         'ad_id', 'version', 'status', 'title', 'description', 'slug', 'video_link',
-        'rejection_reason', 'reviewed_by', 'reviewed_at',
+        'rejection_reason', 'reviewed_by', 'reviewed_at', 'search_text', 'title_text',
     ];
 
     protected function casts(): array

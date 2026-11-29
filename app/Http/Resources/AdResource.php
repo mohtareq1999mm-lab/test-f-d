@@ -47,6 +47,17 @@ class AdResource extends JsonResource
             ],
             'published_at' => $this->published_at?->toIso8601String(),
             'expires_at' => $this->expires_at?->toIso8601String(),
+            // The rating box: the ad's stars, and the advertiser's stars when
+            // there is a public advertiser page (Epic 9 keeps the counts).
+            'rating' => [
+                'ad' => [
+                    'average' => (float) $this->rating_avg,
+                    'count' => (int) $this->reviews_count,
+                ],
+                'advertiser' => null,
+            ],
+            // Related ads are Epic 8; the page keeps the place for them.
+            'related' => [],
         ];
     }
 

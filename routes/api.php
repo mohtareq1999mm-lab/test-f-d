@@ -33,6 +33,7 @@ use App\Http\Controllers\Api\V1\My\PaymentRequestController as MyPaymentRequestC
 use App\Http\Controllers\Api\V1\MyAdController;
 use App\Http\Controllers\Api\V1\PackageController;
 use App\Http\Controllers\Api\V1\PaymentMethodController;
+use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
 use App\Support\Admin\AdminPermissions;
 use Illuminate\Support\Facades\Route;
@@ -101,6 +102,8 @@ Route::get('packages', [PackageController::class, 'index']);
 Route::get('payment-methods', [PaymentMethodController::class, 'index']);
 
 // Visitors browse without an account, and only ever see approved, live ads.
+Route::get('search', [SearchController::class, 'index']);
+Route::get('search/filters', [SearchController::class, 'filters']);
 Route::get('ads', [AdController::class, 'index']);
 Route::get('ads/{address}', [AdController::class, 'show'])->where('address', '[0-9][^/]*');
 

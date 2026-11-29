@@ -22,6 +22,7 @@ use App\Services\Audit\AuditLogger;
 use App\Services\Packages\SubscriptionService;
 use App\Support\Ads\AdSlug;
 use App\Support\Categories\CategoryFieldResolver;
+use App\Support\Search\ArabicText;
 use App\Support\Time\BusinessClock;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -367,6 +368,7 @@ class AdService
                 'expires_at' => $publishedAt->addDays($this->allowance->durationDays()),
                 'slug' => $content->slug,
                 'rejection_reason' => null,
+                'price' => $this->priceFrom($content),
             ])->save();
 
             $this->audit->record('ad.approved', $ad, $old, [
@@ -590,7 +592,9 @@ class AdService
             'slug' => $this->slugs->from((string) ($data['title']['ar'] ?? $data['title']['en'] ?? '')),
         ]);
 
-        foreach ($this->validator->valuesFrom($category, $data) as $fieldId => $value) {
+        $answers = $this->validator->valuesFrom($category, $data);
+
+        foreach ($answers as $fieldId => $value) {
             AdFieldValue::create([
                 'ad_content_id' => $content->getKey(),
                 'category_field_id' => $fieldId,
@@ -599,6 +603,19 @@ class AdService
         }
 
         $this->storeMedia($content, $category, $files);
+
+        // The text a keyword search reads: both languages of the title and the
+        // description and every answer, normalized once here so a visitor's
+        // spelling does not decide whether he finds the ad.
+        $content->forceFill([
+            'title_text' => ArabicText::join([$content->title['ar'] ?? '', $content->title['en'] ?? '']),
+            'search_text' => ArabicText::join(array_merge([
+                $content->title['ar'] ?? '',
+                $content->title['en'] ?? '',
+                $content->description['ar'] ?? '',
+                $content->description['en'] ?? '',
+            ], array_values($answers))),
+        ])->save();
 
         return $content->refresh();
     }
@@ -627,6 +644,22 @@ class AdService
                 }
             }
         }
+    }
+
+    /**
+     * The price the ad shows, taken from the answer of the category's price
+     * field: a category without one has no price, and the card simply omits it.
+     */
+    private function priceFrom(AdContent $content): ?string
+    {
+        $raw = $content->values()
+            ->whereHas('field', fn ($query) => $query->where('key', 'price'))
+            ->value('value');
+
+        $decoded = is_string($raw) ? json_decode($raw, true) : $raw;
+        $number = is_array($decoded) ? reset($decoded) : $decoded;
+
+        return is_numeric($number) ? number_format((float) $number, 2, '.', '') : null;
     }
 
     private function clearMedia(AdContent $content): void

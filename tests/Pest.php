@@ -255,3 +255,89 @@ function couponOf(CouponBatch $batch, int $index = 0): Coupon
 {
     return $batch->coupons()->orderBy('id')->skip($index)->firstOrFail();
 }
+
+/**
+ * A category with the field types the filters and the price need: images, a
+ * text, two numbers, a single choice and a yes/no, the last four filterable.
+ */
+function searchCategory(string $slug = 'search-cars'): Category
+{
+    $category = Category::create(['name' => ['ar' => 'سيارات', 'en' => 'Cars'], 'slug' => $slug]);
+
+    $definitions = [
+        ['images', 'images', true, false],
+        ['model', 'short_text', true, false],
+        ['price', 'number', false, true],
+        ['year', 'number', false, true],
+        ['gear', 'single_choice', false, true],
+        ['negotiable', 'yes_no', false, true],
+    ];
+
+    foreach ($definitions as $position => [$key, $type, $required, $filterable]) {
+        $field = $category->fields()->create([
+            'field_type_id' => FieldType::query()->where('key', $type)->value('id'),
+            'key' => $key,
+            'label' => ['ar' => $key, 'en' => $key],
+            'is_required' => $required,
+            'is_filterable' => $filterable,
+            'position' => $position + 1,
+        ]);
+
+        if ($key === 'gear') {
+            $field->options()->create(['value' => 'automatic', 'name' => ['ar' => 'أوتوماتيك', 'en' => 'Automatic']]);
+            $field->options()->create(['value' => 'manual', 'name' => ['ar' => 'مانيوال', 'en' => 'Manual']]);
+        }
+    }
+
+    return $category->refresh();
+}
+
+/**
+ * @param  array<string, mixed>  $values  answers by field key
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function searchAdPayload(Category $category, array $values = [], array $overrides = []): array
+{
+    $fields = [];
+
+    foreach ($category->fields()->with('fieldType')->get() as $field) {
+        if (array_key_exists($field->key, $values)) {
+            $fields[$field->getKey()] = $values[$field->key];
+
+            continue;
+        }
+
+        if ($field->fieldType?->key === 'short_text') {
+            $fields[$field->getKey()] = 'كورولا';
+        }
+    }
+
+    return array_merge([
+        'category_id' => $category->getKey(),
+        'title' => ['ar' => 'سيارة للبيع', 'en' => 'Car for sale'],
+        'description' => ['ar' => 'وصف الإعلان'],
+        'fields' => $fields,
+        'contact_whatsapp' => true,
+        'whatsapp_number' => '+201000000003',
+    ], $overrides);
+}
+
+/**
+ * A live ad: submitted by a user, approved by the admin.
+ *
+ * @param  array<string, mixed>  $values
+ * @param  array<string, mixed>  $overrides
+ */
+function liveSearchAd(array $adminHeaders, Category $category, array $values = [], array $overrides = []): Ad
+{
+    withAuth(authHeaders(User::factory()->create()))
+        ->postJson('/api/v1/my/ads', searchAdPayload($category, $values, $overrides))
+        ->assertCreated();
+
+    $ad = Ad::query()->latest('id')->firstOrFail();
+
+    withAuth($adminHeaders)->postJson("/api/v1/admin/ads/{$ad->getKey()}/approve")->assertOk();
+
+    return $ad->refresh();
+}
