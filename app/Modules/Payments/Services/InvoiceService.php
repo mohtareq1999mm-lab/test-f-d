@@ -8,6 +8,7 @@ use App\Modules\Core\Services\SettingService;
 use App\Modules\Core\Support\BusinessClock;
 use App\Modules\Payments\Models\Invoice;
 use App\Modules\Payments\Models\PaymentRequest;
+use App\Modules\Payments\Repositories\Contracts\InvoiceRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Mpdf\Mpdf;
@@ -26,12 +27,13 @@ class InvoiceService
         private readonly AuditLogger $audit,
         private readonly SettingService $settings,
         private readonly BusinessClock $clock,
+        private readonly InvoiceRepository $repository,
     ) {}
 
     public function issue(PaymentRequest $request, ?User $actor = null): Invoice
     {
         return DB::transaction(function () use ($request, $actor) {
-            $invoice = Invoice::create([
+            $invoice = $this->repository->create([
                 'number' => $this->nextNumber(),
                 'user_id' => $request->user_id,
                 'payment_request_id' => $request->getKey(),

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Ads\Support\MediaResponse;
 use App\Modules\Payments\Http\Resources\PaymentRequestResource;
 use App\Modules\Payments\Models\PaymentRequest;
+use App\Modules\Payments\Repositories\Contracts\PaymentRequestRepository;
 use App\Modules\Payments\Services\PaymentRequestService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,15 +18,14 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class PaymentRequestController extends Controller
 {
-    public function __construct(private readonly PaymentRequestService $requests) {}
+    public function __construct(
+        private readonly PaymentRequestService $requests,
+        private readonly PaymentRequestRepository $repository,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
-        $requests = PaymentRequest::query()
-            ->forUser($request->user()->getKey())
-            ->with(['paymentMethod', 'invoice'])
-            ->orderByDesc('id')
-            ->get();
+        $requests = $this->repository->forUser((int) $request->user()->getKey());
 
         return response()->json(['data' => PaymentRequestResource::collection($requests)]);
     }
