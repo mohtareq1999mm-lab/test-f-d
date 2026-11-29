@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\Coupon;
 use App\Modules\Core\Models\User;
+use App\Modules\Coupons\Models\Coupon;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Payments\Models\PaymentMethod;
 use App\Modules\Payments\Models\PaymentRequest;

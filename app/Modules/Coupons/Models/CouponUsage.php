@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Coupons\Models;
 
 use App\Enums\CouponUsageStatus;
 use App\Modules\Core\Models\User;

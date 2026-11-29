@@ -1,14 +1,10 @@
 <?php
 
-use App\Http\Controllers\Api\V1\Admin\CouponBatchController as AdminCouponBatchController;
-use App\Http\Controllers\Api\V1\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Api\V1\Admin\HomePlacementController as AdminHomePlacementController;
 use App\Http\Controllers\Api\V1\Admin\HomeSectionController as AdminHomeSectionController;
 use App\Http\Controllers\Api\V1\Admin\PageController as AdminPageController;
-use App\Http\Controllers\Api\V1\Admin\PartnerController as AdminPartnerController;
 use App\Http\Controllers\Api\V1\Admin\QueueController as AdminQueueController;
 use App\Http\Controllers\Api\V1\HomeController;
-use App\Http\Controllers\Api\V1\My\CouponPreviewController as MyCouponPreviewController;
 use App\Http\Controllers\Api\V1\PageController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\SitemapController;
@@ -36,6 +32,10 @@ use App\Modules\Catalog\Http\Controllers\LocationController;
 use App\Modules\Core\Http\Controllers\AuditLogController;
 use App\Modules\Core\Http\Controllers\SettingController;
 use App\Modules\Core\Support\AdminPermissions;
+use App\Modules\Coupons\Http\Controllers\Admin\CouponBatchController as AdminCouponBatchController;
+use App\Modules\Coupons\Http\Controllers\Admin\CouponController as AdminCouponController;
+use App\Modules\Coupons\Http\Controllers\Admin\PartnerController as AdminPartnerController;
+use App\Modules\Coupons\Http\Controllers\My\CouponPreviewController as MyCouponPreviewController;
 use App\Modules\Packages\Http\Controllers\Admin\PackageController as AdminPackageController;
 use App\Modules\Packages\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionController;
 use App\Modules\Packages\Http\Controllers\PackageController;

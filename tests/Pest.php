@@ -1,19 +1,19 @@
 <?php
 
 use App\Enums\SubscriptionSource;
-use App\Models\Coupon;
-use App\Models\CouponBatch;
-use App\Models\Partner;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\FieldType;
 use App\Modules\Core\Models\User;
+use App\Modules\Coupons\Models\Coupon;
+use App\Modules\Coupons\Models\CouponBatch;
+use App\Modules\Coupons\Models\Partner;
+use App\Modules\Coupons\Services\CouponBatchService;
+use App\Modules\Coupons\Services\PartnerService;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Services\PackageService;
 use App\Modules\Packages\Services\SubscriptionService;
-use App\Services\Coupons\CouponBatchService;
-use App\Services\Coupons\PartnerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;

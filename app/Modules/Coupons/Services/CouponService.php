@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Services\Coupons;
+namespace App\Modules\Coupons\Services;
 
 use App\Enums\CouponUsageStatus;
-use App\Models\Coupon;
-use App\Models\CouponBatch;
-use App\Models\CouponUsage;
 use App\Modules\Core\Models\User;
+use App\Modules\Coupons\Models\Coupon;
+use App\Modules\Coupons\Models\CouponBatch;
+use App\Modules\Coupons\Models\CouponUsage;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Payments\Models\PaymentRequest;
 use App\Modules\Payments\Services\Coupons\CouponGateway;

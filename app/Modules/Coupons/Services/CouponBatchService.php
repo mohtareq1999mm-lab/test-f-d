@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Services\Coupons;
+namespace App\Modules\Coupons\Services;
 
 use App\Enums\DiscountType;
-use App\Models\Coupon;
-use App\Models\CouponBatch;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Support\BusinessClock;
+use App\Modules\Coupons\Models\Coupon;
+use App\Modules\Coupons\Models\CouponBatch;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 

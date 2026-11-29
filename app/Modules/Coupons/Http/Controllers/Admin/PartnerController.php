@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Admin;
+namespace App\Modules\Coupons\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\PartnerResource;
-use App\Models\Partner;
-use App\Services\Coupons\CouponReport;
-use App\Services\Coupons\PartnerService;
+use App\Modules\Coupons\Http\Resources\PartnerResource;
+use App\Modules\Coupons\Models\Partner;
+use App\Modules\Coupons\Services\CouponReport;
+use App\Modules\Coupons\Services\PartnerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
