@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Modules\Reviews\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\ReportReasonResource;
-use App\Http\Resources\ReportResource;
-use App\Models\ReportReason;
 use App\Modules\Ads\Models\Ad;
-use App\Services\Reports\ReportService;
+use App\Modules\Reviews\Http\Resources\ReportReasonResource;
+use App\Modules\Reviews\Http\Resources\ReportResource;
+use App\Modules\Reviews\Models\ReportReason;
+use App\Modules\Reviews\Services\ReportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;

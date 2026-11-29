@@ -1,8 +1,5 @@
 <?php
 
-use App\Http\Controllers\Api\V1\Admin\AdminReportController;
-use App\Http\Controllers\Api\V1\Admin\AdminReportReasonController;
-use App\Http\Controllers\Api\V1\Admin\AdminReviewController;
 use App\Http\Controllers\Api\V1\Admin\CouponBatchController as AdminCouponBatchController;
 use App\Http\Controllers\Api\V1\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Api\V1\Admin\HomePlacementController as AdminHomePlacementController;
@@ -21,8 +18,6 @@ use App\Http\Controllers\Api\V1\My\PaymentRequestController as MyPaymentRequestC
 use App\Http\Controllers\Api\V1\PackageController;
 use App\Http\Controllers\Api\V1\PageController;
 use App\Http\Controllers\Api\V1\PaymentMethodController;
-use App\Http\Controllers\Api\V1\ReportController;
-use App\Http\Controllers\Api\V1\ReviewController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\SitemapController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
@@ -50,6 +45,11 @@ use App\Modules\Catalog\Http\Controllers\LocationController;
 use App\Modules\Core\Http\Controllers\AuditLogController;
 use App\Modules\Core\Http\Controllers\SettingController;
 use App\Modules\Core\Support\AdminPermissions;
+use App\Modules\Reviews\Http\Controllers\Admin\AdminReportController;
+use App\Modules\Reviews\Http\Controllers\Admin\AdminReportReasonController;
+use App\Modules\Reviews\Http\Controllers\Admin\AdminReviewController;
+use App\Modules\Reviews\Http\Controllers\ReportController;
+use App\Modules\Reviews\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 /*

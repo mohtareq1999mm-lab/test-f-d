@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Modules\Reviews\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\ReviewResource;
-use App\Models\Review;
 use App\Modules\Ads\Models\Ad;
-use App\Services\Reviews\ReviewService;
+use App\Modules\Reviews\Http\Resources\ReviewResource;
+use App\Modules\Reviews\Models\Review;
+use App\Modules\Reviews\Services\ReviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;

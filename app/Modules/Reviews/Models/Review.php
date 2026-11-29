@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Reviews\Models;
 
 use App\Enums\ReviewStatus;
 use App\Modules\Ads\Models\Ad;
