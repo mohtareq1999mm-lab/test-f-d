@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Admin;
+namespace App\Modules\Ads\Http\Controllers\Admin;
 
 use App\Enums\AdStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\AdminAdResource;
-use App\Models\Ad;
+use App\Modules\Ads\Http\Resources\AdminAdResource;
+use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Services\AdService;
 use App\Modules\Catalog\Models\Category;
-use App\Services\Ads\AdService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;

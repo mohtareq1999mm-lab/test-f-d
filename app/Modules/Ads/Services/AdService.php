@@ -1,25 +1,26 @@
 <?php
 
-namespace App\Services\Ads;
+namespace App\Modules\Ads\Services;
 
 use App\Enums\AdContentStatus;
 use App\Enums\AdFunding;
 use App\Enums\AdStatus;
 use App\Enums\SubscriptionStatus;
-use App\Models\Ad;
-use App\Models\AdContent;
-use App\Models\AdFieldValue;
+use App\Models\Package;
 use App\Models\Subscription;
 use App\Modules\Accounts\Models\FreePlace;
+use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Models\AdContent;
+use App\Modules\Ads\Models\AdFieldValue;
+use App\Modules\Ads\Notifications\AdApproved;
+use App\Modules\Ads\Notifications\AdCategoryMoved;
+use App\Modules\Ads\Notifications\AdReinstated;
+use App\Modules\Ads\Notifications\AdRejected;
+use App\Modules\Ads\Notifications\AdSuspended;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Support\BusinessClock;
-use App\Notifications\AdApproved;
-use App\Notifications\AdCategoryMoved;
-use App\Notifications\AdReinstated;
-use App\Notifications\AdRejected;
-use App\Notifications\AdSuspended;
 use App\Services\Packages\SubscriptionService;
 use App\Support\Ads\AdSlug;
 use App\Support\Categories\CategoryFieldResolver;

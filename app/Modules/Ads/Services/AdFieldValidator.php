@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Ads;
+namespace App\Modules\Ads\Services;
 
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\CategoryField;

@@ -1,15 +1,19 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Ads\Models;
 
 use App\Enums\AdContentStatus;
 use App\Enums\AdFunding;
 use App\Enums\AdStatus;
+use App\Models\PackageSlot;
+use App\Models\Report;
+use App\Models\Review;
+use App\Models\Subscription;
 use App\Modules\Accounts\Models\FreePlace;
+use App\Modules\Ads\Services\FreeAllowance;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Location;
 use App\Modules\Core\Models\User;
-use App\Services\Ads\FreeAllowance;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

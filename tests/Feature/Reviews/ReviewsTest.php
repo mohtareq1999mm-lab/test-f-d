@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Ad;
-use App\Models\AdContactEvent;
 use App\Models\Review;
+use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Models\AdContactEvent;
 use App\Modules\Core\Models\AuditLog;
 use App\Modules\Core\Models\User;
 use Database\Seeders\FieldTypesSeeder;

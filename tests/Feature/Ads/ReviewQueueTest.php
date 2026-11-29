@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Ad;
+use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -89,7 +89,7 @@ it('notifies the owner and writes an audit entry on approval', function () {
 
     $this->assertDatabaseHas('notifications', [
         'notifiable_id' => $this->owner->getKey(),
-        'type' => 'App\\Notifications\\AdApproved',
+        'type' => 'App\\Modules\\Ads\\Notifications\\AdApproved',
     ]);
 
     $this->assertDatabaseHas('audit_logs', [

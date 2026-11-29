@@ -1,12 +1,12 @@
 <?php
 
 use App\Enums\SubscriptionSource;
-use App\Models\Ad;
 use App\Models\Coupon;
 use App\Models\CouponBatch;
 use App\Models\Package;
 use App\Models\Partner;
 use App\Models\Subscription;
+use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\FieldType;
 use App\Modules\Core\Models\User;

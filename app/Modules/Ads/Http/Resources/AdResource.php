@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Resources;
+namespace App\Modules\Ads\Http\Resources;
 
-use App\Models\Ad;
-use App\Models\AdContent;
+use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Models\AdContent;
 use App\Services\Placement\RelatedAds;
 use App\Support\Categories\CategoryFieldResolver;
 use Illuminate\Http\Request;

@@ -1,23 +1,19 @@
 <?php
 
-namespace App\Notifications;
+namespace App\Modules\Ads\Notifications;
 
-use App\Models\Ad;
+use App\Modules\Ads\Models\Ad;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-/**
- * The owner hears the outcome of a review. Notifications are stored for the
- * account so the API can show them without depending on a mail server.
- */
-class AdApproved extends Notification
+class AdSuspended extends Notification
 {
     use Queueable;
 
     public function __construct(
         public readonly Ad $ad,
-        public readonly bool $wasEdit = false,
+        public readonly string $reason,
     ) {}
 
     /**
@@ -34,26 +30,18 @@ class AdApproved extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'type' => 'ad.approved',
+            'type' => 'ad.suspended',
             'ad_id' => $this->ad->getKey(),
-            'was_edit' => $this->wasEdit,
-            'message' => $this->wasEdit
-                ? __('ads.notification_edit_approved')
-                : __('ads.notification_approved'),
+            'reason' => $this->reason,
+            'message' => __('ads.notification_suspended'),
         ];
     }
 
     public function toMail(object $notifiable): MailMessage
     {
-        $title = $this->title();
-
         return (new MailMessage)
-            ->subject($this->wasEdit
-                ? __('notifications.ad_edit_approved_subject')
-                : __('notifications.ad_approved_subject'))
-            ->line($this->wasEdit
-                ? __('notifications.ad_edit_approved_line', ['title' => $title])
-                : __('notifications.ad_approved_line', ['title' => $title]));
+            ->subject(__('notifications.ad_suspended_subject'))
+            ->line(__('notifications.ad_suspended_line', ['title' => $this->title()]));
     }
 
     private function title(): string

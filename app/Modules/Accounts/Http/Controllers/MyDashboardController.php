@@ -4,10 +4,10 @@ namespace App\Modules\Accounts\Http\Controllers;
 
 use App\Enums\SubscriptionStatus;
 use App\Http\Controllers\Controller;
-use App\Models\Ad;
 use App\Models\Invoice;
 use App\Models\PaymentRequest;
-use App\Services\Ads\FreeAllowance;
+use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Services\FreeAllowance;
 use App\Services\Analytics\AdStatsService;
 use App\Services\Packages\SubscriptionService;
 use Illuminate\Http\JsonResponse;

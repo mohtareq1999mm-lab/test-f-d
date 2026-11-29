@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QueueEntryResource;
-use App\Models\Ad;
 use App\Models\AdQueueEntry;
+use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use App\Services\Placement\CategoryQueue;
 use Illuminate\Http\JsonResponse;

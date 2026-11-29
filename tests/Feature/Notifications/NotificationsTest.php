@@ -1,8 +1,8 @@
 <?php
 
+use App\Modules\Ads\Notifications\AdApproved;
+use App\Modules\Ads\Notifications\AdRejected;
 use App\Modules\Core\Models\User;
-use App\Notifications\AdApproved;
-use App\Notifications\AdRejected;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

@@ -1,8 +1,5 @@
 <?php
 
-use App\Http\Controllers\Api\V1\AdContactController;
-use App\Http\Controllers\Api\V1\AdController;
-use App\Http\Controllers\Api\V1\Admin\AdController as AdminAdController;
 use App\Http\Controllers\Api\V1\Admin\AdminReportController;
 use App\Http\Controllers\Api\V1\Admin\AdminReportReasonController;
 use App\Http\Controllers\Api\V1\Admin\AdminReviewController;
@@ -21,7 +18,6 @@ use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\My\CouponPreviewController as MyCouponPreviewController;
 use App\Http\Controllers\Api\V1\My\InvoiceController as MyInvoiceController;
 use App\Http\Controllers\Api\V1\My\PaymentRequestController as MyPaymentRequestController;
-use App\Http\Controllers\Api\V1\MyAdController;
 use App\Http\Controllers\Api\V1\PackageController;
 use App\Http\Controllers\Api\V1\PageController;
 use App\Http\Controllers\Api\V1\PaymentMethodController;
@@ -41,6 +37,10 @@ use App\Modules\Accounts\Http\Controllers\Auth\RegisterController;
 use App\Modules\Accounts\Http\Controllers\Auth\SessionController;
 use App\Modules\Accounts\Http\Controllers\MyDashboardController;
 use App\Modules\Accounts\Http\Controllers\NotificationController;
+use App\Modules\Ads\Http\Controllers\AdContactController;
+use App\Modules\Ads\Http\Controllers\AdController;
+use App\Modules\Ads\Http\Controllers\Admin\AdController as AdminAdController;
+use App\Modules\Ads\Http\Controllers\MyAdController;
 use App\Modules\Catalog\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Modules\Catalog\Http\Controllers\Admin\CategoryFieldController as AdminCategoryFieldController;
 use App\Modules\Catalog\Http\Controllers\Admin\FieldTypeController as AdminFieldTypeController;

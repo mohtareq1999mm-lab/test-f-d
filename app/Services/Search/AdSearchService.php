@@ -4,7 +4,7 @@ namespace App\Services\Search;
 
 use App\Enums\AdContentStatus;
 use App\Enums\AdFunding;
-use App\Models\Ad;
+use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\CategoryField;
 use App\Modules\Catalog\Models\Location;

@@ -4,8 +4,9 @@ namespace App\Services\Placement;
 
 use App\Enums\AdFunding;
 use App\Enums\SubscriptionStatus;
-use App\Models\Ad;
 use App\Models\AdQueueEntry;
+use App\Models\Package;
+use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Services\SettingService;

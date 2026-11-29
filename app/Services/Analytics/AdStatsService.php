@@ -2,9 +2,9 @@
 
 namespace App\Services\Analytics;
 
-use App\Models\Ad;
-use App\Models\AdContactEvent;
 use App\Models\AdVisit;
+use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Models\AdContactEvent;
 use Illuminate\Support\Collection;
 
 /**

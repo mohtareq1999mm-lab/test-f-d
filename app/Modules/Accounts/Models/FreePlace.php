@@ -2,6 +2,7 @@
 
 namespace App\Modules\Accounts\Models;
 
+use App\Modules\Ads\Models\Ad;
 use App\Support\Media\MediaLimits;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;

@@ -2,7 +2,7 @@
 
 namespace App\Services\Seo;
 
-use App\Models\Ad;
+use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use Illuminate\Support\Facades\Cache;
 

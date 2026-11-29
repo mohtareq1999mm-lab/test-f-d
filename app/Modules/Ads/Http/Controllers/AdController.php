@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Modules\Ads\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\AdResource;
-use App\Models\Ad;
+use App\Modules\Ads\Http\Resources\AdResource;
+use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
 use App\Services\Analytics\AdVisitService;
 use App\Services\Search\AdSearchService;

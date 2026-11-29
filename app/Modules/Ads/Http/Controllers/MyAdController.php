@@ -1,18 +1,19 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Modules\Ads\Http\Controllers;
 
 use App\Enums\AdFunding;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\MyAdResource;
-use App\Models\Ad;
+use App\Models\Package;
 use App\Models\Subscription;
+use App\Modules\Ads\Http\Resources\MyAdResource;
+use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Services\AdFieldValidator;
+use App\Modules\Ads\Services\AdService;
+use App\Modules\Ads\Services\FreeAllowance;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\SettingService;
-use App\Services\Ads\AdFieldValidator;
-use App\Services\Ads\AdService;
-use App\Services\Ads\FreeAllowance;
 use App\Services\Packages\SubscriptionService;
 use App\Support\Categories\CategoryFieldResolver;
 use App\Support\Media\MediaLimits;
