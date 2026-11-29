@@ -3,7 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Ad;
-use App\Models\Category;
+use App\Modules\Catalog\Models\Category;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;

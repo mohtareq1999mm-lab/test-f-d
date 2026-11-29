@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Admin;
+namespace App\Modules\Catalog\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\CategoryFieldResource;
-use App\Models\Category;
-use App\Models\CategoryField;
-use App\Services\Categories\CategoryFieldService;
+use App\Modules\Catalog\Http\Resources\CategoryFieldResource;
+use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\CategoryField;
+use App\Modules\Catalog\Services\CategoryFieldService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;

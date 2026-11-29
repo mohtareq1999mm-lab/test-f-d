@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Admin;
+namespace App\Modules\Catalog\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\FieldType;
+use App\Modules\Catalog\Models\FieldType;
 use Illuminate\Http\JsonResponse;
 
 class FieldTypeController extends Controller

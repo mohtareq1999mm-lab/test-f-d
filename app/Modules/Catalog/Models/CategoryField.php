@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Catalog\Models;
 
 use App\Modules\Core\Support\HasTranslations;
 use Illuminate\Database\Eloquent\Model;

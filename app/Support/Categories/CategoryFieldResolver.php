@@ -2,8 +2,8 @@
 
 namespace App\Support\Categories;
 
-use App\Models\Category;
-use App\Models\CategoryField;
+use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\CategoryField;
 use Illuminate\Support\Collection;
 
 /**

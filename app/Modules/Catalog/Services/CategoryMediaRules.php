@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Services\Categories;
+namespace App\Modules\Catalog\Services;
 
-use App\Models\Category;
-use App\Models\CategoryField;
+use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\CategoryField;
 use App\Support\Categories\CategoryFieldResolver;
 use App\Support\Media\MediaLimits;
 

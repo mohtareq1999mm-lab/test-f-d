@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Admin;
+namespace App\Modules\Catalog\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\LocationResource;
-use App\Models\Location;
-use App\Services\Locations\LocationService;
+use App\Modules\Catalog\Http\Resources\LocationResource;
+use App\Modules\Catalog\Models\Location;
+use App\Modules\Catalog\Services\LocationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;

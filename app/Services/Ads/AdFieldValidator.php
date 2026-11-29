@@ -2,9 +2,9 @@
 
 namespace App\Services\Ads;
 
-use App\Models\Category;
-use App\Models\CategoryField;
-use App\Services\Categories\CategoryMediaRules;
+use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\CategoryField;
+use App\Modules\Catalog\Services\CategoryMediaRules;
 use App\Support\Categories\CategoryFieldResolver;
 use App\Support\Media\MediaLimits;
 use Illuminate\Validation\Rule;

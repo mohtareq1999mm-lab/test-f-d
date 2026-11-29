@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AdCardResource;
-use App\Models\Category;
+use App\Modules\Catalog\Models\Category;
 use App\Services\Search\AdSearchService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

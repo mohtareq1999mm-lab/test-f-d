@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\FieldType;
+use App\Modules\Catalog\Models\FieldType;
 use Illuminate\Database\Seeder;
 
 /**

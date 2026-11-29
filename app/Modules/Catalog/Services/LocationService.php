@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Services\Locations;
+namespace App\Modules\Catalog\Services;
 
-use App\Models\Location;
+use App\Modules\Catalog\Models\Location;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;

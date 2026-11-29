@@ -6,7 +6,7 @@ use App\Enums\AdStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AdminAdResource;
 use App\Models\Ad;
-use App\Models\Category;
+use App\Modules\Catalog\Models\Category;
 use App\Services\Ads\AdService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
