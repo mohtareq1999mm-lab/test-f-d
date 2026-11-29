@@ -2,14 +2,14 @@
 
 namespace App\Modules\Search\Services;
 
-use App\Enums\AdContentStatus;
-use App\Enums\AdFunding;
+use App\Modules\Ads\Enums\AdContentStatus;
+use App\Modules\Ads\Enums\AdFunding;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\CategoryField;
 use App\Modules\Catalog\Models\Location;
-use App\Support\Categories\CategoryFieldResolver;
-use App\Support\Search\ArabicText;
+use App\Modules\Catalog\Support\CategoryFieldResolver;
+use App\Modules\Search\Support\ArabicText;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;

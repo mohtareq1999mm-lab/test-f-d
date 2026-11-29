@@ -2,9 +2,9 @@
 
 namespace App\Modules\Payments\Services;
 
-use App\Enums\PaymentMethodType;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
+use App\Modules\Payments\Enums\PaymentMethodType;
 use App\Modules\Payments\Models\PaymentMethod;
 use Illuminate\Support\Facades\DB;
 

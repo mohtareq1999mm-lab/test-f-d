@@ -3,7 +3,7 @@
 namespace App\Modules\Accounts\Services;
 
 use App\Modules\Accounts\Exceptions\Auth\InvalidGoogleTokenException;
-use App\Support\Google\GoogleIdentity;
+use App\Modules\Accounts\Support\GoogleIdentity;
 use Illuminate\Support\Facades\Http;
 
 /**

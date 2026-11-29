@@ -3,10 +3,10 @@
 namespace App\Modules\Accounts\Services;
 
 use App\Modules\Accounts\Models\FreePlace;
+use App\Modules\Ads\Support\MediaLimits;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Services\SettingService;
-use App\Support\Media\MediaLimits;
 use Illuminate\Support\Facades\DB;
 
 /**

@@ -3,7 +3,7 @@
 namespace App\Modules\Core\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\AuditLogResource;
+use App\Modules\Core\Http\Resources\AuditLogResource;
 use App\Modules\Core\Models\AuditLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

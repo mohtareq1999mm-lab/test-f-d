@@ -2,7 +2,7 @@
 
 namespace App\Modules\Accounts\Models;
 
-use App\Enums\GrantStatus;
+use App\Modules\Accounts\Enums\GrantStatus;
 use App\Modules\Core\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

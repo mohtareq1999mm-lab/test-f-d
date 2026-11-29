@@ -2,11 +2,11 @@
 
 namespace App\Modules\Packages\Models;
 
-use App\Enums\SubscriptionSource;
-use App\Enums\SubscriptionStatus;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Support\BusinessClock;
+use App\Modules\Packages\Enums\SubscriptionSource;
+use App\Modules\Packages\Enums\SubscriptionStatus;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;

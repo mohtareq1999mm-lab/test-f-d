@@ -1,7 +1,7 @@
 <?php
 
-use App\Enums\SubscriptionStatus;
 use App\Modules\Core\Models\User;
+use App\Modules\Packages\Enums\SubscriptionStatus;
 use App\Modules\Packages\Services\SubscriptionService;
 use App\Modules\Placement\Models\AdQueueEntry;
 use Database\Seeders\FieldTypesSeeder;

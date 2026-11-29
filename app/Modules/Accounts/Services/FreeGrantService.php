@@ -2,7 +2,7 @@
 
 namespace App\Modules\Accounts\Services;
 
-use App\Enums\GrantStatus;
+use App\Modules\Accounts\Enums\GrantStatus;
 use App\Modules\Accounts\Jobs\RunFreeGrant;
 use App\Modules\Accounts\Models\FreeGrant;
 use App\Modules\Ads\Services\FreeAllowance;

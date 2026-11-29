@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\SubscriptionSource;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\FieldType;
@@ -10,6 +9,7 @@ use App\Modules\Coupons\Models\CouponBatch;
 use App\Modules\Coupons\Models\Partner;
 use App\Modules\Coupons\Services\CouponBatchService;
 use App\Modules\Coupons\Services\PartnerService;
+use App\Modules\Packages\Enums\SubscriptionSource;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Services\PackageService;

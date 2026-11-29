@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Http\Resources\CategoryFieldResource;
 use App\Modules\Catalog\Http\Resources\CategoryResource;
 use App\Modules\Catalog\Models\Category;
-use App\Support\Categories\CategoryFieldResolver;
+use App\Modules\Catalog\Support\CategoryFieldResolver;
 use Illuminate\Http\JsonResponse;
 
 /**

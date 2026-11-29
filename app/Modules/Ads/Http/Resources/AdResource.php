@@ -4,8 +4,8 @@ namespace App\Modules\Ads\Http\Resources;
 
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Models\AdContent;
+use App\Modules\Catalog\Support\CategoryFieldResolver;
 use App\Modules\Placement\Services\RelatedAds;
-use App\Support\Categories\CategoryFieldResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

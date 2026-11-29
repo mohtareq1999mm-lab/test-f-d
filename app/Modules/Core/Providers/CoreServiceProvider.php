@@ -2,6 +2,7 @@
 
 namespace App\Modules\Core\Providers;
 
+use App\Modules\Core\Console\CheckConfiguration;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\ServiceProvider;
 
@@ -19,6 +20,14 @@ class CoreServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Laravel only auto-discovers commands under app/Console/Commands, and
+        // the deployment check now lives with the settings it checks.
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                CheckConfiguration::class,
+            ]);
+        }
+
         // Factories stay flat in database/factories even though models now live
         // in app/Modules/<Domain>/Models, so a model's factory is still found by
         // its class name alone.

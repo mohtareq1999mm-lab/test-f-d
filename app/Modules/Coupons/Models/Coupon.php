@@ -2,7 +2,7 @@
 
 namespace App\Modules\Coupons\Models;
 
-use App\Enums\CouponUsageStatus;
+use App\Modules\Coupons\Enums\CouponUsageStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

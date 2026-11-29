@@ -1,8 +1,8 @@
 <?php
 
-use App\Enums\AdStatus;
-use App\Enums\SubscriptionStatus;
+use App\Modules\Ads\Enums\AdStatus;
 use App\Modules\Core\Models\User;
+use App\Modules\Packages\Enums\SubscriptionStatus;
 use App\Modules\Packages\Services\SubscriptionService;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;

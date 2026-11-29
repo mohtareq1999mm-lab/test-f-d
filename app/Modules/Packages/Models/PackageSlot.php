@@ -2,7 +2,7 @@
 
 namespace App\Modules\Packages\Models;
 
-use App\Support\Media\MediaLimits;
+use App\Modules\Ads\Support\MediaLimits;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 

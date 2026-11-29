@@ -4,9 +4,9 @@ namespace App\Modules\Catalog\Services;
 
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\FieldType;
+use App\Modules\Catalog\Support\AdUsage;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
-use App\Support\Categories\AdUsage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 

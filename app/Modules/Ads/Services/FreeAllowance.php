@@ -2,9 +2,9 @@
 
 namespace App\Modules\Ads\Services;
 
-use App\Enums\AdFunding;
-use App\Enums\AdStatus;
 use App\Modules\Accounts\Models\FreePlace;
+use App\Modules\Ads\Enums\AdFunding;
+use App\Modules\Ads\Enums\AdStatus;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\SettingService;

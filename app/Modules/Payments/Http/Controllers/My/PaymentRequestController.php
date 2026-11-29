@@ -3,10 +3,10 @@
 namespace App\Modules\Payments\Http\Controllers\My;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Ads\Support\MediaResponse;
 use App\Modules\Payments\Http\Resources\PaymentRequestResource;
 use App\Modules\Payments\Models\PaymentRequest;
 use App\Modules\Payments\Services\PaymentRequestService;
-use App\Support\Media\MediaResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;

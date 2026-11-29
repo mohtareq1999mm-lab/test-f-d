@@ -1,9 +1,9 @@
 <?php
 
-use App\Enums\SubscriptionSource;
-use App\Enums\SubscriptionStatus;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Support\BusinessClock;
+use App\Modules\Packages\Enums\SubscriptionSource;
+use App\Modules\Packages\Enums\SubscriptionStatus;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Notifications\SubscriptionGifted;
 use Database\Seeders\FieldTypesSeeder;
