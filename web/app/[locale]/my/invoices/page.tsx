@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Alert, Button, Card, EmptyState, SectionTitle, Spinner } from '@/components/ui';
-import { apiJson, downloadWithAuth } from '@/lib/auth';
+import { apiJson, DownloadError, downloadWithAuth } from '@/lib/auth';
 import { formatDate, formatPrice } from '@/lib/format';
 import { dictionary, localized, type Locale } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
@@ -58,8 +58,8 @@ export default function InvoicesPage({ params }: { params: { locale: Locale } })
                   <Button
                     tone="secondary"
                     onClick={() =>
-                      void downloadWithAuth(`/my/invoices/${invoice.id}/pdf`, `${invoice.number}.pdf`).catch(() =>
-                        setError(t.error),
+                      void downloadWithAuth(`/my/invoices/${invoice.id}/pdf`, `${invoice.number}.pdf`).catch((caught) =>
+                        setError(caught instanceof DownloadError && caught.status === 404 ? t.invoiceMissing : t.error),
                       )
                     }
                   >

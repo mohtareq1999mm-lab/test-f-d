@@ -27,6 +27,13 @@ describe('AdCardTile', () => {
     expect(screen.getByRole('link')).toHaveAttribute('href', '/ar/ads/7-شقة-للايجار');
   });
 
+  it('keeps a clean placeholder when the ad has no image', () => {
+    render(<AdCardTile ad={{ ...ad, image: null }} locale="ar" />);
+
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'شقة للإيجار في المعادي' })).toBeInTheDocument();
+  });
+
   it('renders the English title when the page is English', () => {
     render(<AdCardTile ad={ad} locale="en" />);
 

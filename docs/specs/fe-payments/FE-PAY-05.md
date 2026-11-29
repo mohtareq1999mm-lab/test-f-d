@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] Invoices list from the API
-- [ ] The PDF downloads with the session token
-- [ ] A missing invoice shows a clear message
+- [x] Invoices list from the API
+- [x] The PDF downloads with the session token
+- [x] A missing invoice shows a clear message
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

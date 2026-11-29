@@ -98,6 +98,7 @@ export default function MyAdsPage({ params }: { params: { locale: Locale } }) {
                 {ad.suspension_reason === null ? null : (
                   <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
                     {t.suspensionReason}: {ad.suspension_reason}
+                    <span className="mt-1 block text-xs">{t.suspensionHelp}</span>
                   </p>
                 )}
 
@@ -116,6 +117,19 @@ export default function MyAdsPage({ params }: { params: { locale: Locale } }) {
                     <Button tone="secondary" onClick={() => void act(`/my/ads/${ad.id}/resume`, 'POST')}>
                       {t.resume}
                     </Button>
+                  ) : null}
+
+                  {ad.funding !== 'package' && (ad.status === 'live' || ad.status === 'paused') ? (
+                    <Confirm
+                      label={t.moveToPackage}
+                      title={`${t.moveToPackage}؟`}
+                      confirmLabel={t.moveToPackage}
+                      tone="secondary"
+                      cancelLabel={t.cancel}
+                      onConfirm={() => act(`/my/ads/${ad.id}/package`, 'POST')}
+                    >
+                      {t.moveToPackageNote}
+                    </Confirm>
                   ) : null}
 
                   {ad.status === 'expired' ? (
