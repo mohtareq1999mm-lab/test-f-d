@@ -29,6 +29,7 @@ return [
     'not_suspended' => 'الإعلان مش معلق.',
 
     'notification_approved' => 'إعلانك اتوافق عليه وبقى ظاهر للناس.',
+    'notification_edit_approved' => 'التعديل اتوافق عليه وبقى هو النسخة اللي الناس شايفاها.',
     'notification_rejected' => 'إعلانك اترفض. شوف السبب وعدّله وابعته تاني.',
     'notification_edit_rejected' => 'التعديل اترفض، والنسخة المنشورة فضلت زي ما هي.',
     'notification_suspended' => 'إعلانك اتعليق من الإدارة.',

@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Ad;
 use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class AdSuspended extends Notification
@@ -20,7 +21,7 @@ class AdSuspended extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database', 'mail'];
     }
 
     /**
@@ -34,5 +35,24 @@ class AdSuspended extends Notification
             'reason' => $this->reason,
             'message' => __('ads.notification_suspended'),
         ];
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        return (new MailMessage)
+            ->subject(__('notifications.ad_suspended_subject'))
+            ->line(__('notifications.ad_suspended_line', ['title' => $this->title()]));
+    }
+
+    private function title(): string
+    {
+        $content = $this->ad->approvedContent ?? $this->ad->pendingContent;
+        $title = $content?->title ?? [];
+
+        if (is_string($title)) {
+            return $title;
+        }
+
+        return (string) ($title[app()->getLocale()] ?? $title['ar'] ?? '');
     }
 }

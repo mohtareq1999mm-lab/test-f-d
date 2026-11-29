@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Ad;
 use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class AdRejected extends Notification
@@ -21,7 +22,7 @@ class AdRejected extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database', 'mail'];
     }
 
     /**
@@ -38,5 +39,31 @@ class AdRejected extends Notification
                 ? __('ads.notification_edit_rejected')
                 : __('ads.notification_rejected'),
         ];
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        $title = $this->title();
+
+        return (new MailMessage)
+            ->subject($this->wasEdit
+                ? __('notifications.ad_edit_rejected_subject')
+                : __('notifications.ad_rejected_subject'))
+            ->line($this->wasEdit
+                ? __('notifications.ad_edit_rejected_line', ['title' => $title])
+                : __('notifications.ad_rejected_line', ['title' => $title]))
+            ->line(__('notifications.ad_reason', ['reason' => $this->reason]));
+    }
+
+    private function title(): string
+    {
+        $content = $this->ad->approvedContent ?? $this->ad->pendingContent;
+        $title = $content?->title ?? [];
+
+        if (is_string($title)) {
+            return $title;
+        }
+
+        return (string) ($title[app()->getLocale()] ?? $title['ar'] ?? '');
     }
 }

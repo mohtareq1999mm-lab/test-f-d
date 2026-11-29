@@ -29,6 +29,7 @@ return [
     'not_suspended' => 'The ad is not suspended.',
 
     'notification_approved' => 'Your ad was approved and is now visible.',
+    'notification_edit_approved' => 'Your edit was approved and is now the version visitors see.',
     'notification_rejected' => 'Your ad was rejected. Read the reason, fix it and send it again.',
     'notification_edit_rejected' => 'Your edit was rejected; the published version stays as it was.',
     'notification_suspended' => 'Your ad was suspended by the admin.',

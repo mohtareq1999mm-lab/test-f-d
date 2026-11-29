@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AdResource;
 use App\Models\Ad;
+use App\Models\User;
+use App\Services\Analytics\AdVisitService;
 use App\Services\Search\AdSearchService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,7 +17,10 @@ use Illuminate\Http\Request;
  */
 class AdController extends Controller
 {
-    public function __construct(private readonly AdSearchService $search) {}
+    public function __construct(
+        private readonly AdSearchService $search,
+        private readonly AdVisitService $visits,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -45,7 +50,7 @@ class AdController extends Controller
      * The readable address. A wrong or old slug still lands on the ad: the id in
      * front of it is the identity, and the rest is the title the buyer reads.
      */
-    public function show(string $address)
+    public function show(Request $request, string $address)
     {
         $id = (int) strtok($address, '-');
 
@@ -58,6 +63,37 @@ class AdController extends Controller
             return redirect('/api/v1/ads/'.$ad->address(), 301);
         }
 
+        // The visit is counted on the real page, not on the redirect, and the
+        // visit service drops the owner and known bots.
+        $this->visits->record(
+            $ad,
+            $this->optionalUser($request),
+            $request->header('X-Visitor-Token') ?: $request->query('visitor_token'),
+            $request->userAgent(),
+        );
+
         return response()->json(['data' => new AdResource($ad)]);
+    }
+
+    /**
+     * The page is public: a broken or expired token is simply an anonymous
+     * visitor, not a failed request.
+     */
+    private function optionalUser(Request $request): ?User
+    {
+        $token = $request->bearerToken();
+
+        if ($token === null || $token === '') {
+            return null;
+        }
+
+        try {
+            $guard = auth('api');
+            $guard->forgetUser();
+
+            return $guard->setToken($token)->user();
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }
