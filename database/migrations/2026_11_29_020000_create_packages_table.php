@@ -23,7 +23,6 @@ return new class extends Migration
             $table->boolean('related_ads')->default(false);
             // A package the Admin stopped selling keeps its current subscribers.
             $table->boolean('is_active')->default(true);
-            $table->boolean('is_free')->default(false);
             $table->unsignedInteger('position')->default(0);
             $table->timestamps();
 

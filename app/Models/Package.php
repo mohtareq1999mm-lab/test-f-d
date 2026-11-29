@@ -15,7 +15,7 @@ class Package extends Model
 {
     protected $fillable = [
         'name', 'slug', 'price', 'ads_count', 'period_days', 'home_ads_count',
-        'top_of_category', 'related_ads', 'is_active', 'is_free', 'auto_grant', 'position',
+        'top_of_category', 'related_ads', 'is_active', 'position',
     ];
 
     protected function casts(): array
@@ -29,8 +29,6 @@ class Package extends Model
             'top_of_category' => 'boolean',
             'related_ads' => 'boolean',
             'is_active' => 'boolean',
-            'is_free' => 'boolean',
-            'auto_grant' => 'boolean',
             'position' => 'integer',
         ];
     }
@@ -48,11 +46,6 @@ class Package extends Model
     public function subscriptions(): HasMany
     {
         return $this->hasMany(Subscription::class);
-    }
-
-    public function grants(): HasMany
-    {
-        return $this->hasMany(PackageGrant::class);
     }
 
     /**
@@ -78,11 +71,6 @@ class Package extends Model
         }
 
         return false;
-    }
-
-    public function scopeFree(Builder $query): Builder
-    {
-        return $query->where('is_free', true);
     }
 
     public function scopeOnSale(Builder $query): Builder

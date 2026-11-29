@@ -5,17 +5,15 @@ namespace App\Models;
 use App\Enums\GrantStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * One run of the Admin's grant button: which package went to every registered
- * user, who pressed it, and how far the chunked run got.
+ * One run of the Admin's renew button: it reset the free places of every user
+ * registered at that moment, and says how far it got.
  */
-class PackageGrant extends Model
+class FreeGrant extends Model
 {
     protected $fillable = [
-        'package_id', 'granted_by', 'status', 'total_users', 'granted_count',
-        'started_at', 'finished_at',
+        'granted_by', 'status', 'total_users', 'granted_count', 'started_at', 'finished_at',
     ];
 
     protected function casts(): array
@@ -29,19 +27,9 @@ class PackageGrant extends Model
         ];
     }
 
-    public function package(): BelongsTo
-    {
-        return $this->belongsTo(Package::class);
-    }
-
     public function grantedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'granted_by');
-    }
-
-    public function subscriptions(): HasMany
-    {
-        return $this->hasMany(Subscription::class, 'grant_id');
     }
 
     public function isFinished(): bool

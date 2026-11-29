@@ -5,22 +5,24 @@ namespace App\Services\Ads;
 use App\Enums\AdFunding;
 use App\Enums\AdStatus;
 use App\Models\Ad;
-use App\Models\Package;
-use App\Models\PackageSlot;
+use App\Models\FreePlace;
 use App\Models\User;
 use App\Services\Settings\SettingService;
 use App\Support\Time\BusinessClock;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 
 /**
- * The free allowance: a number of ads per month, counted from the day the
- * account was created, and each free ad runs for a fixed number of days from
- * the moment the Admin approves it.
+ * The free ads: a number of places the Admin sets, each with its own media
+ * limits, a duration, and where they appear. They are not a package; a package
+ * is the paid offer.
  *
- * The place an ad takes is written on the ad itself (`free_cycle_started_on`),
- * so an ad that expired in one month does not hand its place back inside that
- * same month, and a rejected ad returns its place straight away.
+ * A user has the free places once they are granted: at registration while the
+ * Admin's activate switch is on, or by a renew run. The cycle runs monthly from
+ * that day, and the place an ad takes is written on the ad itself
+ * (`free_cycle_started_on`), so an ad that expired does not hand its place back
+ * inside the same cycle, while a rejected ad returns it straight away.
  */
 class FreeAllowance
 {
@@ -30,66 +32,68 @@ class FreeAllowance
     ) {}
 
     /**
-     * The free package: one row with a price of zero that the Admin edits like
-     * any other package. The settings below are only a fallback for a database
-     * that has no free package yet.
+     * @return Collection<int, FreePlace>
      */
-    public function freePackage(): ?Package
+    public function places(): Collection
     {
-        return Package::query()->where('is_free', true)->first();
+        return FreePlace::query()->orderBy('position')->get();
     }
 
     public function quota(): int
     {
-        return $this->freePackage()?->ads_count
-            ?? (int) $this->settings->get('packages.free_ad_quota', 5);
+        return $this->places()->count();
     }
 
     public function durationDays(): int
     {
-        return $this->freePackage()?->period_days
-            ?? (int) $this->settings->get('packages.free_ad_days', 30);
-    }
-
-    /**
-     * The free package slot a free ad is built on. The place it takes decides
-     * the slot, so a package whose slots carry different media limits still
-     * gives each free ad its own limits.
-     */
-    public function nextSlot(User $user, ?CarbonInterface $at = null): ?PackageSlot
-    {
-        $package = $this->freePackage();
-
-        if ($package === null) {
-            return null;
-        }
-
-        $slots = $package->slots()->orderBy('position')->get();
-
-        if ($slots->isEmpty()) {
-            return null;
-        }
-
-        $position = $this->used($user, $at) + 1;
-
-        return $slots->firstWhere('position', $position) ?? $slots->last();
+        return max(1, (int) $this->settings->get('free.duration_days', 30));
     }
 
     public function renewsMonthly(): bool
     {
-        return (bool) $this->settings->get('packages.free_ads_renew_monthly', true);
+        return (bool) $this->settings->get('free.renews_monthly', true);
     }
 
     /**
-     * The first day of the cycle the given moment falls in: the monthly
-     * anniversary of the account's creation, in the business timezone.
+     * Where free ads appear: the placement the Admin gave them.
+     *
+     * @return array<string, mixed>
      */
-    public function cycleStart(User $user, ?CarbonInterface $at = null): CarbonImmutable
+    public function placement(): array
     {
-        $registered = $this->clock->businessNow($user->created_at)->startOfDay();
+        return [
+            'home_ads_count' => max(0, (int) $this->settings->get('free.home_ads_count', 0)),
+            'top_of_category' => (bool) $this->settings->get('free.top_of_category', false),
+            'related_ads' => (bool) $this->settings->get('free.related_ads', false),
+        ];
+    }
+
+    public function grantsAutomatically(): bool
+    {
+        return (bool) $this->settings->get('free.auto_grant', false);
+    }
+
+    public function granted(User $user): bool
+    {
+        return $user->free_granted_at !== null && $user->free_cycle_started_on !== null;
+    }
+
+    /**
+     * The first day of the cycle the given moment falls in. Nothing is granted
+     * yet, so there is no cycle.
+     */
+    public function cycleStart(User $user, ?CarbonInterface $at = null): ?CarbonImmutable
+    {
+        if (! $this->granted($user)) {
+            return null;
+        }
+
+        $start = CarbonImmutable::parse($user->free_cycle_started_on->toDateString(), $this->clock->timezone());
         $now = $this->clock->businessNow($at);
 
-        $start = $registered;
+        if (! $this->renewsMonthly()) {
+            return $start;
+        }
 
         while ($start->addMonthNoOverflow()->lessThanOrEqualTo($now)) {
             $start = $start->addMonthNoOverflow();
@@ -104,23 +108,33 @@ class FreeAllowance
      */
     public function used(User $user, ?CarbonInterface $at = null): int
     {
+        $start = $this->cycleStart($user, $at);
+
+        if ($start === null) {
+            return 0;
+        }
+
         return Ad::query()
             ->withTrashed()
             ->where('user_id', $user->getKey())
             ->where('funding_source', AdFunding::Free)
-            ->whereDate('free_cycle_started_on', $this->cycleStart($user, $at)->toDateString())
+            ->whereDate('free_cycle_started_on', $start->toDateString())
             ->where('status', '!=', AdStatus::Rejected)
             ->count();
     }
 
     public function remaining(User $user, ?CarbonInterface $at = null): int
     {
+        if (! $this->granted($user)) {
+            return 0;
+        }
+
         return max(0, $this->quota() - $this->used($user, $at));
     }
 
     public function canTake(User $user, ?CarbonInterface $at = null): bool
     {
-        return $this->renewsMonthly() ? $this->remaining($user, $at) > 0 : $this->used($user) < $this->quota();
+        return $this->granted($user) && $this->remaining($user, $at) > 0;
     }
 
     /**
@@ -129,9 +143,49 @@ class FreeAllowance
      */
     public function take(Ad $ad, ?CarbonInterface $at = null): void
     {
+        $start = $this->cycleStart($ad->user, $at);
+
         $ad->forceFill([
-            'free_cycle_started_on' => $this->cycleStart($ad->user, $at)->toDateString(),
+            'free_cycle_started_on' => $start?->toDateString(),
         ])->save();
+    }
+
+    /**
+     * The free place an ad is built on. The place it takes decides the row, so
+     * a free place with different media limits still gives each ad its own.
+     */
+    public function nextPlace(User $user, ?CarbonInterface $at = null): ?FreePlace
+    {
+        $places = $this->places();
+
+        if ($places->isEmpty()) {
+            return null;
+        }
+
+        $position = $this->used($user, $at) + 1;
+
+        return $places->firstWhere('position', $position) ?? $places->last();
+    }
+
+    /**
+     * Gives the user the free places, or resets the cycle they are in. Nothing
+     * changes when the cycle already started today, so a retried job and a
+     * second press the same day are harmless.
+     */
+    public function grant(User $user, ?CarbonInterface $at = null): bool
+    {
+        $today = $this->clock->businessDate($at);
+
+        if ($this->granted($user) && $user->free_cycle_started_on?->toDateString() === $today) {
+            return false;
+        }
+
+        $user->forceFill([
+            'free_granted_at' => $user->free_granted_at ?? now(),
+            'free_cycle_started_on' => $today,
+        ])->save();
+
+        return true;
     }
 
     /**
@@ -142,13 +196,15 @@ class FreeAllowance
         $start = $this->cycleStart($user, $at);
 
         return [
-            'quota' => $this->quota(),
+            'granted' => $this->granted($user),
+            'quota' => $this->granted($user) ? $this->quota() : 0,
             'used' => $this->used($user, $at),
             'remaining' => $this->remaining($user, $at),
-            'cycle_started_on' => $start->toDateString(),
-            'cycle_ends_on' => $start->addMonthNoOverflow()->subDay()->toDateString(),
+            'cycle_started_on' => $start?->toDateString(),
+            'cycle_ends_on' => $start?->addMonthNoOverflow()->subDay()->toDateString(),
             'duration_days' => $this->durationDays(),
             'renews_monthly' => $this->renewsMonthly(),
+            'placement' => $this->placement(),
         ];
     }
 }

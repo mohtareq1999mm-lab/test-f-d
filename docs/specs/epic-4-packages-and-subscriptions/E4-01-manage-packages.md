@@ -9,7 +9,7 @@
 ## اللي اتعمل بالظبط
 
 **`packages`**: `name` (JSON)، `slug`، `price`، `ads_count`، `period_days`،
-`is_active` (إيقاف البيع)، `is_free` (بيتحسب من السعر = 0)، `position`، وأعمدة
+`is_active` (إيقاف البيع)، `position`، وأعمدة
 الحقوق (E4-02).
 
 **`package_slots`**: صف لكل إعلان جوه الباقة، بحدود ميديا خاصة بيه. `PackageService::syncSlots`

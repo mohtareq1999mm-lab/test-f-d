@@ -3,9 +3,9 @@
 namespace App\Jobs;
 
 use App\Enums\GrantStatus;
-use App\Models\PackageGrant;
+use App\Models\FreeGrant;
 use App\Models\User;
-use App\Services\Packages\FreePackageGrantService;
+use App\Services\Free\FreeGrantService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -14,10 +14,10 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 
 /**
- * One chunk of a grant run. Safe to run twice: the service skips a user the
- * same run already reached.
+ * One chunk of a renew run. Safe to run twice: resetting a cycle that already
+ * started today changes nothing.
  */
-class GrantFreePackageChunk implements ShouldQueue
+class RenewFreeForChunk implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
@@ -29,18 +29,18 @@ class GrantFreePackageChunk implements ShouldQueue
         public readonly array $userIds,
     ) {}
 
-    public function handle(FreePackageGrantService $grants): void
+    public function handle(FreeGrantService $grants): void
     {
-        $grant = PackageGrant::query()->with('package')->find($this->grantId);
+        $grant = FreeGrant::query()->with('grantedBy')->find($this->grantId);
 
-        if ($grant === null || $grant->package === null || $grant->status === GrantStatus::Abandoned) {
+        if ($grant === null || $grant->status === GrantStatus::Abandoned) {
             return;
         }
 
         $users = User::query()->whereIn('id', $this->userIds)->get();
 
         foreach ($users as $user) {
-            $grants->grantToUser($user, $grant->package, $grant, $grant->grantedBy);
+            $grants->renewFor($user, $grant->grantedBy);
         }
 
         DB::transaction(function () use ($grant, $users): void {

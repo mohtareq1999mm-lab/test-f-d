@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AdContentStatus;
 use App\Enums\AdFunding;
 use App\Enums\AdStatus;
+use App\Services\Ads\FreeAllowance;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -87,6 +88,11 @@ class Ad extends Model
         return $this->belongsTo(Subscription::class);
     }
 
+    public function freePlace(): BelongsTo
+    {
+        return $this->belongsTo(FreePlace::class);
+    }
+
     public function packageSlot(): BelongsTo
     {
         return $this->belongsTo(PackageSlot::class);
@@ -138,6 +144,11 @@ class Ad extends Model
      */
     public function rights(): array
     {
+        // A free ad takes the placement the Admin gave the free ads.
+        if ($this->funding_source === AdFunding::Free) {
+            return app(FreeAllowance::class)->placement();
+        }
+
         $subscription = $this->activeSubscription();
 
         if ($subscription === null) {

@@ -47,12 +47,11 @@ it('creates a package with one slot per ad', function () {
         ->postJson('/api/v1/admin/packages', packagePayload())
         ->assertCreated();
 
-    $package = Package::query()->where('is_free', false)->firstOrFail();
+    $package = Package::query()->firstOrFail();
 
     expect($response->json('data.ads_count'))->toBe(3)
         ->and($package->slots()->count())->toBe(3)
         ->and($package->slots()->orderBy('position')->first()->max_images)->toBe(10)
-        ->and($package->is_free)->toBeFalse()
         ->and($package->slug)->toBe('pro');
 
     $this->assertDatabaseHas('audit_logs', ['action' => 'package.created', 'target_id' => $package->getKey()]);
@@ -70,29 +69,13 @@ it('accepts a package with no English name', function () {
         ->postJson('/api/v1/admin/packages', packagePayload(['name' => ['ar' => 'باقة برو']]))
         ->assertCreated();
 
-    expect(Package::query()->where('is_free', false)->firstOrFail()->name['en'] ?? null)->toBeNull();
-});
-
-it('keeps the free package the only price zero one', function () {
-    withAuth($this->adminHeaders)
-        ->postJson('/api/v1/admin/packages', packagePayload(['price' => 0, 'ads_count' => 5, 'period_days' => 30]))
-        ->assertStatus(422)
-        ->assertJsonValidationErrors('price');
-
-    $free = Package::query()->where('is_free', true)->firstOrFail();
-
-    withAuth($this->adminHeaders)
-        ->patchJson("/api/v1/admin/packages/{$free->getKey()}", ['price' => 0, 'ads_count' => 4])
-        ->assertOk();
-
-    expect(Package::query()->where('is_free', true)->count())->toBe(1)
-        ->and($free->refresh()->ads_count)->toBe(4);
+    expect(Package::query()->firstOrFail()->name['en'] ?? null)->toBeNull();
 });
 
 it('adds and removes slots when the ad count changes', function () {
     withAuth($this->adminHeaders)->postJson('/api/v1/admin/packages', packagePayload())->assertCreated();
 
-    $package = Package::query()->where('is_free', false)->firstOrFail();
+    $package = Package::query()->firstOrFail();
     $firstSlot = $package->slots()->orderBy('position')->first();
 
     withAuth($this->adminHeaders)
@@ -117,7 +100,7 @@ it('unlocks the restricted categories the admin picked', function () {
         ->postJson('/api/v1/admin/packages', packagePayload(['category_ids' => [$cars->getKey()]]))
         ->assertCreated();
 
-    $package = Package::query()->where('is_free', false)->firstOrFail();
+    $package = Package::query()->firstOrFail();
 
     expect($package->categories->pluck('id')->all())->toBe([$cars->getKey()]);
 
@@ -131,7 +114,7 @@ it('unlocks the restricted categories the admin picked', function () {
 it('stops selling a package without touching its subscribers', function () {
     withAuth($this->adminHeaders)->postJson('/api/v1/admin/packages', packagePayload())->assertCreated();
 
-    $package = Package::query()->where('is_free', false)->firstOrFail();
+    $package = Package::query()->firstOrFail();
     $buyer = User::factory()->create();
 
     $subscription = Subscription::create([
@@ -162,10 +145,8 @@ it('lists the packages on sale in order', function () {
 
     $response = withAuth([])->getJson('/api/v1/packages')->assertOk();
 
-    $paid = collect($response->json('data'))->where('is_free', false)->values();
-
-    expect($paid->pluck('name.ar')->all())->toBe(['باقة برو', 'باقة بيسيك'])
-        ->and($paid->first()['slots'])->toHaveCount(3);
+    expect(collect($response->json('data'))->pluck('name.ar')->all())->toBe(['باقة برو', 'باقة بيسيك'])
+        ->and($response->json('data.0.slots'))->toHaveCount(3);
 });
 
 it('refuses packages without the packages permission', function () {

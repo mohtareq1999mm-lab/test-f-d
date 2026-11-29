@@ -10,7 +10,7 @@ use App\Models\Ad;
 use App\Models\AdContent;
 use App\Models\AdFieldValue;
 use App\Models\Category;
-use App\Models\PackageSlot;
+use App\Models\FreePlace;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Notifications\AdApproved;
@@ -78,15 +78,16 @@ class AdService
             throw ValidationException::withMessages(['funding' => __('ads.no_free_allowance')]);
         }
 
-        // A free ad is built on the free package's slot too, so the Admin edits
-        // its media limits in the same place as the allowance numbers.
-        $freeSlot = $funding === AdFunding::Free ? $this->allowance->nextSlot($owner) : null;
+        // A free ad is built on a free place, so the Admin edits its media
+        // limits on the free allowance screen.
+        $freePlace = $funding === AdFunding::Free ? $this->allowance->nextPlace($owner) : null;
 
-        return DB::transaction(function () use ($owner, $data, $files, $category, $funding, $subscription, $slot, $freeSlot) {
+        return DB::transaction(function () use ($owner, $data, $files, $category, $funding, $subscription, $slot, $freePlace) {
             $ad = Ad::create([
                 'user_id' => $owner->getKey(),
                 'subscription_id' => $subscription?->getKey(),
-                'package_slot_id' => ($slot ?? $freeSlot)?->getKey(),
+                'package_slot_id' => $slot?->getKey(),
+                'free_place_id' => $freePlace?->getKey(),
                 'category_id' => $category->getKey(),
                 'location_id' => $data['location_id'] ?? null,
                 'status' => AdStatus::Pending,
@@ -221,6 +222,7 @@ class AdService
                 'package_slot_id' => $slot->getKey(),
                 'funding_source' => AdFunding::Package,
                 'free_cycle_started_on' => null,
+                'free_place_id' => null,
                 'expires_at' => null,
                 'status' => $status,
                 'published_at' => $status === AdStatus::Live
@@ -272,16 +274,16 @@ class AdService
             throw ValidationException::withMessages(['funding' => __('ads.no_free_allowance')]);
         }
 
-        $slot = $this->allowance->nextSlot($ad->user);
+        $place = $this->allowance->nextPlace($ad->user);
 
-        // The free package may allow less media than the package the ad came
-        // from. An ad that no longer fits cannot come back free: the owner
-        // edits it, and the edit goes to review like any other.
-        if ($slot !== null && ! $this->fits($ad->approvedContent, $slot)) {
+        // A free place may allow less media than the package the ad came from.
+        // An ad that no longer fits cannot come back free: the owner edits it,
+        // and the edit goes to review like any other.
+        if ($place !== null && ! $this->fits($ad->approvedContent, $place)) {
             throw ValidationException::withMessages(['ad' => __('ads.free_slot_too_small')]);
         }
 
-        return DB::transaction(function () use ($ad, $slot, $actor) {
+        return DB::transaction(function () use ($ad, $place, $actor) {
             $old = [
                 'funding' => $ad->funding_source->value,
                 'status' => $ad->status->value,
@@ -292,7 +294,8 @@ class AdService
 
             $ad->forceFill([
                 'subscription_id' => null,
-                'package_slot_id' => $slot?->getKey(),
+                'package_slot_id' => null,
+                'free_place_id' => $place?->getKey(),
                 'funding_source' => AdFunding::Free,
                 'status' => AdStatus::Live,
                 'published_at' => $publishedAt,
@@ -314,23 +317,23 @@ class AdService
     /**
      * Whether the ad's approved media fits a slot's limits.
      */
-    private function fits(AdContent $content, PackageSlot $slot): bool
+    private function fits(AdContent $content, FreePlace $place): bool
     {
         $images = $content->getMedia(AdContent::COLLECTION_IMAGES);
         $videos = $content->getMedia(AdContent::COLLECTION_VIDEO);
 
-        if ($images->count() > $slot->max_images || $videos->count() > $slot->max_video_files) {
+        if ($images->count() > $place->max_images || $videos->count() > $place->max_video_files) {
             return false;
         }
 
         foreach ($images as $image) {
-            if ((int) $image->size > $slot->max_image_kb * 1024) {
+            if ((int) $image->size > $place->max_image_kb * 1024) {
                 return false;
             }
         }
 
         foreach ($videos as $video) {
-            if ((int) $video->size > $slot->max_video_kb * 1024) {
+            if ((int) $video->size > $place->max_video_kb * 1024) {
                 return false;
             }
         }

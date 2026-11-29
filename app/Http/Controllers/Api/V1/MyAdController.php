@@ -84,7 +84,9 @@ class MyAdController extends Controller
 
         $data = $request->validate($this->validator->rules(
             $category,
-            $ad->packageSlot?->limits() ?? $this->limitsFor($request->user(), $category, $ad->funding_source->value),
+            $ad->packageSlot?->limits()
+                ?? $ad->freePlace?->limits()
+                ?? $this->limitsFor($request->user(), $category, $ad->funding_source->value),
         ));
 
         $updated = $this->ads->submitEdit($ad, $data, $this->files($request, $category), $request->user());
@@ -193,10 +195,10 @@ class MyAdController extends Controller
         $funding = AdFunding::tryFrom((string) $funding) ?? AdFunding::Free;
 
         if ($user !== null && $funding === AdFunding::Free) {
-            $slot = $this->allowance->nextSlot($user);
+            $place = $this->allowance->nextPlace($user);
 
-            if ($slot !== null) {
-                return $slot->limits();
+            if ($place !== null) {
+                return $place->limits();
             }
         }
 

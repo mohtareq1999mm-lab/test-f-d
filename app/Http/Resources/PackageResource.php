@@ -24,9 +24,7 @@ class PackageResource extends JsonResource
             'name' => $this->name,
             'slug' => $this->slug,
             'price' => (string) $this->price,
-            'is_free' => (bool) $this->is_free,
             'is_active' => (bool) $this->is_active,
-            'auto_grant' => (bool) $this->auto_grant,
             'ads_count' => $this->ads_count,
             'period_days' => $this->period_days,
             'rights' => [

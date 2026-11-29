@@ -60,7 +60,10 @@ it('refuses a sixth free ad in the same month', function () {
 });
 
 it('counts the cycle from the day the account was created', function () {
-    $user = User::factory()->create(['created_at' => '2026-01-10 09:00:00']);
+    $user = User::factory()->create([
+        'created_at' => '2026-01-10 09:00:00',
+        'free_cycle_started_on' => '2026-01-10',
+    ]);
 
     $this->travelTo('2026-02-05 12:00:00');
 
@@ -110,7 +113,10 @@ it('does not hand the place back when an ad expires', function () {
 });
 
 it('reopens the place in the next cycle', function () {
-    $user = User::factory()->create(['created_at' => '2026-01-10 09:00:00']);
+    $user = User::factory()->create([
+        'created_at' => '2026-01-10 09:00:00',
+        'free_cycle_started_on' => '2026-01-10',
+    ]);
     $headers = authHeaders($user);
 
     $this->travelTo('2026-01-20 12:00:00');

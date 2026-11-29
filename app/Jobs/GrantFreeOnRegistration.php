@@ -3,7 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\User;
-use App\Services\Packages\FreePackageGrantService;
+use App\Services\Free\FreeGrantService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -11,16 +11,16 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * A registration arrives and the free package is switched on: the user gets it
- * off the request, so a slow grant never delays signing up.
+ * A registration arrives while the activate switch is on: the user gets the
+ * free places off the request, so a slow grant never delays signing up.
  */
-class GrantFreePackageToNewUser implements ShouldQueue
+class GrantFreeOnRegistration implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public function __construct(public readonly int $userId) {}
 
-    public function handle(FreePackageGrantService $grants): void
+    public function handle(FreeGrantService $grants): void
     {
         $user = User::query()->find($this->userId);
 

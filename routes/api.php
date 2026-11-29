@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\V1\Admin\CategoryFieldController as AdminCategoryFieldController;
 use App\Http\Controllers\Api\V1\Admin\FieldTypeController as AdminFieldTypeController;
+use App\Http\Controllers\Api\V1\Admin\FreeAllowanceController as AdminFreeAllowanceController;
 use App\Http\Controllers\Api\V1\Admin\LocationController as AdminLocationController;
 use App\Http\Controllers\Api\V1\Admin\PackageController as AdminPackageController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
@@ -118,7 +119,9 @@ Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'us
     Route::get('packages', [AdminPackageController::class, 'index'])->middleware('permission:packages.manage');
     Route::post('packages', [AdminPackageController::class, 'store'])->middleware('permission:packages.manage');
     Route::patch('packages/{package}', [AdminPackageController::class, 'update'])->middleware('permission:packages.manage');
-    Route::post('packages/{package}/grant', [AdminPackageController::class, 'grant'])->middleware('permission:packages.manage');
+    Route::get('free-allowance', [AdminFreeAllowanceController::class, 'show'])->middleware('permission:settings.manage');
+    Route::patch('free-allowance', [AdminFreeAllowanceController::class, 'update'])->middleware('permission:settings.manage');
+    Route::post('free-allowance/renew', [AdminFreeAllowanceController::class, 'renew'])->middleware('permission:settings.manage');
     Route::get('subscriptions', [AdminSubscriptionController::class, 'index'])->middleware('permission:packages.manage');
     Route::post('subscriptions', [AdminSubscriptionController::class, 'store'])->middleware('permission:packages.manage');
 

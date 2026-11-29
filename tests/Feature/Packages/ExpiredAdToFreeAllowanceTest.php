@@ -2,7 +2,7 @@
 
 use App\Enums\AdStatus;
 use App\Models\Ad;
-use App\Models\Package;
+use App\Models\FreePlace;
 use App\Models\User;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -33,7 +33,7 @@ beforeEach(function () {
     $this->admin = adAdmin();
     $this->adminHeaders = authHeaders($this->admin);
 
-    $this->free = Package::query()->where('is_free', true)->firstOrFail();
+    $this->place = FreePlace::query()->where('position', 1)->firstOrFail();
 });
 
 /**
@@ -67,7 +67,7 @@ it('brings an expired paid ad back under the free allowance', function () {
 
     expect($ad->funding_source->value)->toBe('free')
         ->and($ad->subscription_id)->toBeNull()
-        ->and($ad->package_slot_id)->toBe($this->free->slots()->where('position', 1)->value('id'))
+        ->and($ad->free_place_id)->toBe($this->place->getKey())
         ->and($ad->status)->toBe(AdStatus::Live)
         ->and($ad->free_cycle_started_on)->not->toBeNull()
         ->and(abs($ad->expires_at->diffInDays($ad->published_at)))->toBeGreaterThan(29.0);
@@ -79,7 +79,7 @@ it('takes a free place and refuses when none is left', function () {
     $ad = expiredPaidAd($this->ownerHeaders, $this->adminHeaders, $this->category);
 
     // Use every free place the free package allows.
-    $quota = $this->free->ads_count;
+    $quota = FreePlace::query()->count();
 
     for ($i = 1; $i < $quota; $i++) {
         submitAd($this->ownerHeaders, $this->category);
@@ -134,7 +134,7 @@ it('refuses an ad whose media does not fit the free package', function () {
     $ad->forceFill(['status' => AdStatus::Expired])->save();
 
     // The free package now allows no images at all, so the ad cannot come back.
-    $this->free->slots()->where('position', 1)->update(['max_images' => 0]);
+    $this->place->forceFill(['max_images' => 0])->save();
 
     withAuth($this->ownerHeaders)
         ->postJson("/api/v1/my/ads/{$ad->getKey()}/free")

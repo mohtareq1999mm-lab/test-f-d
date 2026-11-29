@@ -39,7 +39,7 @@ it('audits every change with the old and the new value', function () {
     $token = auth('api')->login($admin);
 
     $this->withHeader('Authorization', "Bearer {$token}")
-        ->patchJson('/api/v1/admin/settings/packages.free_ad_quota', ['value' => 8])
+        ->patchJson('/api/v1/admin/settings/free.ads_count', ['value' => 8])
         ->assertOk();
 
     $entry = AuditLog::where('action', 'setting.updated')->firstOrFail();

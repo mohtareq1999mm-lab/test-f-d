@@ -32,6 +32,10 @@ class UserFactory extends Factory
             'terms_version' => config('ads.terms.current_version'),
             'terms_accepted_at' => now(),
             'remember_token' => Str::random(10),
+            // A test user starts with the free places granted, the way the
+            // activate switch hands them out at registration.
+            'free_granted_at' => now(),
+            'free_cycle_started_on' => now()->toDateString(),
         ];
     }
 

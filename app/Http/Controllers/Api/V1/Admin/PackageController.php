@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PackageResource;
 use App\Models\Package;
-use App\Services\Packages\FreePackageGrantService;
 use App\Services\Packages\PackageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,10 +16,7 @@ use Illuminate\Validation\Rule;
  */
 class PackageController extends Controller
 {
-    public function __construct(
-        private readonly PackageService $packages,
-        private readonly FreePackageGrantService $grants,
-    ) {}
+    public function __construct(private readonly PackageService $packages) {}
 
     public function index(): JsonResponse
     {
@@ -53,29 +49,6 @@ class PackageController extends Controller
     }
 
     /**
-     * The Admin's grant button: hand this package to every registered user.
-     * The users are granted in queued chunks, so the answer says the run
-     * started rather than waiting for it.
-     */
-    public function grant(Request $request, Package $package): JsonResponse
-    {
-        $data = $request->validate([
-            'force' => ['sometimes', 'boolean'],
-        ]);
-
-        $grant = $this->grants->start($package, $request->user(), (bool) ($data['force'] ?? false));
-
-        return response()->json([
-            'data' => [
-                'grant_id' => $grant->getKey(),
-                'status' => $grant->status->value,
-                'total_users' => $grant->total_users,
-            ],
-            'message' => __('packages.grant_started'),
-        ], 202);
-    }
-
-    /**
      * @return array<string, mixed>
      */
     private function validated(Request $request, bool $creating): array
@@ -94,7 +67,6 @@ class PackageController extends Controller
             'top_of_category' => ['sometimes', 'boolean'],
             'related_ads' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
-            'auto_grant' => ['sometimes', 'boolean'],
             'position' => ['sometimes', 'integer', 'min:0'],
             'category_ids' => ['sometimes', 'array'],
             'category_ids.*' => ['integer', 'exists:categories,id'],

@@ -20,7 +20,7 @@ class Subscription extends Model
 {
     protected $fillable = [
         'user_id', 'package_id', 'status', 'source', 'approved_at', 'starts_at',
-        'ends_at', 'ended_at', 'granted_by', 'grant_id', 'note',
+        'ends_at', 'ended_at', 'granted_by', 'note',
     ];
 
     protected function casts(): array
@@ -53,11 +53,6 @@ class Subscription extends Model
     public function grantedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'granted_by');
-    }
-
-    public function grant(): BelongsTo
-    {
-        return $this->belongsTo(PackageGrant::class, 'grant_id');
     }
 
     public function scopeRunning(Builder $query): Builder
