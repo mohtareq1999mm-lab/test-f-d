@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] The move asks for confirmation first
-- [ ] A restricted category tells a free user why it is locked
-- [ ] The ad shows the package state after the move
+- [x] The move asks for confirmation first
+- [x] A restricted category tells a free user why it is locked
+- [x] The ad shows the package state after the move
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

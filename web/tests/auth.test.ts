@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { apiFetch, getAccessToken, setAccessToken } from '@/lib/auth';
+import { apiFetch, DownloadError, downloadWithAuth, getAccessToken, setAccessToken } from '@/lib/auth';
 
 describe('auth token store', () => {
   afterEach(() => {
@@ -38,5 +38,12 @@ describe('auth token store', () => {
     expect(response.status).toBe(200);
     expect(calls).toEqual(['Bearer expired', undefined, 'Bearer fresh']);
     expect(getAccessToken()).toBe('fresh');
+  });
+
+  it('reports a missing download with its status so the page can say so', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })));
+
+    await expect(downloadWithAuth('/my/invoices/9/pdf', 'x.pdf')).rejects.toBeInstanceOf(DownloadError);
+    await expect(downloadWithAuth('/my/invoices/9/pdf', 'x.pdf')).rejects.toMatchObject({ status: 404 });
   });
 });

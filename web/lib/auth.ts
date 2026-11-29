@@ -173,11 +173,17 @@ export async function apiJson<T>(path: string, init: RequestInit = {}): Promise<
  * Downloads a file the API keeps behind the session (an invoice PDF, a payment
  * proof) and hands it to the browser, so the token never goes into a URL.
  */
+export class DownloadError extends Error {
+  constructor(public readonly status: number) {
+    super(`download failed: ${status}`);
+  }
+}
+
 export async function downloadWithAuth(path: string, fallbackName: string): Promise<void> {
   const response = await apiFetch(path);
 
   if (!response.ok) {
-    throw new Error(`download failed: ${response.status}`);
+    throw new DownloadError(response.status);
   }
 
   const blob = await response.blob();
