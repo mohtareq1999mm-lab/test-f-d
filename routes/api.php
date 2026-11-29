@@ -10,11 +10,15 @@ use App\Http\Controllers\Api\V1\Admin\CouponBatchController as AdminCouponBatchC
 use App\Http\Controllers\Api\V1\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Api\V1\Admin\FieldTypeController as AdminFieldTypeController;
 use App\Http\Controllers\Api\V1\Admin\FreeAllowanceController as AdminFreeAllowanceController;
+use App\Http\Controllers\Api\V1\Admin\HomePlacementController as AdminHomePlacementController;
+use App\Http\Controllers\Api\V1\Admin\HomeSectionController as AdminHomeSectionController;
 use App\Http\Controllers\Api\V1\Admin\LocationController as AdminLocationController;
 use App\Http\Controllers\Api\V1\Admin\PackageController as AdminPackageController;
+use App\Http\Controllers\Api\V1\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Api\V1\Admin\PartnerController as AdminPartnerController;
 use App\Http\Controllers\Api\V1\Admin\PaymentMethodController as AdminPaymentMethodController;
 use App\Http\Controllers\Api\V1\Admin\PaymentRequestController as AdminPaymentRequestController;
+use App\Http\Controllers\Api\V1\Admin\QueueController as AdminQueueController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Admin\SubscriptionController as AdminSubscriptionController;
@@ -26,14 +30,17 @@ use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\LocationController;
 use App\Http\Controllers\Api\V1\My\CouponPreviewController as MyCouponPreviewController;
 use App\Http\Controllers\Api\V1\My\InvoiceController as MyInvoiceController;
 use App\Http\Controllers\Api\V1\My\PaymentRequestController as MyPaymentRequestController;
 use App\Http\Controllers\Api\V1\MyAdController;
 use App\Http\Controllers\Api\V1\PackageController;
+use App\Http\Controllers\Api\V1\PageController;
 use App\Http\Controllers\Api\V1\PaymentMethodController;
 use App\Http\Controllers\Api\V1\SearchController;
+use App\Http\Controllers\Api\V1\SitemapController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
 use App\Support\Admin\AdminPermissions;
 use Illuminate\Support\Facades\Route;
@@ -105,6 +112,11 @@ Route::get('payment-methods', [PaymentMethodController::class, 'index']);
 Route::get('search', [SearchController::class, 'index']);
 Route::get('search/filters', [SearchController::class, 'filters']);
 Route::get('ads', [AdController::class, 'index']);
+// The home page the Admin built, the pages he wrote, and what a search engine
+// may crawl.
+Route::get('home', [HomeController::class, 'index']);
+Route::get('pages/{slug}', [PageController::class, 'show']);
+Route::get('sitemap', [SitemapController::class, 'index']);
 Route::get('ads/{address}', [AdController::class, 'show'])->where('address', '[0-9][^/]*');
 
 Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'user.locale'])->group(function (): void {
@@ -164,6 +176,28 @@ Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'us
     Route::post('payment-requests/{paymentRequest}/reject', [AdminPaymentRequestController::class, 'reject'])->middleware('permission:payments.manage');
     Route::get('subscriptions', [AdminSubscriptionController::class, 'index'])->middleware('permission:packages.manage');
     Route::post('subscriptions', [AdminSubscriptionController::class, 'store'])->middleware('permission:packages.manage');
+
+    // The category queue and the home page: what a paid ad gets beyond its page.
+    Route::get('categories/{category}/queue', [AdminQueueController::class, 'index'])->middleware('permission:placement.manage');
+    Route::patch('queue/{entry}', [AdminQueueController::class, 'update'])->middleware('permission:placement.manage');
+    Route::patch('ads/{ad}/pin', [AdminQueueController::class, 'pin'])->middleware('permission:placement.manage');
+
+    Route::get('home-sections', [AdminHomeSectionController::class, 'index'])->middleware('permission:placement.manage');
+    Route::post('home-sections', [AdminHomeSectionController::class, 'store'])->middleware('permission:placement.manage');
+    Route::post('home-sections/reorder', [AdminHomeSectionController::class, 'reorder'])->middleware('permission:placement.manage');
+    Route::patch('home-sections/{homeSection}', [AdminHomeSectionController::class, 'update'])->middleware('permission:placement.manage');
+    Route::delete('home-sections/{homeSection}', [AdminHomeSectionController::class, 'destroy'])->middleware('permission:placement.manage');
+
+    Route::get('home-placements', [AdminHomePlacementController::class, 'index'])->middleware('permission:placement.manage');
+    Route::get('home-placements/eligible', [AdminHomePlacementController::class, 'eligible'])->middleware('permission:placement.manage');
+    Route::post('home-placements', [AdminHomePlacementController::class, 'store'])->middleware('permission:placement.manage');
+    Route::patch('home-placements/{placement}', [AdminHomePlacementController::class, 'update'])->middleware('permission:placement.manage');
+    Route::delete('home-placements/{placement}', [AdminHomePlacementController::class, 'destroy'])->middleware('permission:placement.manage');
+
+    Route::get('pages', [AdminPageController::class, 'index'])->middleware('permission:content.manage');
+    Route::post('pages', [AdminPageController::class, 'store'])->middleware('permission:content.manage');
+    Route::patch('pages/{page}', [AdminPageController::class, 'update'])->middleware('permission:content.manage');
+    Route::post('pages/{page}/publish', [AdminPageController::class, 'publish'])->middleware('permission:content.manage');
 
     Route::get('ads', [AdminAdController::class, 'index'])->middleware('permission:ads.manage');
     Route::post('ads/{ad}/approve', [AdminAdController::class, 'approve'])->middleware('permission:ads.manage');

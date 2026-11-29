@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Services\Pages\PageService;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends FormRequest
@@ -30,7 +32,19 @@ class RegisterRequest extends FormRequest
             'mobile' => ['required', 'string', 'regex:/^\+?[0-9]{8,15}$/', 'unique:users,mobile'],
             'password' => ['required', 'string', Password::min(8)->letters()->numbers()],
             'area' => ['required', 'string', 'max:100'],
-            'terms_version' => ['required', 'string', 'in:'.config('ads.terms.current_version')],
+            // The published Terms page decides the version a new account
+            // accepts; until the Admin publishes one, the configured version
+            // stands.
+            'terms_version' => ['required', 'string', Rule::in([$this->currentTermsVersion()])],
         ];
+    }
+
+    private function currentTermsVersion(): string
+    {
+        $version = app(PageService::class)->currentVersion('terms');
+
+        return $version === null
+            ? (string) config('ads.terms.current_version')
+            : (string) $version;
     }
 }

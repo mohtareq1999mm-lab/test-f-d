@@ -19,5 +19,7 @@ Artisan::command('inspire', function () {
 */
 
 Schedule::command('ads:expire')->everyTenMinutes()->withoutOverlapping();
+Schedule::command('queue:sync')->everyTenMinutes()->withoutOverlapping();
+Schedule::command('queue:rotate')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('ads:purge')->dailyAt('03:30')->withoutOverlapping();
 Schedule::command('subscriptions:expire')->dailyAt('00:05')->timezone(config('ads.timezone'))->withoutOverlapping();

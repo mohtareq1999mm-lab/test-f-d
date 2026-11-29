@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\Ad;
 use App\Models\AdContent;
+use App\Services\Placement\RelatedAds;
 use App\Support\Categories\CategoryFieldResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -56,9 +57,33 @@ class AdResource extends JsonResource
                 ],
                 'advertiser' => null,
             ],
-            // Related ads are Epic 8; the page keeps the place for them.
-            'related' => [],
+            // Ads from the same category whose package allows related ads, in
+            // the window the visitor landed in.
+            'related' => AdCardResource::collection(app(RelatedAds::class)->for($this->resource))->resolve(),
+            // What a search engine shows: a title and a description for the page.
+            'meta' => $this->meta($content),
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function meta(?AdContent $content): array
+    {
+        $title = $content?->title ?? ['ar' => '', 'en' => ''];
+
+        $location = $this->location?->name;
+
+        $description = [];
+
+        foreach (['ar', 'en'] as $locale) {
+            $description[$locale] = trim(__('seo.ad_description', [
+                'title' => (string) ($title[$locale] ?? $title['ar'] ?? ''),
+                'location' => (string) ($location[$locale] ?? $location['ar'] ?? ''),
+            ], $locale));
+        }
+
+        return ['title' => $title, 'description' => $description];
     }
 
     /**

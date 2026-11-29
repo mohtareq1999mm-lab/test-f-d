@@ -15,4 +15,13 @@ return [
     'location_has_children' => 'الموقع عليه مناطق، لازم تنقلها أو تحذفها الأول.',
     'location_deleted' => 'تم حذف الموقع.',
     'location_reordered' => 'تم ترتيب المواقع.',
+
+    'queue_updated' => 'تم تحديث الطابور.',
+    'queue_pin_updated' => 'تم تحديث التثبيت.',
+    'home_section_deleted' => 'تم حذف القسم.',
+    'placement_created' => 'تمت إضافة الإعلان للصفحة الرئيسية.',
+    'placement_updated' => 'تم تحديث مكان الإعلان.',
+    'placement_removed' => 'تم حذف الإعلان من الصفحة الرئيسية.',
+    'page_published' => 'تم نشر الصفحة.',
+    'page_unpublished' => 'تم إخفاء الصفحة.',
 ];

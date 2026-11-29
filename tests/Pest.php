@@ -341,3 +341,33 @@ function liveSearchAd(array $adminHeaders, Category $category, array $values = [
 
     return $ad->refresh();
 }
+
+/**
+ * A live ad bought through a package: the subscription starts on its first live
+ * ad, so the ad is approved after the subscription exists.
+ */
+function paidLiveAd(array $adminHeaders, Category $category, ?User $owner = null, ?Package $package = null, array $overrides = []): Ad
+{
+    $owner ??= User::factory()->create();
+
+    $subscription = adSubscription($owner, $package ?? adPackage());
+
+    $ad = submitAd(authHeaders($owner), $category, array_merge(['funding' => 'package'], $overrides));
+
+    app(SubscriptionService::class)->start($subscription->refresh());
+
+    withAuth($adminHeaders)->postJson("/api/v1/admin/ads/{$ad->getKey()}/approve")->assertOk();
+
+    return $ad->refresh();
+}
+
+/**
+ * An admin who may control placement and edit content.
+ */
+function placementAdmin(): User
+{
+    $admin = User::factory()->create();
+    $admin->givePermissionTo(['placement.manage', 'content.manage']);
+
+    return $admin;
+}
