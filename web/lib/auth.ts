@@ -6,6 +6,15 @@ import type { Session, User } from './types';
  * runs on the page cannot read it back after a reload, and a reload asks the
  * HttpOnly refresh cookie for a new one.
  */
+/** The page language, so API messages come back in the language the visitor reads. */
+function pageLocale(): string {
+  if (typeof window === 'undefined') {
+    return 'ar';
+  }
+
+  return window.location.pathname.split('/')[1] === 'en' ? 'en' : 'ar';
+}
+
 let accessToken: string | null = null;
 let currentUser: User | null = null;
 let refreshInFlight: Promise<Session | null> | null = null;
@@ -54,7 +63,7 @@ export async function refreshSession(): Promise<Session | null> {
       const response = await fetch(`${apiBase()}/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
-        headers: { Accept: 'application/json' },
+        headers: { Accept: 'application/json', 'Accept-Language': pageLocale() },
       });
 
       if (!response.ok) {
@@ -77,7 +86,7 @@ export async function signIn(identifier: string, password: string): Promise<Sess
   const response = await fetch(`${apiBase()}/auth/login`, {
     method: 'POST',
     credentials: 'include',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    headers: { Accept: 'application/json', 'Accept-Language': pageLocale(), 'Content-Type': 'application/json' },
     body: JSON.stringify({ identifier, password }),
   });
 
@@ -93,7 +102,7 @@ export async function signInWithGoogle(idToken: string): Promise<Session> {
   const response = await fetch(`${apiBase()}/auth/google`, {
     method: 'POST',
     credentials: 'include',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    headers: { Accept: 'application/json', 'Accept-Language': pageLocale(), 'Content-Type': 'application/json' },
     body: JSON.stringify({ id_token: idToken }),
   });
 
@@ -121,6 +130,7 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
       credentials: 'include',
       headers: {
         Accept: 'application/json',
+        'Accept-Language': pageLocale(),
         ...(token === null ? {} : { Authorization: `Bearer ${token}` }),
         ...(init.headers ?? {}),
       },

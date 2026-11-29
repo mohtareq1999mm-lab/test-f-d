@@ -16,10 +16,10 @@ validation على الـclient بس: بيكرر القواعد وبيختلف ع
 
 ## Acceptance criteria
 
-- [ ] Validation messages come from the API and read naturally in both languages
-- [ ] The code screen resends the code
-- [ ] A verified account lands signed in
+- [x] Validation messages come from the API and read naturally in both languages
+- [x] The code screen resends the code
+- [x] A verified account lands signed in
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

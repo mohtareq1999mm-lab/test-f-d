@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Notifications\AdApproved;
 use App\Modules\Ads\Services\AdService;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\FieldType;
@@ -74,7 +76,24 @@ class DemoSeeder extends Seeder
             $this->homeSections();
             $this->reportReasons();
             $this->pages($admin);
+            $this->notifications();
         });
+    }
+
+    private function notifications(): void
+    {
+        $live = Ad::query()->with('user')->where('status', 'live')->orderBy('id')->get();
+
+        foreach ($live->take(6) as $index => $ad) {
+            $ad->user->notify(new AdApproved($ad));
+        }
+
+        // One of ahmed's notifications is already read, the rest are unread.
+        $first = DB::table('notifications')->orderBy('created_at')->first();
+
+        if ($first !== null) {
+            DB::table('notifications')->where('id', $first->id)->update(['read_at' => now()]);
+        }
     }
 
     private function pages(User $admin): void
