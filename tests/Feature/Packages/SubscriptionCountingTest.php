@@ -45,12 +45,27 @@ it('keeps the place of a paused ad', function () {
     expect(remainingFor($this->ownerHeaders))->toBe(2);
 });
 
-it('keeps the place of a deleted ad', function () {
+it('gives the place back when a never live ad is deleted', function () {
     $ad = submitAd($this->ownerHeaders, $this->category, ['funding' => 'package']);
 
     withAuth($this->ownerHeaders)->deleteJson("/api/v1/my/ads/{$ad->getKey()}")->assertOk();
 
-    expect(remainingFor($this->ownerHeaders))->toBe(2);
+    expect(remainingFor($this->ownerHeaders))->toBe(3);
+});
+
+it('refuses deleting a live ad, and gives the place back once it is paused', function () {
+    $ad = submitAd($this->ownerHeaders, $this->category, ['funding' => 'package']);
+    withAuth($this->adminHeaders)->postJson("/api/v1/admin/ads/{$ad->getKey()}/approve")->assertOk();
+
+    withAuth($this->ownerHeaders)
+        ->deleteJson("/api/v1/my/ads/{$ad->getKey()}")
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('ad');
+
+    withAuth($this->ownerHeaders)->postJson("/api/v1/my/ads/{$ad->getKey()}/pause")->assertOk();
+    withAuth($this->ownerHeaders)->deleteJson("/api/v1/my/ads/{$ad->getKey()}")->assertOk();
+
+    expect(remainingFor($this->ownerHeaders))->toBe(3);
 });
 
 it('gives each ad its own slot', function () {

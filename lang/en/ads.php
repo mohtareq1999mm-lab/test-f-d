@@ -7,6 +7,7 @@ return [
     'rejected' => 'The ad was rejected.',
     'paused' => 'The ad is paused.',
     'resumed' => 'The ad is live again.',
+    'live_cannot_be_deleted' => 'A live ad cannot be deleted while it is live; pause it first.',
     'deleted' => 'The ad was deleted and will be removed permanently after a month.',
     'suspended' => 'The ad was suspended.',
     'reinstated' => 'The ad was reinstated.',

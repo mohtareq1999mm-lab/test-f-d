@@ -459,11 +459,18 @@ class AdService
     }
 
     /**
-     * Deleting is the owner's choice and gives nothing back: the place stays
-     * used, and the ad, its media and its reviews are removed a month later.
+     * Deleting is the owner's choice, and only for an ad that is not live. The
+     * place comes back, and the ad, its media and its reviews are removed a
+     * month later.
      */
     public function delete(Ad $ad, ?User $actor = null): void
     {
+        // A live ad cannot be removed from under the visitors; pause it first,
+        // and a paused one can be deleted.
+        if ($ad->status === AdStatus::Live) {
+            throw ValidationException::withMessages(['ad' => __('ads.live_cannot_be_deleted')]);
+        }
+
         DB::transaction(function () use ($ad, $actor) {
             $ad->delete();
 

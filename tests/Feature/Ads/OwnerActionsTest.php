@@ -64,19 +64,26 @@ it('refuses to resume an ad whose time ran out', function () {
     expect($this->ad->refresh()->status->value)->toBe('expired');
 });
 
-it('deletes an ad without giving its place back', function () {
+it('refuses deleting a live ad, then deletes it once paused and gives its place back', function () {
+    withAuth($this->ownerHeaders)
+        ->deleteJson("/api/v1/my/ads/{$this->ad->getKey()}")
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('ad');
+
+    withAuth($this->ownerHeaders)->postJson("/api/v1/my/ads/{$this->ad->getKey()}/pause")->assertOk();
     withAuth($this->ownerHeaders)->deleteJson("/api/v1/my/ads/{$this->ad->getKey()}")->assertOk();
 
     $this->assertSoftDeleted('ads', ['id' => $this->ad->getKey()]);
 
     withAuth($this->ownerHeaders)->getJson('/api/v1/my/ads')->assertOk()->assertJsonCount(0, 'data');
     withAuth([])->getJson('/api/v1/ads/'.$this->ad->address())->assertNotFound();
-    expect(withAuth($this->ownerHeaders)->getJson('/api/v1/my/ads/allowance')->json('data.remaining'))->toBe(4);
+    expect(withAuth($this->ownerHeaders)->getJson('/api/v1/my/ads/allowance')->json('data.remaining'))->toBe(5);
 });
 
 it('purges an ad deleted more than a month ago', function () {
     $contentId = $this->ad->contents()->value('id');
 
+    withAuth($this->ownerHeaders)->postJson("/api/v1/my/ads/{$this->ad->getKey()}/pause")->assertOk();
     withAuth($this->ownerHeaders)->deleteJson("/api/v1/my/ads/{$this->ad->getKey()}")->assertOk();
 
     $this->travel(32)->days();
@@ -89,6 +96,7 @@ it('purges an ad deleted more than a month ago', function () {
 });
 
 it('keeps an ad deleted a few days ago', function () {
+    withAuth($this->ownerHeaders)->postJson("/api/v1/my/ads/{$this->ad->getKey()}/pause")->assertOk();
     withAuth($this->ownerHeaders)->deleteJson("/api/v1/my/ads/{$this->ad->getKey()}")->assertOk();
 
     $this->travel(5)->days();

@@ -103,8 +103,9 @@ class FreeAllowance
     }
 
     /**
-     * Places already taken in the current cycle. A deleted ad keeps its place;
-     * a rejected ad gives it back.
+     * Places already taken in the current cycle. A deleted ad gives its place
+     * back (a live one cannot be deleted, so it has to be paused first), and so
+     * does a rejected ad.
      */
     public function used(User $user, ?CarbonInterface $at = null): int
     {
@@ -115,7 +116,6 @@ class FreeAllowance
         }
 
         return Ad::query()
-            ->withTrashed()
             ->where('user_id', $user->getKey())
             ->where('funding_source', AdFunding::Free)
             ->whereDate('free_cycle_started_on', $start->toDateString())
