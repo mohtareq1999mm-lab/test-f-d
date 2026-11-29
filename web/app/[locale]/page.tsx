@@ -13,7 +13,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
 
   const [sections, latest, categories] = await Promise.all([
     getJson<{ data: HomeSection[] }>('/home', locale),
-    getJson<Paginated<AdCard>>('/ads?per_page=8', locale),
+    getJson<Paginated<AdCard>>('/search?per_page=8', locale),
     getJson<{ data: Category[] }>('/categories', locale),
   ]);
 

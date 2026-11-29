@@ -1,0 +1,276 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Modules\Ads\Services\AdService;
+use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\FieldType;
+use App\Modules\Catalog\Models\Location;
+use App\Modules\Catalog\Services\CategoryService;
+use App\Modules\Core\Enums\UserStatus;
+use App\Modules\Core\Models\User;
+use App\Modules\Packages\Enums\SubscriptionSource;
+use App\Modules\Packages\Models\Package;
+use App\Modules\Packages\Services\PackageService;
+use App\Modules\Packages\Services\SubscriptionService;
+use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use RuntimeException;
+
+/**
+ * Realistic Arabic demo data so every screen has something to show: places,
+ * categories with their fields, a few packages, users with different roles and
+ * ads in every state. Safe to run twice (it stops if the demo admin exists)
+ * and it refuses to run in production.
+ *
+ * Every demo account uses the password "password".
+ */
+class DemoSeeder extends Seeder
+{
+    public const ADMIN_EMAIL = 'admin@4deal.test';
+
+    public function run(): void
+    {
+        if (app()->isProduction()) {
+            throw new RuntimeException('The demo seeder never runs in production.');
+        }
+
+        $this->call([RolesAndPermissionsSeeder::class, FieldTypesSeeder::class, SettingsSeeder::class]);
+
+        if (User::query()->where('email', self::ADMIN_EMAIL)->exists()) {
+            $this->command?->info('Demo data already there.');
+
+            return;
+        }
+
+        DB::transaction(function (): void {
+            $admin = $this->user('محمد طارق', self::ADMIN_EMAIL, '+201000000001', 'القاهرة');
+            $admin->assignRole('super-admin');
+
+            $moderator = $this->user('منى السيد', 'moderator@4deal.test', '+201000000002', 'الجيزة');
+            $moderator->assignRole('moderator');
+
+            $people = [
+                $this->user('أحمد حسن', 'ahmed@4deal.test', '+201001112221', 'مدينة نصر'),
+                $this->user('سارة إبراهيم', 'sara@4deal.test', '+201001112222', 'الإسكندرية'),
+                $this->user('كريم عادل', 'karim@4deal.test', '+201001112223', 'الدقي'),
+                $this->user('هالة مصطفى', 'hala@4deal.test', '+201001112224', 'المعادي'),
+            ];
+
+            $locations = $this->locations();
+            $categories = $this->categories($admin);
+            $packages = $this->packages($admin);
+
+            // Ahmed is a subscriber: a Pro subscription that is already running.
+            app(SubscriptionService::class)->create($people[0], $packages['pro'], SubscriptionSource::Payment, null, null, null);
+
+            $this->ads($admin, $people, $categories, $locations);
+        });
+    }
+
+    private function user(string $name, string $email, string $mobile, string $area): User
+    {
+        return User::factory()->create([
+            'name' => $name,
+            'email' => $email,
+            'mobile' => $mobile,
+            'area' => $area,
+            'password' => Hash::make('password'),
+            'status' => UserStatus::Active,
+        ]);
+    }
+
+    /**
+     * @return array<string, Location>
+     */
+    private function locations(): array
+    {
+        $tree = [
+            'cairo' => ['القاهرة', 'Cairo', ['nasr-city' => ['مدينة نصر', 'Nasr City'], 'maadi' => ['المعادي', 'Maadi'], 'heliopolis' => ['مصر الجديدة', 'Heliopolis']]],
+            'giza' => ['الجيزة', 'Giza', ['dokki' => ['الدقي', 'Dokki'], 'haram' => ['الهرم', 'Haram']]],
+            'alexandria' => ['الإسكندرية', 'Alexandria', ['smouha' => ['سموحة', 'Smouha'], 'miami' => ['ميامي', 'Miami']]],
+        ];
+
+        $made = [];
+
+        foreach ($tree as $slug => [$ar, $en, $children]) {
+            $parent = Location::create(['name' => ['ar' => $ar, 'en' => $en], 'slug' => $slug]);
+            $made[$slug] = $parent;
+
+            foreach ($children as $childSlug => [$childAr, $childEn]) {
+                $made[$childSlug] = Location::create([
+                    'parent_id' => $parent->getKey(),
+                    'name' => ['ar' => $childAr, 'en' => $childEn],
+                    'slug' => $childSlug,
+                ]);
+            }
+        }
+
+        return $made;
+    }
+
+    /**
+     * @return array<string, Category>
+     */
+    private function categories(User $admin): array
+    {
+        $service = app(CategoryService::class);
+
+        $definitions = [
+            'cars' => ['سيارات', 'Cars', [
+                ['model', 'short_text', 'الموديل', 'Model', true, false],
+                ['price', 'number', 'السعر', 'Price', true, true],
+                ['year', 'number', 'سنة الصنع', 'Year', false, true],
+                ['gear', 'single_choice', 'ناقل الحركة', 'Gear', false, true],
+            ]],
+            'real-estate' => ['عقارات', 'Real estate', [
+                ['title_deed', 'short_text', 'نوع العقار', 'Property type', true, false],
+                ['price', 'number', 'السعر', 'Price', true, true],
+                ['rooms', 'number', 'عدد الغرف', 'Rooms', false, true],
+                ['furnished', 'yes_no', 'مفروش', 'Furnished', false, true],
+            ]],
+            'electronics' => ['إلكترونيات', 'Electronics', [
+                ['brand', 'short_text', 'الماركة', 'Brand', true, false],
+                ['price', 'number', 'السعر', 'Price', true, true],
+                ['used', 'yes_no', 'مستعمل', 'Used', false, true],
+            ]],
+        ];
+
+        $made = [];
+
+        foreach ($definitions as $slug => [$ar, $en, $fields]) {
+            $category = $service->create(['name' => ['ar' => $ar, 'en' => $en], 'slug' => $slug], $admin);
+
+            foreach ($fields as $position => [$key, $type, $labelAr, $labelEn, $required, $filterable]) {
+                $field = $category->fields()->create([
+                    'field_type_id' => FieldType::query()->where('key', $type)->value('id'),
+                    'key' => $key,
+                    'label' => ['ar' => $labelAr, 'en' => $labelEn],
+                    'is_required' => $required,
+                    'is_filterable' => $filterable,
+                    'position' => $position + 2,
+                ]);
+
+                if ($key === 'gear') {
+                    $field->options()->create(['value' => 'automatic', 'name' => ['ar' => 'أوتوماتيك', 'en' => 'Automatic']]);
+                    $field->options()->create(['value' => 'manual', 'name' => ['ar' => 'مانيوال', 'en' => 'Manual']]);
+                }
+            }
+
+            $made[$slug] = $category->refresh();
+        }
+
+        return $made;
+    }
+
+    /**
+     * @return array<string, Package>
+     */
+    private function packages(User $admin): array
+    {
+        $service = app(PackageService::class);
+
+        return [
+            'basic' => $service->create([
+                'name' => ['ar' => 'الباقة الأساسية', 'en' => 'Basic'],
+                'price' => 150,
+                'ads_count' => 3,
+                'period_days' => 30,
+                'home_ads_count' => 0,
+                'top_of_category' => false,
+            ], $admin),
+            'pro' => $service->create([
+                'name' => ['ar' => 'الباقة المميزة', 'en' => 'Pro'],
+                'price' => 500,
+                'ads_count' => 10,
+                'period_days' => 30,
+                'home_ads_count' => 2,
+                'top_of_category' => true,
+            ], $admin),
+        ];
+    }
+
+    /**
+     * @param  list<User>  $people
+     * @param  array<string, Category>  $categories
+     * @param  array<string, Location>  $locations
+     */
+    private function ads(User $admin, array $people, array $categories, array $locations): void
+    {
+        $ads = app(AdService::class);
+
+        // [owner index, category, location, title ar, title en, description, answers by key, state]
+        $rows = [
+            [0, 'cars', 'nasr-city', 'تويوتا كورولا 2020 فبريكا بالكامل', 'Toyota Corolla 2020, all original', 'عربية بحالة ممتازة، أول مالك، صيانة دورية في التوكيل، رخصة سارية لسنة كاملة.', ['model' => 'كورولا', 'price' => 685000, 'year' => 2020, 'gear' => 'automatic'], 'live'],
+            [1, 'cars', 'smouha', 'هيونداي النترا 2018 مانيوال', 'Hyundai Elantra 2018, manual', 'السيارة نضيفة جدًا ومتفصلة بالدهانات الأصلية، فتحة سقف وكاميرا خلفية.', ['model' => 'النترا', 'price' => 410000, 'year' => 2018, 'gear' => 'manual'], 'live'],
+            [2, 'cars', 'dokki', 'كيا سبورتاج 2022 زيرو', 'Kia Sportage 2022, like new', 'استخدام شخصي، ماشية 18 ألف كيلو فقط، ضمان ساري.', ['model' => 'سبورتاج', 'price' => 1150000, 'year' => 2022, 'gear' => 'automatic'], 'live'],
+            [0, 'real-estate', 'maadi', 'شقة 3 غرف للإيجار في المعادي', '3 bedroom flat for rent in Maadi', 'شقة هادئة في شارع 9، الدور الرابع بأسانسير، قريبة من المترو والمدارس.', ['title_deed' => 'شقة', 'price' => 14000, 'rooms' => 3, 'furnished' => true], 'live'],
+            [3, 'real-estate', 'haram', 'شقة للبيع 150 متر بالهرم', 'Flat for sale in Haram, 150 m²', 'تشطيب سوبر لوكس، ناصية، على شارع رئيسي، تقسيط على 5 سنين.', ['title_deed' => 'شقة', 'price' => 2100000, 'rooms' => 3, 'furnished' => false], 'live'],
+            [1, 'real-estate', 'miami', 'استوديو مفروش قريب من البحر', 'Furnished studio near the sea', 'استوديو مفروش بالكامل، إيجار شهري، الفاتورة شاملة النت والمياه.', ['title_deed' => 'استوديو', 'price' => 7500, 'rooms' => 1, 'furnished' => true], 'live'],
+            [2, 'electronics', 'heliopolis', 'آيفون 14 برو 256 جيجا', 'iPhone 14 Pro 256 GB', 'الجهاز بحالة الزيرو، متفتحش، معاه العلبة والشاحن والضمان.', ['brand' => 'أبل', 'price' => 52000, 'used' => true], 'live'],
+            [3, 'electronics', 'dokki', 'لابتوب لينوفو ثينك باد i7', 'Lenovo ThinkPad i7', 'رامات 16 وهارد SSD 512، البطارية بتقعد 5 ساعات، استعمال مكتبي.', ['brand' => 'لينوفو', 'price' => 21500, 'used' => true], 'live'],
+            [0, 'electronics', 'nasr-city', 'شاشة سامسونج 55 بوصة 4K', 'Samsung 55" 4K TV', 'شاشة سمارت جديدة في الكرتونة، فاتورة وضمان خمس سنين.', ['brand' => 'سامسونج', 'price' => 18900, 'used' => false], 'live'],
+            [1, 'cars', 'miami', 'نيسان صني 2016', 'Nissan Sunny 2016', 'السيارة تحت الطلب للمعاينة، قابلة للتفاوض البسيط.', ['model' => 'صني', 'price' => 265000, 'year' => 2016, 'gear' => 'manual'], 'pending'],
+            [2, 'electronics', 'maadi', 'بلايستيشن 5 مع دراعين', 'PlayStation 5 with two controllers', 'الجهاز شغال 100% ومعاه 3 ألعاب.', ['brand' => 'سوني', 'price' => 24500, 'used' => true], 'pending'],
+            [3, 'real-estate', 'dokki', 'محل تجاري للإيجار', 'Shop for rent', 'محل على شارع تجاري حيوي، مساحة 40 متر، مناسب لأي نشاط.', ['title_deed' => 'محل', 'price' => 22000, 'rooms' => 1, 'furnished' => false], 'rejected'],
+        ];
+
+        foreach ($rows as [$owner, $slug, $place, $titleAr, $titleEn, $description, $answers, $state]) {
+            $category = $categories[$slug];
+            $fields = [];
+
+            foreach ($category->fields()->with('fieldType')->get() as $field) {
+                if (array_key_exists($field->key, $answers)) {
+                    $fields[$field->getKey()] = $answers[$field->key];
+                }
+            }
+
+            $ad = $ads->create($people[$owner], [
+                'category_id' => $category->getKey(),
+                'location_id' => $locations[$place]->getKey(),
+                'title' => ['ar' => $titleAr, 'en' => $titleEn],
+                'description' => ['ar' => $description],
+                'fields' => $fields,
+                'contact_whatsapp' => true,
+                'whatsapp_number' => '+2010011122'.str_pad((string) (20 + $owner), 2, '0', STR_PAD_LEFT),
+            ], ['images' => $this->images($titleEn)]);
+
+            if ($state === 'live') {
+                $ads->approve($ad->refresh(), $admin);
+            } elseif ($state === 'rejected') {
+                $ads->reject($ad->refresh(), $admin, 'الصور مش واضحة، ارفع صور أحسن للمحل من الداخل والخارج.');
+            }
+        }
+    }
+
+    /**
+     * Two small branded pictures so cards and galleries are not empty. They are
+     * drawn here, so the seeder needs no files and no network.
+     *
+     * @return list<UploadedFile>
+     */
+    private function images(string $seed): array
+    {
+        $palette = [[20, 45, 78], [255, 138, 39], [66, 65, 69], [149, 151, 153]];
+        $files = [];
+
+        foreach ([0, 1] as $index) {
+            $image = imagecreatetruecolor(800, 600);
+            $pick = $palette[(crc32($seed) + $index) % count($palette)];
+            $other = $palette[(crc32($seed) + $index + 1) % count($palette)];
+
+            imagefill($image, 0, 0, imagecolorallocate($image, ...$pick));
+            imagefilledellipse($image, 400, 300, 360 + $index * 80, 360 + $index * 80, imagecolorallocate($image, ...$other));
+
+            $path = tempnam(sys_get_temp_dir(), 'demo').'.png';
+            imagepng($image, $path);
+            imagedestroy($image);
+
+            $files[] = new UploadedFile($path, "demo-{$index}.png", 'image/png', null, true);
+        }
+
+        return $files;
+    }
+}

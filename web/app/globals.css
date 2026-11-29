@@ -35,9 +35,12 @@ html[lang="ar"] body {
   line-height: 1.75;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+/* In the base layer so Tailwind's text-* utilities on a link still win. */
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 :focus-visible {
