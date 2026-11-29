@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { signIn } from '@/lib/auth';
+import { signIn, signInWithGoogle } from '@/lib/auth';
 import { ApiError } from '@/lib/api';
 import { dictionary, type Locale } from '@/lib/i18n';
+import GoogleButton from './GoogleButton';
 import { Alert, Button, Card, Field, Input } from './ui';
 
 export default function LoginForm({ locale }: { locale: Locale }) {
@@ -31,6 +32,19 @@ export default function LoginForm({ locale }: { locale: Locale }) {
       setError(caught instanceof ApiError ? caught.message : t.error);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const google = async (idToken: string) => {
+    setError(null);
+
+    try {
+      const session = await signInWithGoogle(idToken);
+      // A first-time Google user still owes the mobile number and the area.
+      router.replace(session.data.needs_profile_details ? `/${locale}/my/profile` : next.startsWith('/') ? next : `/${locale}/my`);
+      router.refresh();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : t.error);
     }
   };
 
@@ -77,6 +91,7 @@ export default function LoginForm({ locale }: { locale: Locale }) {
           {t.register}
         </Link>
       </div>
+      <GoogleButton locale={locale} onToken={google} />
     </Card>
   );
 }
