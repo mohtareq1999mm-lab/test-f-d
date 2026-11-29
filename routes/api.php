@@ -3,6 +3,9 @@
 use App\Http\Controllers\Api\V1\AdContactController;
 use App\Http\Controllers\Api\V1\AdController;
 use App\Http\Controllers\Api\V1\Admin\AdController as AdminAdController;
+use App\Http\Controllers\Api\V1\Admin\AdminReportController;
+use App\Http\Controllers\Api\V1\Admin\AdminReportReasonController;
+use App\Http\Controllers\Api\V1\Admin\AdminReviewController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\V1\Admin\CategoryFieldController as AdminCategoryFieldController;
@@ -39,6 +42,8 @@ use App\Http\Controllers\Api\V1\MyAdController;
 use App\Http\Controllers\Api\V1\PackageController;
 use App\Http\Controllers\Api\V1\PageController;
 use App\Http\Controllers\Api\V1\PaymentMethodController;
+use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\ReviewController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\SitemapController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
@@ -76,7 +81,11 @@ Route::middleware(['auth:api', 'active', 'session.current', 'user.locale'])->gro
     // Contact details are for logged-in users only; the numbers are never in the
     // ad's public body.
     Route::get('ads/{ad}/contact', [AdContactController::class, 'show']);
+
     Route::post('ads/{ad}/contact-events', [AdContactController::class, 'store']);
+    Route::post('ads/{ad}/reviews', [ReviewController::class, 'store']);
+    Route::patch('reviews/{review}', [ReviewController::class, 'update']);
+    Route::post('ads/{ad}/reports', [ReportController::class, 'store']);
 
     Route::get('my/subscriptions', [SubscriptionController::class, 'index']);
 
@@ -112,6 +121,8 @@ Route::get('payment-methods', [PaymentMethodController::class, 'index']);
 Route::get('search', [SearchController::class, 'index']);
 Route::get('search/filters', [SearchController::class, 'filters']);
 Route::get('ads', [AdController::class, 'index']);
+Route::get('ads/{ad}/reviews', [ReviewController::class, 'index']);
+Route::get('report-reasons', [ReportController::class, 'reasons']);
 // The home page the Admin built, the pages he wrote, and what a search engine
 // may crawl.
 Route::get('home', [HomeController::class, 'index']);
@@ -205,4 +216,19 @@ Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'us
     Route::patch('ads/{ad}/category', [AdminAdController::class, 'moveCategory'])->middleware('permission:ads.manage');
     Route::post('ads/{ad}/suspend', [AdminAdController::class, 'suspend'])->middleware('permission:ads.manage');
     Route::post('ads/{ad}/reinstate', [AdminAdController::class, 'reinstate'])->middleware('permission:ads.manage');
+
+    Route::get('reviews', [AdminReviewController::class, 'index'])->middleware('permission:ads.manage');
+    Route::post('reviews/bulk-approve', [AdminReviewController::class, 'bulkApprove'])->middleware('permission:ads.manage');
+    Route::post('reviews/bulk-reject', [AdminReviewController::class, 'bulkReject'])->middleware('permission:ads.manage');
+    Route::post('reviews/{review}/approve', [AdminReviewController::class, 'approve'])->middleware('permission:ads.manage');
+    Route::post('reviews/{review}/reject', [AdminReviewController::class, 'reject'])->middleware('permission:ads.manage');
+
+    Route::get('reports', [AdminReportController::class, 'index'])->middleware('permission:ads.manage');
+    Route::post('reports/{report}/handle', [AdminReportController::class, 'handle'])->middleware('permission:ads.manage');
+    Route::post('reports/{report}/suspend', [AdminReportController::class, 'suspend'])->middleware('permission:ads.manage');
+
+    Route::get('report-reasons', [AdminReportReasonController::class, 'index'])->middleware('permission:content.manage');
+    Route::post('report-reasons', [AdminReportReasonController::class, 'store'])->middleware('permission:content.manage');
+    Route::patch('report-reasons/{reportReason}', [AdminReportReasonController::class, 'update'])->middleware('permission:content.manage');
+    Route::delete('report-reasons/{reportReason}', [AdminReportReasonController::class, 'destroy'])->middleware('permission:content.manage');
 });

@@ -55,7 +55,9 @@ class AdResource extends JsonResource
                     'average' => (float) $this->rating_avg,
                     'count' => (int) $this->reviews_count,
                 ],
-                'advertiser' => null,
+                'advertiser' => (float) $this->advertiser_rating_avg > 0
+                    ? ['average' => (float) $this->advertiser_rating_avg]
+                    : null,
             ],
             // Ads from the same category whose package allows related ads, in
             // the window the visitor landed in.
