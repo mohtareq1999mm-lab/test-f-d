@@ -5,6 +5,7 @@ namespace App\Modules\Packages\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Modules\Packages\Http\Resources\PackageResource;
 use App\Modules\Packages\Models\Package;
+use App\Modules\Packages\Repositories\Contracts\PackageRepository;
 use App\Modules\Packages\Services\PackageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,14 +17,14 @@ use Illuminate\Validation\Rule;
  */
 class PackageController extends Controller
 {
-    public function __construct(private readonly PackageService $packages) {}
+    public function __construct(
+        private readonly PackageService $packages,
+        private readonly PackageRepository $repository,
+    ) {}
 
     public function index(): JsonResponse
     {
-        $packages = Package::query()
-            ->with(['slots', 'categories'])
-            ->orderBy('position')
-            ->get();
+        $packages = $this->repository->allOrdered();
 
         return response()->json(['data' => PackageResource::collection($packages)]);
     }

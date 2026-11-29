@@ -4,7 +4,7 @@ namespace App\Modules\Packages\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Packages\Http\Resources\PackageResource;
-use App\Modules\Packages\Models\Package;
+use App\Modules\Packages\Repositories\Contracts\PackageRepository;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -13,12 +13,11 @@ use Illuminate\Http\JsonResponse;
  */
 class PackageController extends Controller
 {
+    public function __construct(private readonly PackageRepository $packages) {}
+
     public function index(): JsonResponse
     {
-        $packages = Package::query()
-            ->onSale()
-            ->with(['slots', 'categories'])
-            ->get();
+        $packages = $this->packages->onSale();
 
         return response()->json(['data' => PackageResource::collection($packages)]);
     }

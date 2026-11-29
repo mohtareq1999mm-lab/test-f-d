@@ -8,6 +8,7 @@ use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Services\SettingService;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\PackageSlot;
+use App\Modules\Packages\Repositories\Contracts\PackageRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -20,6 +21,7 @@ class PackageService
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly SettingService $settings,
+        private readonly PackageRepository $repository,
     ) {}
 
     /**
@@ -28,7 +30,7 @@ class PackageService
     public function create(array $data, User $admin): Package
     {
         return DB::transaction(function () use ($data, $admin) {
-            $package = Package::create([
+            $package = $this->repository->create([
                 'name' => $data['name'],
                 'slug' => $data['slug'] ?? $this->slug($data['name']),
                 'price' => $data['price'] ?? 0,
@@ -38,7 +40,7 @@ class PackageService
                 'top_of_category' => (bool) ($data['top_of_category'] ?? false),
                 'related_ads' => (bool) ($data['related_ads'] ?? false),
                 'is_active' => (bool) ($data['is_active'] ?? true),
-                'position' => $data['position'] ?? (int) Package::query()->max('position') + 1,
+                'position' => $data['position'] ?? $this->repository->nextPosition(),
             ]);
 
             $this->syncSlots($package, (int) $data['ads_count']);
@@ -142,7 +144,7 @@ class PackageService
         $slug = $base;
         $suffix = 2;
 
-        while (Package::query()->where('slug', $slug)->exists()) {
+        while ($this->repository->slugExists($slug)) {
             $slug = $base.'-'.$suffix++;
         }
 
