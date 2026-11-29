@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Icon from '@/components/Icon';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/auth';
@@ -82,13 +83,15 @@ export default function Header({ locale }: { locale: Locale }) {
         </form>
 
         <nav className="flex items-center gap-2 text-sm">
-          <Link href={`/${locale}/packages`} className="hidden rounded-full px-3 py-1.5 text-ink hover:bg-surface sm:inline">
+          <Link href={`/${locale}/packages`} className="hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-ink hover:bg-surface sm:inline-flex">
+            <Icon name="package" className="h-4.5 w-4.5" />
             {t.packages}
           </Link>
 
           {ready && user === null ? (
             <>
-              <Link href={`/${locale}/login`} className="rounded-full border border-line px-3 py-1.5 font-medium text-ink">
+              <Link href={`/${locale}/login`} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 font-medium text-ink">
+                <Icon name="login" className="h-4.5 w-4.5" />
                 {t.login}
               </Link>
               <Link href={`/${locale}/register`} className="rounded-full bg-ink px-3 py-1.5 font-medium text-white">
@@ -99,7 +102,8 @@ export default function Header({ locale }: { locale: Locale }) {
 
           {user === null ? null : (
             <>
-              <Link href={`/${locale}/my/notifications`} className="relative rounded-full border border-line px-3 py-1.5 text-ink">
+              <Link href={`/${locale}/my/notifications`} className="relative inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-ink">
+                <Icon name="bell" className="h-4.5 w-4.5" />
                 {t.notifications}
                 {unread > 0 ? (
                   <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-white">
@@ -107,11 +111,13 @@ export default function Header({ locale }: { locale: Locale }) {
                   </span>
                 ) : null}
               </Link>
-              <Link href={`/${locale}/my`} className="rounded-full bg-ink px-3 py-1.5 font-medium text-white">
+              <Link href={`/${locale}/my`} className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 font-medium text-white">
+                <Icon name="user" className="h-4.5 w-4.5" />
                 {t.myAccount}
               </Link>
               {can('ads.manage') || can('users.manage') || can('content.manage') ? (
-                <Link href={`/${locale}/admin`} className="rounded-full border border-line px-3 py-1.5 text-ink">
+                <Link href={`/${locale}/admin`} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-ink">
+                  <Icon name="shield" className="h-4.5 w-4.5" />
                   {t.admin}
                 </Link>
               ) : null}

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useParams } from 'next/navigation';
+import Icon from '@/components/Icon';
 import { Spinner } from '@/components/ui';
 import { dictionary, type Locale } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
@@ -18,6 +19,12 @@ const ADMIN_PERMISSIONS = [
   'roles.manage',
   'audit.view',
 ];
+
+const NAV_ICONS: Record<string, string> = {
+  '': 'dashboard', '/ads': 'ads', '/reports': 'flag', '/reviews': 'star', '/payments': 'card', '/users': 'users',
+  '/categories': 'grid', '/locations': 'pin', '/packages': 'package', '/partners': 'handshake', '/coupons': 'coupon',
+  '/placement': 'layers', '/pages': 'page', '/settings': 'settings', '/roles': 'shield', '/audit': 'history',
+};
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const params = useParams<{ locale: Locale }>();
@@ -79,10 +86,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Link
               key={href}
               href={href}
-              className={`whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium ${
+              className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium ${
                 pathname === href ? 'bg-ink text-white' : 'text-ink hover:bg-surface'
               }`}
             >
+              <Icon name={NAV_ICONS[href.replace(`/${locale}/admin`, '')] ?? 'grid'} className="h-4.5 w-4.5" />
               {label}
             </Link>
           ))}

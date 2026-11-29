@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import AdCardTile from '@/components/AdCardTile';
+import CategoryTile from '@/components/CategoryTile';
 import { LinkButton, SectionTitle } from '@/components/ui';
 import { getJson } from '@/lib/api';
 import { dictionary, localized, type Locale } from '@/lib/i18n';
@@ -55,13 +56,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
               <SectionTitle as="h2">{localized(section.title, locale) || t.browseByCategory}</SectionTitle>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {(section.categories ?? []).map((category) => (
-                  <Link
-                    key={category.id}
-                    href={`/${locale}/search?category_id=${category.id}`}
-                    className="rounded-2xl border border-line bg-card px-4 py-6 text-center font-semibold text-ink transition hover:border-accent"
-                  >
-                    {localized(category.name, locale)}
-                  </Link>
+                  <CategoryTile key={category.id} category={category} locale={locale} />
                 ))}
               </div>
             </section>
@@ -132,13 +127,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         <SectionTitle as="h2">{t.browseByCategory}</SectionTitle>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {categories.data.map((category) => (
-            <Link
-              key={category.id}
-              href={`/${locale}/search?category_id=${category.id}`}
-              className="rounded-2xl border border-line bg-card px-4 py-6 text-center font-semibold text-ink transition hover:border-accent"
-            >
-              {localized(category.name, locale)}
-            </Link>
+            <CategoryTile key={category.id} category={category} locale={locale} />
           ))}
         </div>
       </section>
