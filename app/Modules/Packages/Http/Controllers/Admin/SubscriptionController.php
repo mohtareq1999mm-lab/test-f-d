@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Admin;
+namespace App\Modules\Packages\Http\Controllers\Admin;
 
 use App\Enums\SubscriptionSource;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\SubscriptionResource;
-use App\Models\Package;
-use App\Models\Subscription;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Support\BusinessClock;
-use App\Notifications\SubscriptionGifted;
-use App\Services\Packages\SubscriptionService;
+use App\Modules\Packages\Http\Resources\SubscriptionResource;
+use App\Modules\Packages\Models\Package;
+use App\Modules\Packages\Models\Subscription;
+use App\Modules\Packages\Notifications\SubscriptionGifted;
+use App\Modules\Packages\Services\SubscriptionService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

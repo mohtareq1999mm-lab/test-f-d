@@ -8,8 +8,8 @@ use App\Models\Invoice;
 use App\Models\PaymentRequest;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Services\FreeAllowance;
+use App\Modules\Packages\Services\SubscriptionService;
 use App\Services\Analytics\AdStatsService;
-use App\Services\Packages\SubscriptionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

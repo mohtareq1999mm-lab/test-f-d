@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Modules\Core\Models\User;
+use App\Modules\Packages\Models\Subscription;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\MediaLibrary\HasMedia;

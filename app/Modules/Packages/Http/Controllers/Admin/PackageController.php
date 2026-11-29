@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Admin;
+namespace App\Modules\Packages\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\PackageResource;
-use App\Models\Package;
-use App\Services\Packages\PackageService;
+use App\Modules\Packages\Http\Resources\PackageResource;
+use App\Modules\Packages\Models\Package;
+use App\Modules\Packages\Services\PackageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Packages\Models;
 
 use App\Support\Media\MediaLimits;
 use Illuminate\Database\Eloquent\Model;

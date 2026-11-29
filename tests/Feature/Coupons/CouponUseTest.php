@@ -2,10 +2,10 @@
 
 use App\Enums\CouponUsageStatus;
 use App\Models\CouponUsage;
-use App\Models\Package;
 use App\Models\PaymentMethod;
 use App\Models\PaymentRequest;
 use App\Modules\Core\Models\User;
+use App\Modules\Packages\Models\Package;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

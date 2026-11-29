@@ -4,8 +4,8 @@ namespace App\Services\Placement;
 
 use App\Enums\AdFunding;
 use App\Enums\SubscriptionStatus;
-use App\Models\Package;
 use App\Modules\Ads\Models\Ad;
+use App\Modules\Packages\Models\Package;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;

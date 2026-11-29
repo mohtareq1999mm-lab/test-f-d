@@ -1,19 +1,19 @@
 <?php
 
-namespace App\Services\Packages;
+namespace App\Modules\Packages\Services;
 
 use App\Enums\AdFunding;
 use App\Enums\AdStatus;
 use App\Enums\SubscriptionSource;
 use App\Enums\SubscriptionStatus;
-use App\Models\Package;
-use App\Models\PackageSlot;
-use App\Models\Subscription;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Support\BusinessClock;
+use App\Modules\Packages\Models\Package;
+use App\Modules\Packages\Models\PackageSlot;
+use App\Modules\Packages\Models\Subscription;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;

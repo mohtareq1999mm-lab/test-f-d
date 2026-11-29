@@ -1,10 +1,10 @@
 <?php
 
 use App\Enums\SubscriptionSource;
-use App\Models\Subscription;
-use App\Models\SubscriptionReminder;
 use App\Modules\Core\Models\User;
-use App\Services\Packages\SubscriptionService;
+use App\Modules\Packages\Models\Subscription;
+use App\Modules\Packages\Models\SubscriptionReminder;
+use App\Modules\Packages\Services\SubscriptionService;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Services\Notifications;
+namespace App\Modules\Packages\Services;
 
 use App\Enums\SubscriptionStatus;
-use App\Models\Subscription;
-use App\Models\SubscriptionReminder;
 use App\Modules\Core\Support\BusinessClock;
-use App\Notifications\SubscriptionEnded;
-use App\Notifications\SubscriptionEndingSoon;
+use App\Modules\Packages\Models\Subscription;
+use App\Modules\Packages\Models\SubscriptionReminder;
+use App\Modules\Packages\Notifications\SubscriptionEnded;
+use App\Modules\Packages\Notifications\SubscriptionEndingSoon;
 
 /**
  * The milestone reminders: a week left, a day left, and the day it ended. The

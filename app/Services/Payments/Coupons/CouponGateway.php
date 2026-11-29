@@ -2,9 +2,9 @@
 
 namespace App\Services\Payments\Coupons;
 
-use App\Models\Package;
 use App\Models\PaymentRequest;
 use App\Modules\Core\Models\User;
+use App\Modules\Packages\Models\Package;
 use Illuminate\Validation\ValidationException;
 
 /**

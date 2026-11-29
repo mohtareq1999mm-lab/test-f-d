@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Packages\Models;
 
 use App\Enums\SubscriptionSource;
 use App\Enums\SubscriptionStatus;

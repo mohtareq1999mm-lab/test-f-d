@@ -2,10 +2,10 @@
 
 use App\Enums\SubscriptionSource;
 use App\Enums\SubscriptionStatus;
-use App\Models\Package;
-use App\Models\Subscription;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Core\Models\User;
+use App\Modules\Packages\Models\Package;
+use App\Modules\Packages\Models\Subscription;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

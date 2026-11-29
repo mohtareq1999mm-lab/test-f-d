@@ -1,11 +1,11 @@
 <?php
 
 use App\Models\Invoice;
-use App\Models\Package;
 use App\Models\PaymentMethod;
 use App\Models\PaymentRequest;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\SettingService;
+use App\Modules\Packages\Models\Package;
 use App\Services\Payments\InvoiceService;
 use Carbon\CarbonImmutable;
 use Database\Seeders\FieldTypesSeeder;
