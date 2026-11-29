@@ -6,8 +6,9 @@ use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Support\BusinessClock;
 use App\Modules\Coupons\Enums\DiscountType;
-use App\Modules\Coupons\Models\Coupon;
 use App\Modules\Coupons\Models\CouponBatch;
+use App\Modules\Coupons\Repositories\Contracts\CouponBatchRepository;
+use App\Modules\Coupons\Repositories\Contracts\CouponRepository;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -21,6 +22,8 @@ class CouponBatchService
     private const CHUNK = 500;
 
     public function __construct(
+        private readonly CouponBatchRepository $batches,
+        private readonly CouponRepository $coupons,
         private readonly AuditLogger $audit,
         private readonly BusinessClock $clock,
     ) {}
@@ -31,7 +34,7 @@ class CouponBatchService
     public function create(array $data, User $admin): CouponBatch
     {
         return DB::transaction(function () use ($data, $admin) {
-            $batch = CouponBatch::create([
+            $batch = $this->batches->create([
                 'partner_id' => $data['partner_id'],
                 'name' => $data['name'],
                 'quantity' => (int) $data['quantity'],
@@ -81,21 +84,14 @@ class CouponBatchService
             $size = min(self::CHUNK, $needed - $made);
             $codes = $this->draw($batch, $size);
 
-            $taken = Coupon::query()->whereIn('code', $codes)->pluck('code')->all();
+            $taken = $this->coupons->existingCodes($codes);
             $codes = array_values(array_diff($codes, $taken));
 
             if ($codes === []) {
                 continue;
             }
 
-            $now = now();
-
-            Coupon::query()->insert(array_map(fn (string $code) => [
-                'coupon_batch_id' => $batch->getKey(),
-                'code' => $code,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ], $codes));
+            $this->coupons->insertCodes($batch->getKey(), $codes);
 
             $made += count($codes);
         }
