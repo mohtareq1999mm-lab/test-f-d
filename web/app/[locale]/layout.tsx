@@ -3,6 +3,7 @@ import { Archivo, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import { SessionProvider } from '@/lib/session';
 import { dictionary, direction, isLocale, locales, type Locale } from '@/lib/i18n';
 
 const arabic = IBM_Plex_Sans_Arabic({
@@ -61,9 +62,11 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} dir={dir} className={`${arabic.variable} ${latin.variable}`}>
       <body className="min-h-screen bg-surface text-ink">
-        <Header locale={locale} />
-        <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6">{children}</main>
-        <Footer locale={locale} />
+        <SessionProvider>
+          <Header locale={locale} />
+          <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6">{children}</main>
+          <Footer locale={locale} />
+        </SessionProvider>
       </body>
     </html>
   );
