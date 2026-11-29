@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { apiFetch } from '@/lib/auth';
 import { dictionary, type Locale } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
+import Icon from './Icon';
 import { Alert, Button, Card } from './ui';
 
 type Contact = { whatsapp: string | null; phone: string | null };
@@ -77,7 +78,10 @@ export default function ContactBox({
 
   return (
     <Card className="flex flex-col gap-3">
-      <h2 className="font-bold text-ink">{t.contact}</h2>
+      <h2 className="flex items-center gap-2 font-bold text-ink">
+        <Icon name="phone" className="h-5 w-5 text-accent-strong" />
+        {t.contact}
+      </h2>
 
       {error === null ? null : <Alert tone="error">{error}</Alert>}
 
@@ -93,7 +97,7 @@ export default function ContactBox({
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => record('whatsapp')}
-              className="inline-flex justify-center rounded-full bg-green-600 px-4 py-2 text-sm font-semibold text-white"
+              className="inline-flex justify-center rounded-full bg-green-600 px-4 py-3 text-sm font-bold text-white shadow-md transition hover:bg-green-700"
             >
               {t.whatsapp} · {contact.whatsapp}
             </a>

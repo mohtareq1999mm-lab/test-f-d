@@ -7,6 +7,7 @@ import ContactBox from '@/components/ContactBox';
 import FieldValue, { fieldLabel } from '@/components/FieldValue';
 import RatingBox from '@/components/RatingBox';
 import ReviewForm from '@/components/ReviewForm';
+import Icon from '@/components/Icon';
 import { Card, SectionTitle } from '@/components/ui';
 import { getJsonOrNull } from '@/lib/api';
 import { formatDate, formatPrice } from '@/lib/format';
@@ -81,7 +82,7 @@ export default async function AdPageView({
     <article className="flex flex-col gap-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <nav className="flex flex-wrap items-center gap-2 text-sm text-muted">
+      <nav className="flex flex-wrap items-center gap-2 text-sm text-muted [&_a:hover]:text-accent-strong">
         <Link href={`/${locale}`}>{t.home}</Link>
         <span>/</span>
         {found.category === null ? null : (
@@ -95,24 +96,30 @@ export default async function AdPageView({
         <div className="flex flex-col gap-6">
           <AdGallery images={found.media.images} title={title} locale={locale} />
 
-          <div className="flex flex-col gap-3">
-            <h1 className="text-2xl font-bold text-ink sm:text-3xl">{title}</h1>
-            <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
-              {location === '' ? null : <span>{location}</span>}
+          <div className="flex flex-col gap-4 rounded-3xl border border-line/70 bg-card p-6 shadow-(--shadow-soft)">
+            <h1 className="text-2xl font-bold leading-snug text-ink sm:text-3xl">{title}</h1>
+            <div className="flex flex-wrap items-center gap-2 text-sm text-body">
+              {location === '' ? null : (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5">
+                  <Icon name="pin" className="h-4 w-4 text-accent-strong" />
+                  {location}
+                </span>
+              )}
               {found.published_at === null ? null : (
-                <span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5">
+                  <Icon name="clock" className="h-4 w-4 text-accent-strong" />
                   {t.posted} {formatDate(found.published_at, locale)}
                 </span>
               )}
               {found.rating.ad.count === 0 ? null : (
-                <span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 font-semibold text-accent-strong">
                   ★ {found.rating.ad.average.toFixed(1)} · {found.rating.ad.count} {t.reviews}
                 </span>
               )}
             </div>
 
             {description === '' ? null : (
-              <p className="whitespace-pre-line text-body">{description}</p>
+              <p className="whitespace-pre-line border-t border-line/70 pt-4 leading-8 text-body">{description}</p>
             )}
 
             {found.media.video_link === null ? null : (
@@ -128,7 +135,7 @@ export default async function AdPageView({
           </div>
 
           {found.fields.length === 0 ? null : (
-            <dl className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-2xl border border-line bg-card p-4 sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-x-8 gap-y-3 rounded-3xl border border-line/70 bg-card p-6 shadow-(--shadow-soft) sm:grid-cols-2">
               {found.fields.map((field) => (
                 <div
                   key={field.field_id}
@@ -179,11 +186,11 @@ export default async function AdPageView({
           )}
         </div>
 
-        <aside className="flex flex-col gap-4">
-          <Card>
-            <p className="text-sm text-muted">{t.price}</p>
-            <p className="font-display text-2xl font-bold text-ink">{price ?? t.negotiable}</p>
-          </Card>
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-40 lg:self-start">
+          <div className="rounded-3xl bg-linear-to-br from-ink-deep to-ink p-6 text-white shadow-(--shadow-lift)">
+            <p className="text-sm text-white/70">{t.price}</p>
+            <p className="mt-1 font-display text-4xl font-bold">{price ?? t.negotiable}</p>
+          </div>
 
           <RatingBox rating={found.rating} locale={locale} />
 

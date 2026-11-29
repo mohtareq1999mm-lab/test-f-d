@@ -25,9 +25,9 @@ export default function AdGallery({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-hidden rounded-3xl border border-line bg-card">
+      <div className="overflow-hidden rounded-3xl border border-line/70 bg-card shadow-(--shadow-soft)">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={images[active].url} alt={title} className="aspect-4/3 w-full object-cover" />
+        <img src={images[active].url} alt={title} className="aspect-4/3 w-full object-cover sm:aspect-16/10" />
       </div>
 
       {images.length === 1 ? null : (
@@ -39,8 +39,8 @@ export default function AdGallery({
               onClick={() => setActive(index)}
               aria-label={`${title} ${index + 1}`}
               aria-current={index === active}
-              className={`h-16 w-20 shrink-0 overflow-hidden rounded-xl border ${
-                index === active ? 'border-accent' : 'border-line'
+              className={`h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                index === active ? 'border-accent' : 'border-transparent opacity-70 hover:opacity-100'
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
