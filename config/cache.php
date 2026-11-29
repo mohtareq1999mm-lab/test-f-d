@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Resilience\CachePlan;
 use Illuminate\Support\Str;
 
 return [
@@ -103,7 +104,9 @@ return [
          */
         'failover' => [
             'driver' => 'failover',
-            'primary' => 'redis',
+            // Redis leads when a server is configured; CACHE_FAILOVER_PRIMARY
+            // lets a deployment pin the order by hand.
+            'primary' => env('CACHE_FAILOVER_PRIMARY', CachePlan::primary(env('REDIS_HOST'))),
             'fallback' => 'database',
         ],
 

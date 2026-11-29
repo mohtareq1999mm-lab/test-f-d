@@ -20,8 +20,13 @@ class FailoverProbeJob implements ShouldQueue
 }
 
 beforeEach(function () {
-    // Redis is not running in the test environment, so the primary is down.
-    config(['cache.default' => 'failover', 'queue.default' => 'failover']);
+    // Redis leads and is not running here, so every call meets a dead primary
+    // and the breaker has to hand the work to the database.
+    config([
+        'cache.default' => 'failover',
+        'queue.default' => 'failover',
+        'cache.stores.failover.primary' => 'redis',
+    ]);
 
     Cache::forgetDriver('failover');
 });
@@ -34,6 +39,14 @@ it('keeps caching when Redis is unreachable', function () {
 
     // The value landed in the database store, not only in memory.
     $this->assertDatabaseHas('cache', ['key' => 'laravel-cache-settings.currency']);
+
+    // The next call still works: the breaker is open and the database serves.
+    expect($cache->get('settings.currency'))->toBe('EGP');
+});
+
+it('keeps the fallback as the last link of the chain', function () {
+    expect(config('cache.stores.failover.fallback'))->toBe('database')
+        ->and(config('queue.connections.failover.connections'))->toContain('database');
 });
 
 it('keeps queueing when Redis is unreachable', function () {

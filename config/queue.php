@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\Resilience\CachePlan;
+
 return [
 
     /*
@@ -86,10 +88,7 @@ return [
          */
         'failover' => [
             'driver' => 'failover',
-            'connections' => [
-                'redis',
-                'database',
-            ],
+            'connections' => CachePlan::queueConnections(env('REDIS_HOST')),
         ],
 
     ],
