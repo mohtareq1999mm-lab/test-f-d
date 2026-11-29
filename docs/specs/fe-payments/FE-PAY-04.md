@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] The reason is shown
-- [ ] A new request starts from the same package
-- [ ] The old request keeps its state
+- [x] The reason is shown
+- [x] A new request starts from the same package
+- [x] The old request keeps its state
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

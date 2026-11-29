@@ -18,7 +18,15 @@ class MyAdResource extends AdResource
      */
     public function toArray(Request $request): array
     {
-        return array_merge(parent::toArray($request), [
+        $body = parent::toArray($request);
+
+        // An ad that was never approved (rejected, or still waiting) has no public
+        // version, but its owner still needs to see which ad it is.
+        if ($body['title'] === null) {
+            $body['title'] = $this->contents()->first()?->title;
+        }
+
+        return array_merge($body, [
             'status' => $this->status->value,
             'funding' => $this->funding_source->value,
             'rejection_reason' => $this->rejection_reason,

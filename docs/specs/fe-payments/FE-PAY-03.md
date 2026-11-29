@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] A valid coupon shows the discount and total
-- [ ] An invalid coupon explains why
-- [ ] The discount is the one the API returned
+- [x] A valid coupon shows the discount and total
+- [x] An invalid coupon explains why
+- [x] The discount is the one the API returned
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

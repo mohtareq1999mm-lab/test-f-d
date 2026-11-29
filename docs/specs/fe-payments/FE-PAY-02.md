@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] The methods come from the API with their instructions
-- [ ] A proof is required unless the total is zero
-- [ ] The request lands on its status screen
+- [x] The methods come from the API with their instructions
+- [x] A proof is required unless the total is zero
+- [x] The request lands on its status screen
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.
