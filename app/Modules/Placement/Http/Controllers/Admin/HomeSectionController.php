@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Admin;
+namespace App\Modules\Placement\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\HomeSectionResource;
-use App\Models\HomeSection;
 use App\Modules\Core\Services\AuditLogger;
+use App\Modules\Placement\Http\Resources\HomeSectionResource;
+use App\Modules\Placement\Models\HomeSection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;

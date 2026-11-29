@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Services\Placement;
+namespace App\Modules\Placement\Services;
 
 use App\Enums\AdFunding;
 use App\Enums\SubscriptionStatus;
-use App\Models\HomePlacement;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
+use App\Modules\Placement\Models\HomePlacement;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;

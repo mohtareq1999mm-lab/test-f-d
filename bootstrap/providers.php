@@ -7,6 +7,7 @@ use App\Modules\Core\Providers\CoreServiceProvider;
 use App\Modules\Coupons\Providers\CouponsServiceProvider;
 use App\Modules\Packages\Providers\PackagesServiceProvider;
 use App\Modules\Payments\Providers\PaymentsServiceProvider;
+use App\Modules\Placement\Providers\PlacementServiceProvider;
 use App\Modules\Reviews\Providers\ReviewsServiceProvider;
 use App\Modules\Search\Providers\SearchServiceProvider;
 use App\Providers\AppServiceProvider;
@@ -22,4 +23,5 @@ return [
     PaymentsServiceProvider::class,
     CouponsServiceProvider::class,
     SearchServiceProvider::class,
+    PlacementServiceProvider::class,
 ];

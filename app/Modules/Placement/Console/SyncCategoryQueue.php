@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Modules\Placement\Console;
 
-use App\Services\Placement\CategoryQueue;
+use App\Modules\Placement\Services\CategoryQueue;
 use Illuminate\Console\Command;
 
 /**

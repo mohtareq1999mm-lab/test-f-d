@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Placement\Models;
 
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;

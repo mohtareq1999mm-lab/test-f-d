@@ -1,10 +1,6 @@
 <?php
 
-use App\Http\Controllers\Api\V1\Admin\HomePlacementController as AdminHomePlacementController;
-use App\Http\Controllers\Api\V1\Admin\HomeSectionController as AdminHomeSectionController;
 use App\Http\Controllers\Api\V1\Admin\PageController as AdminPageController;
-use App\Http\Controllers\Api\V1\Admin\QueueController as AdminQueueController;
-use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\PageController;
 use App\Modules\Accounts\Http\Controllers\Admin\FreeAllowanceController as AdminFreeAllowanceController;
 use App\Modules\Accounts\Http\Controllers\Admin\RoleController;
@@ -43,6 +39,10 @@ use App\Modules\Payments\Http\Controllers\Admin\PaymentRequestController as Admi
 use App\Modules\Payments\Http\Controllers\My\InvoiceController as MyInvoiceController;
 use App\Modules\Payments\Http\Controllers\My\PaymentRequestController as MyPaymentRequestController;
 use App\Modules\Payments\Http\Controllers\PaymentMethodController;
+use App\Modules\Placement\Http\Controllers\Admin\HomePlacementController as AdminHomePlacementController;
+use App\Modules\Placement\Http\Controllers\Admin\HomeSectionController as AdminHomeSectionController;
+use App\Modules\Placement\Http\Controllers\Admin\QueueController as AdminQueueController;
+use App\Modules\Placement\Http\Controllers\HomeController;
 use App\Modules\Reviews\Http\Controllers\Admin\AdminReportController;
 use App\Modules\Reviews\Http\Controllers\Admin\AdminReportReasonController;
 use App\Modules\Reviews\Http\Controllers\Admin\AdminReviewController;
