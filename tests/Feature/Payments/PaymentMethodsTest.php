@@ -1,8 +1,8 @@
 <?php
 
 use App\Enums\PaymentMethodType;
-use App\Models\PaymentMethod;
 use App\Modules\Core\Models\User;
+use App\Modules\Payments\Models\PaymentMethod;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

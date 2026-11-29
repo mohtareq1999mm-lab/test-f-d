@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Payments\Models;
 
 use App\Modules\Core\Models\User;
 use App\Modules\Packages\Models\Subscription;

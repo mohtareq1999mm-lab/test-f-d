@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Payments\Models;
 
 use App\Enums\PaymentMethodType;
 use Illuminate\Database\Eloquent\Builder;

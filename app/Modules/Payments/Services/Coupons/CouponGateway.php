@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Services\Payments\Coupons;
+namespace App\Modules\Payments\Services\Coupons;
 
-use App\Models\PaymentRequest;
 use App\Modules\Core\Models\User;
 use App\Modules\Packages\Models\Package;
+use App\Modules\Payments\Models\PaymentRequest;
 use Illuminate\Validation\ValidationException;
 
 /**

@@ -6,15 +6,10 @@ use App\Http\Controllers\Api\V1\Admin\HomePlacementController as AdminHomePlacem
 use App\Http\Controllers\Api\V1\Admin\HomeSectionController as AdminHomeSectionController;
 use App\Http\Controllers\Api\V1\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Api\V1\Admin\PartnerController as AdminPartnerController;
-use App\Http\Controllers\Api\V1\Admin\PaymentMethodController as AdminPaymentMethodController;
-use App\Http\Controllers\Api\V1\Admin\PaymentRequestController as AdminPaymentRequestController;
 use App\Http\Controllers\Api\V1\Admin\QueueController as AdminQueueController;
 use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\My\CouponPreviewController as MyCouponPreviewController;
-use App\Http\Controllers\Api\V1\My\InvoiceController as MyInvoiceController;
-use App\Http\Controllers\Api\V1\My\PaymentRequestController as MyPaymentRequestController;
 use App\Http\Controllers\Api\V1\PageController;
-use App\Http\Controllers\Api\V1\PaymentMethodController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\SitemapController;
 use App\Modules\Accounts\Http\Controllers\Admin\FreeAllowanceController as AdminFreeAllowanceController;
@@ -45,6 +40,11 @@ use App\Modules\Packages\Http\Controllers\Admin\PackageController as AdminPackag
 use App\Modules\Packages\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionController;
 use App\Modules\Packages\Http\Controllers\PackageController;
 use App\Modules\Packages\Http\Controllers\SubscriptionController;
+use App\Modules\Payments\Http\Controllers\Admin\PaymentMethodController as AdminPaymentMethodController;
+use App\Modules\Payments\Http\Controllers\Admin\PaymentRequestController as AdminPaymentRequestController;
+use App\Modules\Payments\Http\Controllers\My\InvoiceController as MyInvoiceController;
+use App\Modules\Payments\Http\Controllers\My\PaymentRequestController as MyPaymentRequestController;
+use App\Modules\Payments\Http\Controllers\PaymentMethodController;
 use App\Modules\Reviews\Http\Controllers\Admin\AdminReportController;
 use App\Modules\Reviews\Http\Controllers\Admin\AdminReportReasonController;
 use App\Modules\Reviews\Http\Controllers\Admin\AdminReviewController;
