@@ -53,6 +53,28 @@ class MyAdController extends Controller
         ]);
     }
 
+    /**
+     * The media limits a new ad will be checked against, so the form can refuse
+     * a file before it is uploaded. The server still enforces them on save.
+     */
+    public function mediaLimits(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
+            'funding' => ['nullable', Rule::enum(AdFunding::class)],
+        ]);
+
+        $category = Category::query()->findOrFail($data['category_id']);
+        $limits = $this->limitsFor($request->user(), $category, $data['funding'] ?? null);
+
+        return response()->json(['data' => [
+            'max_images' => $limits->maxImages,
+            'max_image_kb' => $limits->maxImageKb,
+            'max_video_files' => $limits->maxVideoFiles,
+            'max_video_kb' => $limits->maxVideoKb,
+        ]]);
+    }
+
     public function show(Request $request, Ad $ad): JsonResponse
     {
         $this->ensureOwner($request, $ad);

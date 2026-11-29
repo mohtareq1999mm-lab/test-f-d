@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { apiFetch } from '@/lib/auth';
+import { apiFetch, apiJson } from '@/lib/auth';
 import { dictionary, localized, type Locale } from '@/lib/i18n';
 import type { Category, CategoryField, CategoryForm, Location, MyAdDetail, Subscription } from '@/lib/types';
 import { Alert, Button, Card, Field, Input, Select, Textarea } from './ui';
@@ -62,6 +62,8 @@ export default function AdForm({
   const [values, setValues] = useState<Values>(ad === undefined ? {} : ad.values);
   const [images, setImages] = useState<File[]>([]);
   const [video, setVideo] = useState<File | null>(null);
+  const [limits, setLimits] = useState<{ max_images: number; max_image_kb: number } | null>(null);
+  const [mediaError, setMediaError] = useState<string | null>(null);
 
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -69,6 +71,52 @@ export default function AdForm({
 
   const flatCategories = useMemo(() => flattenCategories(categories), [categories]);
   const flatLocations = useMemo(() => flattenLocations(locations), [locations]);
+  useEffect(() => {
+    if (categoryId === '') {
+      return;
+    }
+
+    void (async () => {
+      try {
+        const body = await apiJson<{ data: { max_images: number; max_image_kb: number } }>(
+          `/my/media-limits?category_id=${categoryId}&funding=${funding}`,
+        );
+        setLimits(body.data);
+      } catch {
+        setLimits(null);
+      }
+    })();
+  }, [categoryId, funding]);
+
+  const chooseImages = (files: File[]) => {
+    setMediaError(null);
+
+    if (limits !== null) {
+      const maxBytes = limits.max_image_kb * 1024;
+      const mb = String(Math.round((limits.max_image_kb / 1024) * 10) / 10);
+
+      if (files.length > limits.max_images) {
+        setMediaError(t.mediaTooMany.replace('{count}', String(limits.max_images)));
+        setImages([]);
+
+        return false;
+      }
+
+      const big = files.find((file) => file.size > maxBytes);
+
+      if (big !== undefined) {
+        setMediaError(t.mediaTooBig.replace('{name}', big.name).replace('{mb}', mb));
+        setImages([]);
+
+        return false;
+      }
+    }
+
+    setImages(files);
+
+    return true;
+  };
+
   const selectedCategory = flatCategories.find((category) => String(category.id) === categoryId);
 
   useEffect(() => {
@@ -289,8 +337,18 @@ export default function AdForm({
                     type="file"
                     accept="image/*"
                     multiple
-                    onChange={(event) => setImages(Array.from(event.target.files ?? []))}
+                    onChange={(event) => {
+                      if (!chooseImages(Array.from(event.target.files ?? []))) {
+                        event.target.value = '';
+                      }
+                    }}
                   />
+                  {limits === null ? null : (
+                    <p className="text-xs text-muted">
+                      {t.mediaHint.replace('{count}', String(limits.max_images)).replace('{mb}', String(Math.round((limits.max_image_kb / 1024) * 10) / 10))}
+                    </p>
+                  )}
+                  {mediaError === null ? null : <p role="alert" className="text-xs font-medium text-red-600">{mediaError}</p>}
                 </Field>
               );
             }

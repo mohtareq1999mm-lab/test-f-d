@@ -108,6 +108,7 @@ Route::middleware(['auth:api', 'active', 'session.current', 'user.locale'])->gro
     Route::get('notifications', [NotificationController::class, 'index']);
     Route::post('notifications/read-all', [NotificationController::class, 'readAll']);
     Route::post('notifications/{notification}/read', [NotificationController::class, 'read']);
+    Route::get('my/media-limits', [MyAdController::class, 'mediaLimits']);
     Route::get('my/ads/allowance', [MyAdController::class, 'allowance']);
     Route::get('my/ads/{ad}', [MyAdController::class, 'show'])->whereNumber('ad');
     Route::get('my/ads', [MyAdController::class, 'index']);
