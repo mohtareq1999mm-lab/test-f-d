@@ -494,9 +494,11 @@ class DemoSeeder extends Seeder
                 imageline($image, 0, $y, $w, $y, $c);
             }
 
-            $light = imagecolorallocate($image, 247, 245, 242);
+            // On a pale background the pale shapes would vanish, so swap the pair.
+            $paleBackground = (crc32($seed) + $index) % count($palette) === 3;
+            $light = $paleBackground ? imagecolorallocate($image, 20, 45, 78) : imagecolorallocate($image, 247, 245, 242);
             $accent = imagecolorallocate($image, 255, 138, 39);
-            $dark = imagecolorallocate($image, 20, 45, 78);
+            $dark = $paleBackground ? imagecolorallocate($image, 247, 245, 242) : imagecolorallocate($image, 20, 45, 78);
             imagefilledrectangle($image, 0, 470, $w, $h, imagecolorallocatealpha($image, 0, 0, 0, 90));
 
             if (str_contains($slug, 'car') || str_contains($slug, 'vehicle')) {
@@ -524,18 +526,24 @@ class DemoSeeder extends Seeder
             } elseif (str_contains($slug, 'fashion')) {
                 imagefilledpolygon($image, [300, 150, 400, 190, 500, 150, 590, 230, 530, 280, 500, 262, 500, 440, 300, 440, 300, 262, 270, 280, 210, 230], $light);
                 imagefilledrectangle($image, 396, 190, 404, 440, $accent);
-            } elseif (str_contains($slug, 'jobs')) {
-                imagefilledrectangle($image, 230, 230, 570, 440, $light);
-                imagefilledrectangle($image, 330, 170, 470, 230, $accent);
-                imagefilledrectangle($image, 350, 190, 450, 230, $dark);
-                imagefilledrectangle($image, 230, 320, 570, 340, $accent);
-                imagefilledrectangle($image, 385, 310, 415, 350, $dark);
             } elseif (str_contains($slug, 'services')) {
-                imagefilledellipse($image, 400, 300, 240, 240, $light);
-                imagefilledellipse($image, 400, 300, 110, 110, $accent);
-                imagefilledellipse($image, 400, 300, 40, 40, $dark);
-                imagefilledrectangle($image, 385, 150, 415, 190, $light);
-                imagefilledrectangle($image, 385, 410, 415, 450, $light);
+                // A house with a wrench across it: home repair and services.
+                imagefilledpolygon($image, [150, 260, 330, 120, 510, 260], $light);
+                imagefilledrectangle($image, 190, 260, 470, 450, $light);
+                imagefilledrectangle($image, 300, 340, 360, 450, $dark);
+                imagefilledrectangle($image, 220, 290, 270, 340, $dark);
+                imagefilledrectangle($image, 390, 290, 440, 340, $dark);
+                imagefilledpolygon($image, [470, 250, 500, 280, 330, 450, 300, 420], $accent);
+                imagefilledellipse($image, 495, 255, 100, 100, $accent);
+                imagefilledpolygon($image, [470, 205, 520, 255, 548, 227, 498, 177], $dark);
+            } elseif (str_contains($slug, 'jobs')) {
+                imagefilledellipse($image, 250, 210, 90, 90, $light);
+                imagefilledpolygon($image, [170, 330, 330, 330, 340, 450, 160, 450], $light);
+                imagefilledrectangle($image, 380, 280, 650, 450, $accent);
+                imagefilledrectangle($image, 480, 230, 550, 285, $light);
+                imagefilledrectangle($image, 492, 242, 538, 285, $accent);
+                imagefilledrectangle($image, 380, 350, 650, 366, $dark);
+                imagefilledrectangle($image, 500, 340, 530, 376, $light);
             } else {
                 imagefilledrectangle($image, 230, 150, 570, 450, $light);
                 imagefilledrectangle($image, 250, 175, 550, 405, $dark);
