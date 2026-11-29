@@ -13,7 +13,7 @@ it('fills the platform with Arabic demo data and can run twice', function () {
 
     expect(User::query()->where('email', DemoSeeder::ADMIN_EMAIL)->count())->toBe(1)
         ->and(Category::query()->count())->toBe(7)
-        ->and(Ad::query()->where('status', AdStatus::Live)->count())->toBe(35)
+        ->and(Ad::query()->where('status', AdStatus::Live)->count())->toBe(101)
         ->and(Ad::query()->where('status', AdStatus::Pending)->count())->toBe(2)
         ->and(Ad::query()->where('status', AdStatus::Rejected)->count())->toBe(1);
 
