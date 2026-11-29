@@ -88,6 +88,22 @@ export async function signIn(identifier: string, password: string): Promise<Sess
   return store((await response.json()) as Session);
 }
 
+/** Exchanges the Google ID token for a session; the API creates the account the first time. */
+export async function signInWithGoogle(idToken: string): Promise<Session> {
+  const response = await fetch(`${apiBase()}/auth/google`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id_token: idToken }),
+  });
+
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+
+  return store((await response.json()) as Session);
+}
+
 export async function signOut(): Promise<void> {
   await apiFetch('/auth/logout', { method: 'POST' });
   setAccessToken(null);
