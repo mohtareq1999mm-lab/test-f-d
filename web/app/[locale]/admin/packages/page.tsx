@@ -41,9 +41,10 @@ export default function AdminPackagesPage({ params }: { params: { locale: Locale
 
   const create = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
     setError(null);
     setMessage(null);
-    const data = new FormData(event.currentTarget);
+    const data = new FormData(form);
 
     try {
       await apiJson('/admin/packages', {
@@ -60,7 +61,7 @@ export default function AdminPackagesPage({ params }: { params: { locale: Locale
         }),
       });
 
-      event.currentTarget.reset();
+      form.reset();
       setMessage(t.saved);
       await load();
     } catch (caught) {

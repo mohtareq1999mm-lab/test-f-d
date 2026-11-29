@@ -48,9 +48,10 @@ export default function AdminCouponsPage({ params }: { params: { locale: Locale 
 
   const create = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
     setError(null);
     setMessage(null);
-    const data = new FormData(event.currentTarget);
+    const data = new FormData(form);
 
     try {
       await apiJson('/admin/coupon-batches', {
@@ -67,7 +68,7 @@ export default function AdminCouponsPage({ params }: { params: { locale: Locale 
         }),
       });
 
-      event.currentTarget.reset();
+      form.reset();
       setMessage(t.saved);
       await load();
     } catch (caught) {
@@ -104,7 +105,7 @@ export default function AdminCouponsPage({ params }: { params: { locale: Locale 
                     {formatDate(batch.starts_at, locale)} → {formatDate(batch.ends_at, locale)}
                   </p>
                 </div>
-                <Badge>{batch.codes === null ? '' : Object.entries(batch.codes).map(([state, count]) => `${state}: ${count}`).join(' · ')}</Badge>
+                <Badge>{batch.codes === null ? '' : Object.entries(batch.codes).map(([state, count]) => `${(t as Record<string, string>)[state] ?? state}: ${count}`).join(' · ')}</Badge>
               </Card>
             </li>
           ))}
@@ -148,13 +149,13 @@ export default function AdminCouponsPage({ params }: { params: { locale: Locale 
             <Field label={t.quantity} htmlFor="quantity" required>
               <Input id="quantity" name="quantity" type="number" min="1" defaultValue="10" required />
             </Field>
-            <Field label={t.prefix} htmlFor="prefix" required hint="3 letters">
+            <Field label={t.prefix} htmlFor="prefix" required hint={t.prefixHint}>
               <Input id="prefix" name="prefix" maxLength={3} required />
             </Field>
             <Field label={t.discountType} htmlFor="discount_type" required>
               <select id="discount_type" name="discount_type" required className="w-full rounded-xl border border-line px-3 py-2 text-sm">
-                <option value="percent">percent</option>
-                <option value="fixed">fixed</option>
+                <option value="percent">{t.percent}</option>
+                <option value="fixed">{t.fixed}</option>
               </select>
             </Field>
             <Field label={t.discountValue} htmlFor="discount_value" required>
