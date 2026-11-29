@@ -63,14 +63,14 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::prefix('auth')->group(function (): void {
-    Route::post('register', [RegisterController::class, 'store']);
+    Route::post('register', [RegisterController::class, 'store'])->middleware('throttle:verification');
     Route::post('register/verify', [RegisterController::class, 'verify']);
-    Route::post('register/resend', [RegisterController::class, 'resend']);
-    Route::post('login', [LoginController::class, 'store']);
+    Route::post('register/resend', [RegisterController::class, 'resend'])->middleware('throttle:verification');
+    Route::post('login', [LoginController::class, 'store'])->middleware('throttle:login');
     Route::post('google', [GoogleController::class, 'store']);
     Route::post('refresh', [SessionController::class, 'refresh']);
     Route::post('logout', [SessionController::class, 'destroy'])->middleware('auth:api');
-    Route::post('password/forgot', [PasswordResetController::class, 'forgot']);
+    Route::post('password/forgot', [PasswordResetController::class, 'forgot'])->middleware('throttle:verification');
     Route::post('password/reset', [PasswordResetController::class, 'reset']);
 });
 
@@ -101,7 +101,7 @@ Route::middleware(['auth:api', 'active', 'session.current', 'user.locale'])->gro
     Route::get('my/invoices/{invoice}/pdf', [MyInvoiceController::class, 'download']);
 
     // What a coupon does to a price, before the user pays.
-    Route::post('my/coupons/preview', [MyCouponPreviewController::class, 'store']);
+    Route::post('my/coupons/preview', [MyCouponPreviewController::class, 'store'])->middleware('throttle:coupon');
     Route::get('my/dashboard', [MyDashboardController::class, 'show']);
     Route::get('notifications', [NotificationController::class, 'index']);
     Route::post('notifications/read-all', [NotificationController::class, 'readAll']);

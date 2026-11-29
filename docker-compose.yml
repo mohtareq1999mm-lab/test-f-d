@@ -1,5 +1,7 @@
-# Meilisearch holds a copy of the live ads. It runs beside the app, never in
-# front of it: if it is down, the ads pages still work from the database.
+# The search engine runs in Docker in every environment, so development, staging
+# and production differ in settings, not in behaviour. Redis is here too because
+# it is the primary cache and queue; the app falls back to the database when it
+# is down.
 services:
   meilisearch:
     image: getmeili/meilisearch:v1.11
@@ -7,11 +9,19 @@ services:
     ports:
       - "7700:7700"
     environment:
-      MEILI_ENV: production
-      MEILI_MASTER_KEY: ${MEILISEARCH_KEY:-change-me-in-production}
-      MEILI_NO_ANALYTICS: "true"
+      MEILI_ENV: ${MEILI_ENV:-development}
+      MEILI_MASTER_KEY: ${MEILISEARCH_KEY:-}
     volumes:
       - meilisearch-data:/meili_data
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
 volumes:
   meilisearch-data:
+  redis-data:
