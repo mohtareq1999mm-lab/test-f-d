@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Search;
+namespace App\Modules\Search\Services;
 
 use App\Modules\Ads\Models\Ad;
 

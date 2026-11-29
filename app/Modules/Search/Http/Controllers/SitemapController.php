@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Modules\Search\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Services\Seo\Sitemap;
+use App\Modules\Search\Services\Sitemap;
 use Illuminate\Http\JsonResponse;
 
 /**
