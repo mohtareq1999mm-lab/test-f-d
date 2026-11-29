@@ -69,6 +69,14 @@ class DemoSeeder extends Seeder
                 $this->user('سارة إبراهيم', 'sara@4deal.test', '+201001112222', 'الإسكندرية'),
                 $this->user('كريم عادل', 'karim@4deal.test', '+201001112223', 'الدقي'),
                 $this->user('هالة مصطفى', 'hala@4deal.test', '+201001112224', 'المعادي'),
+                $this->user('ياسر فؤاد', 'yasser@4deal.test', '+201001112225', 'الشيخ زايد'),
+                $this->user('نادين علي', 'nadine@4deal.test', '+201001112226', 'القاهرة الجديدة'),
+                $this->user('عمر خالد', 'omar@4deal.test', '+201001112227', 'سموحة'),
+                $this->user('مريم سمير', 'mariam@4deal.test', '+201001112228', 'مصر الجديدة'),
+                $this->user('طارق منصور', 'tarek@4deal.test', '+201001112229', 'الهرم'),
+                $this->user('دينا رشاد', 'dina@4deal.test', '+201001112230', 'سيدي جابر'),
+                $this->user('إسلام جمال', 'islam@4deal.test', '+201001112231', 'مدينة نصر'),
+                $this->user('فاطمة الزهراء', 'fatma@4deal.test', '+201001112232', 'الدقي'),
             ];
 
             $locations = $this->locations();
@@ -256,9 +264,9 @@ class DemoSeeder extends Seeder
     private function locations(): array
     {
         $tree = [
-            'cairo' => ['القاهرة', 'Cairo', ['nasr-city' => ['مدينة نصر', 'Nasr City'], 'maadi' => ['المعادي', 'Maadi'], 'heliopolis' => ['مصر الجديدة', 'Heliopolis']]],
-            'giza' => ['الجيزة', 'Giza', ['dokki' => ['الدقي', 'Dokki'], 'haram' => ['الهرم', 'Haram']]],
-            'alexandria' => ['الإسكندرية', 'Alexandria', ['smouha' => ['سموحة', 'Smouha'], 'miami' => ['ميامي', 'Miami']]],
+            'cairo' => ['القاهرة', 'Cairo', ['nasr-city' => ['مدينة نصر', 'Nasr City'], 'maadi' => ['المعادي', 'Maadi'], 'heliopolis' => ['مصر الجديدة', 'Heliopolis'], 'new-cairo' => ['القاهرة الجديدة', 'New Cairo']]],
+            'giza' => ['الجيزة', 'Giza', ['dokki' => ['الدقي', 'Dokki'], 'haram' => ['الهرم', 'Haram'], 'sheikh-zayed' => ['الشيخ زايد', 'Sheikh Zayed']]],
+            'alexandria' => ['الإسكندرية', 'Alexandria', ['smouha' => ['سموحة', 'Smouha'], 'miami' => ['ميامي', 'Miami'], 'sidi-gaber' => ['سيدي جابر', 'Sidi Gaber']]],
         ];
 
         $made = [];
@@ -303,6 +311,24 @@ class DemoSeeder extends Seeder
                 ['brand', 'short_text', 'الماركة', 'Brand', true, false],
                 ['price', 'number', 'السعر', 'Price', true, true],
                 ['used', 'yes_no', 'مستعمل', 'Used', false, true],
+            ]],
+            'furniture' => ['أثاث ومنزل', 'Furniture', [
+                ['item', 'short_text', 'نوع القطعة', 'Item', true, false],
+                ['price', 'number', 'السعر', 'Price', true, true],
+                ['used', 'yes_no', 'مستعمل', 'Used', false, true],
+            ]],
+            'fashion' => ['موضة وأزياء', 'Fashion', [
+                ['brand', 'short_text', 'الماركة', 'Brand', true, false],
+                ['price', 'number', 'السعر', 'Price', true, true],
+                ['size', 'short_text', 'المقاس', 'Size', false, false],
+            ]],
+            'jobs' => ['وظائف', 'Jobs', [
+                ['company', 'short_text', 'الشركة', 'Company', true, false],
+                ['price', 'number', 'المرتب الشهري', 'Monthly salary', true, true],
+            ]],
+            'services' => ['خدمات', 'Services', [
+                ['service', 'short_text', 'نوع الخدمة', 'Service', true, false],
+                ['price', 'number', 'السعر', 'Price', true, true],
             ]],
         ];
 
@@ -383,6 +409,32 @@ class DemoSeeder extends Seeder
             [1, 'cars', 'miami', 'نيسان صني 2016', 'Nissan Sunny 2016', 'السيارة تحت الطلب للمعاينة، قابلة للتفاوض البسيط.', ['model' => 'صني', 'price' => 265000, 'year' => 2016, 'gear' => 'manual'], 'pending'],
             [2, 'electronics', 'maadi', 'بلايستيشن 5 مع دراعين', 'PlayStation 5 with two controllers', 'الجهاز شغال 100% ومعاه 3 ألعاب.', ['brand' => 'سوني', 'price' => 24500, 'used' => true], 'pending'],
             [3, 'real-estate', 'dokki', 'محل تجاري للإيجار', 'Shop for rent', 'محل على شارع تجاري حيوي، مساحة 40 متر، مناسب لأي نشاط.', ['title_deed' => 'محل', 'price' => 22000, 'rooms' => 1, 'furnished' => false], 'rejected'],
+            [4, 'cars', 'sheikh-zayed', 'هيونداي توسان 2021 فل كامل', 'Hyundai Tucson 2021, full options', 'ماشية 32 ألف، صيانة توكيل، فتحة سقف وكاميرات 360.', ['model' => 'توسان', 'price' => 890000, 'year' => 2021, 'gear' => 'automatic'], 'live'],
+            [5, 'cars', 'new-cairo', 'ميني كوبر 2019 حالة ممتازة', 'Mini Cooper 2019, excellent condition', 'عربية كيوت وحالتها زي الجديد، أول مالك.', ['model' => 'كوبر', 'price' => 760000, 'year' => 2019, 'gear' => 'automatic'], 'live'],
+            [6, 'cars', 'sidi-gaber', 'فيات تيبو 2020 مانيوال', 'Fiat Tipo 2020, manual', 'اقتصادية في البنزين، رخصة سارية، قابلة للفحص.', ['model' => 'تيبو', 'price' => 345000, 'year' => 2020, 'gear' => 'manual'], 'live'],
+            [7, 'cars', 'heliopolis', 'شيفروليه أوبترا 2014', 'Chevrolet Optra 2014', 'عربية عملية للعيلة، تكييف شغال وفرش جلد.', ['model' => 'أوبترا', 'price' => 215000, 'year' => 2014, 'gear' => 'manual'], 'live'],
+            [8, 'real-estate', 'sheikh-zayed', 'فيلا للبيع في الشيخ زايد', 'Villa for sale in Sheikh Zayed', 'فيلا 400 متر على حديقة، تشطيب كامل، كمبوند بأمن 24 ساعة.', ['title_deed' => 'فيلا', 'price' => 11500000, 'rooms' => 5, 'furnished' => false], 'live'],
+            [9, 'real-estate', 'new-cairo', 'شقة للإيجار في التجمع', 'Flat for rent in New Cairo', 'شقة 2 غرف مفروشة بالكامل، قريبة من الجامعة الأمريكية.', ['title_deed' => 'شقة', 'price' => 16500, 'rooms' => 2, 'furnished' => true], 'live'],
+            [10, 'real-estate', 'sidi-gaber', 'شقة بحري على البحر', 'Sea-view flat in Alexandria', 'شقة 120 متر، الدور السادس، بلكونة على البحر مباشرة.', ['title_deed' => 'شقة', 'price' => 1850000, 'rooms' => 3, 'furnished' => false], 'live'],
+            [11, 'real-estate', 'heliopolis', 'مكتب إداري للإيجار', 'Office for rent', 'مكتب 80 متر في مصر الجديدة، مناسب لشركة صغيرة.', ['title_deed' => 'مكتب', 'price' => 18000, 'rooms' => 3, 'furnished' => false], 'live'],
+            [4, 'electronics', 'new-cairo', 'لابتوب ديل XPS 15', 'Dell XPS 15 laptop', 'رام 32 وكارت شاشة منفصل، البطارية ممتازة.', ['brand' => 'ديل', 'price' => 41000, 'used' => true], 'live'],
+            [5, 'electronics', 'dokki', 'سامسونج جالاكسي S23', 'Samsung Galaxy S23', '256 جيجا، لون أسود، معاه الكفر والشاحن الأصلي.', ['brand' => 'سامسونج', 'price' => 27500, 'used' => true], 'live'],
+            [6, 'electronics', 'smouha', 'كاميرا كانون EOS R50', 'Canon EOS R50 camera', 'جديدة متفتحتش، معاها عدسة 18-45.', ['brand' => 'كانون', 'price' => 36000, 'used' => false], 'live'],
+            [7, 'electronics', 'maadi', 'ساعة آبل ووتش سيريس 9', 'Apple Watch Series 9', 'حجم 45 ملي، حالة الزيرو بالعلبة.', ['brand' => 'أبل', 'price' => 16500, 'used' => true], 'live'],
+            [8, 'furniture', 'sheikh-zayed', 'غرفة نوم كاملة خشب زان', 'Solid wood bedroom set', 'سرير ودولاب 6 ضلف وتسريحة، الحالة ممتازة.', ['item' => 'غرفة نوم', 'price' => 38000, 'used' => true], 'live'],
+            [9, 'furniture', 'new-cairo', 'ركنة مودرن 5 أفراد', 'Modern corner sofa', 'قماش مقاوم للبقع، لون رمادي، متفصلة جديدة.', ['item' => 'ركنة', 'price' => 14500, 'used' => false], 'live'],
+            [10, 'furniture', 'smouha', 'سفرة 8 كراسي', 'Dining table with 8 chairs', 'سفرة رخام مع 8 كراسي مريحة، استخدام خفيف.', ['item' => 'سفرة', 'price' => 22000, 'used' => true], 'live'],
+            [11, 'furniture', 'haram', 'مكتب خشب مع كرسي', 'Wooden desk with chair', 'مكتب 140 سم بأدراج، مناسب للشغل من البيت.', ['item' => 'مكتب', 'price' => 4800, 'used' => true], 'live'],
+            [4, 'fashion', 'new-cairo', 'جاكيت جلد طبيعي', 'Genuine leather jacket', 'مقاس L، لبسته مرة واحدة، لون بني غامق.', ['brand' => 'زارا', 'price' => 3200, 'size' => 'L'], 'live'],
+            [5, 'fashion', 'nasr-city', 'فستان سهرة أسود', 'Black evening dress', 'مقاس M، استخدام مناسبة واحدة، متنضف ومتكوي.', ['brand' => 'ماسيمو دوتي', 'price' => 2400, 'size' => 'M'], 'live'],
+            [6, 'fashion', 'dokki', 'حذاء رياضي نايك اير', 'Nike Air sneakers', 'مقاس 43، أصلي، الكرتونة موجودة.', ['brand' => 'نايك', 'price' => 2900, 'size' => '43'], 'live'],
+            [7, 'jobs', 'nasr-city', 'مطلوب محاسب خبرة 3 سنين', 'Accountant wanted, 3 years experience', 'شركة تجارة في مدينة نصر، دوام كامل وتأمينات.', ['company' => 'شركة النيل للتجارة', 'price' => 14000], 'live'],
+            [8, 'jobs', 'sheikh-zayed', 'مطلوب مندوب مبيعات', 'Sales representative wanted', 'عمولة ومرتب ثابت، المطلوب خبرة في البيع الميداني.', ['company' => 'مجموعة الأمل', 'price' => 9000], 'live'],
+            [9, 'jobs', 'smouha', 'مصمم جرافيك دوام جزئي', 'Part-time graphic designer', 'مطلوب مصمم بيشتغل على فوتوشوب وإليستريتور.', ['company' => 'استوديو بكسل', 'price' => 7000], 'live'],
+            [10, 'services', 'maadi', 'سباك وكهربائي صيانة منازل', 'Plumber and electrician', 'أعمال صيانة وتأسيس، خدمة 24 ساعة وضمان على الشغل.', ['service' => 'صيانة منزلية', 'price' => 250], 'live'],
+            [11, 'services', 'dokki', 'نقل أثاث مع فك وتركيب', 'Furniture moving with assembly', 'سيارات نقل مجهزة وعمال محترفين، معاينة مجانية.', ['service' => 'نقل أثاث', 'price' => 1800], 'live'],
+            [4, 'services', 'haram', 'دروس خصوصية رياضيات', 'Private maths lessons', 'مدرس خبرة 10 سنين، ثانوية عامة ودولي.', ['service' => 'دروس خصوصية', 'price' => 200], 'live'],
+            [5, 'services', 'new-cairo', 'تصوير مناسبات وأفراح', 'Event photography', 'تصوير فوتوغرافي وفيديو، ألبوم وفلاشة مع الباقة.', ['service' => 'تصوير', 'price' => 6500], 'live'],
         ];
 
         foreach ($rows as [$owner, $slug, $place, $titleAr, $titleEn, $description, $answers, $state]) {
@@ -462,6 +514,28 @@ class DemoSeeder extends Seeder
                 imagefilledrectangle($image, 370, 340, 430, 450, $dark);
                 imagefilledrectangle($image, 240, 320, 320, 380, $dark);
                 imagefilledrectangle($image, 480, 320, 560, 380, $dark);
+            } elseif (str_contains($slug, 'furniture')) {
+                imagefilledrectangle($image, 180, 270, 620, 380, $accent);
+                imagefilledrectangle($image, 220, 200, 580, 290, $light);
+                imagefilledrectangle($image, 150, 290, 210, 400, $accent);
+                imagefilledrectangle($image, 590, 290, 650, 400, $accent);
+                imagefilledrectangle($image, 210, 390, 230, 440, $dark);
+                imagefilledrectangle($image, 570, 390, 590, 440, $dark);
+            } elseif (str_contains($slug, 'fashion')) {
+                imagefilledpolygon($image, [300, 150, 400, 190, 500, 150, 590, 230, 530, 280, 500, 262, 500, 440, 300, 440, 300, 262, 270, 280, 210, 230], $light);
+                imagefilledrectangle($image, 396, 190, 404, 440, $accent);
+            } elseif (str_contains($slug, 'jobs')) {
+                imagefilledrectangle($image, 230, 230, 570, 440, $light);
+                imagefilledrectangle($image, 330, 170, 470, 230, $accent);
+                imagefilledrectangle($image, 350, 190, 450, 230, $dark);
+                imagefilledrectangle($image, 230, 320, 570, 340, $accent);
+                imagefilledrectangle($image, 385, 310, 415, 350, $dark);
+            } elseif (str_contains($slug, 'services')) {
+                imagefilledellipse($image, 400, 300, 240, 240, $light);
+                imagefilledellipse($image, 400, 300, 110, 110, $accent);
+                imagefilledellipse($image, 400, 300, 40, 40, $dark);
+                imagefilledrectangle($image, 385, 150, 415, 190, $light);
+                imagefilledrectangle($image, 385, 410, 415, 450, $light);
             } else {
                 imagefilledrectangle($image, 230, 150, 570, 450, $light);
                 imagefilledrectangle($image, 250, 175, 550, 405, $dark);

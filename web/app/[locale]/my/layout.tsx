@@ -2,9 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname, useParams } from 'next/navigation';
+import Icon from '@/components/Icon';
 import { Spinner } from '@/components/ui';
 import { dictionary, type Locale } from '@/lib/i18n';
 import { useRequireUser } from '@/lib/session';
+
+const NAV_ICONS: Record<string, string> = {
+  '': 'dashboard', '/ads': 'ads', '/ads/new': 'plus', '/payments': 'card', '/invoices': 'receipt',
+  '/notifications': 'bell', '/profile': 'user',
+};
 
 export default function MyLayout({ children }: { children: React.ReactNode }) {
   const params = useParams<{ locale: Locale }>();
@@ -36,10 +42,11 @@ export default function MyLayout({ children }: { children: React.ReactNode }) {
             <Link
               key={href}
               href={href}
-              className={`whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium ${
+              className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium ${
                 pathname === href ? 'bg-ink text-white' : 'text-ink hover:bg-surface'
               }`}
             >
+              <Icon name={href.endsWith('/packages') ? 'package' : (NAV_ICONS[href.replace(`/${locale}/my`, '')] ?? 'grid')} className="h-4.5 w-4.5" />
               {label}
             </Link>
           ))}
