@@ -26,6 +26,7 @@ use App\Modules\Reviews\Services\ReportService;
 use App\Modules\Reviews\Services\ReviewService;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
@@ -86,6 +87,16 @@ class DemoSeeder extends Seeder
             $this->payments($admin);
             $this->reviewsAndReports($people);
         });
+
+        // Ahmed's Corolla is paid for by his Pro subscription, so it takes a place
+        // in the cars queue.
+        DB::table('ads')->where('id', 1)->update([
+            'funding_source' => 'package',
+            'subscription_id' => DB::table('subscriptions')->value('id'),
+        ]);
+
+        // Paid ads join their category queue, so the admin placement screen has rows.
+        Artisan::call('queue:sync');
     }
 
     /**

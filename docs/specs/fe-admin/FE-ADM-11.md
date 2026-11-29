@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] The queue can be reordered and pinned
-- [ ] A section can be hidden or reordered
-- [ ] An override placement can be added
+- [x] The queue can be reordered and pinned
+- [x] A section can be hidden or reordered
+- [x] An override placement can be added
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.
