@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import AdCardTile from '@/components/AdCardTile';
 import CategoryTile from '@/components/CategoryTile';
+import Icon from '@/components/Icon';
 import { LinkButton, SectionTitle } from '@/components/ui';
 import { getJson } from '@/lib/api';
 import { dictionary, localized, type Locale } from '@/lib/i18n';
@@ -27,20 +28,32 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
           return (
             <section
               key={section.id}
-              className="relative overflow-hidden rounded-3xl bg-ink px-6 py-12 text-white sm:px-10 sm:py-16"
+              className="relative overflow-hidden rounded-[2rem] bg-linear-to-br from-ink-deep via-ink to-ink px-6 py-12 text-white shadow-(--shadow-lift) sm:px-12 sm:py-16"
             >
               {image === null ? null : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
               )}
-              <div className="relative flex max-w-xl flex-col gap-3">
+              <span aria-hidden="true" className="absolute -end-16 -top-16 h-64 w-64 rounded-full bg-accent/30 blur-3xl" />
+              <div className="relative flex max-w-2xl flex-col gap-4">
                 <p className="text-sm text-accent">{t.tagline}</p>
                 <h1 className="font-display text-3xl font-bold sm:text-4xl">{localized(section.title, locale)}</h1>
                 <p className="text-white/80">{localized(section.body, locale)}</p>
-                <div className="mt-2 flex gap-2">
-                  <LinkButton href={`/${locale}/search`} tone="primary">
+                <form action={`/${locale}/search`} className="mt-2 flex overflow-hidden rounded-full bg-white p-1.5 shadow-(--shadow-lift)">
+                  <span className="flex items-center ps-4 text-muted">
+                    <Icon name="search" className="h-5 w-5" />
+                  </span>
+                  <input
+                    name="q"
+                    placeholder={t.searchPlaceholder}
+                    aria-label={t.search}
+                    className="min-w-0 flex-1 bg-transparent px-3 py-3 text-ink outline-none placeholder:text-muted"
+                  />
+                  <button type="submit" className="rounded-full bg-accent px-6 text-sm font-bold text-white transition hover:bg-accent-strong">
                     {t.search}
-                  </LinkButton>
+                  </button>
+                </form>
+                <div className="flex flex-wrap gap-2">
                   <LinkButton href={`/${locale}/my/ads/new`} tone="secondary">
                     {t.createAd}
                   </LinkButton>
@@ -99,10 +112,25 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         );
       })}
 
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {[
+          ['shield', t.footerTrustSafe],
+          ['handshake', t.footerTrustDirect],
+          ['tag', t.footerTrustFree],
+        ].map(([icon, label]) => (
+          <li key={icon} className="flex items-center gap-3 rounded-2xl border border-line/70 bg-card p-4 text-sm font-semibold text-ink shadow-(--shadow-soft)">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-strong">
+              <Icon name={icon} className="h-6 w-6" />
+            </span>
+            {label}
+          </li>
+        ))}
+      </ul>
+
       <section>
         <SectionTitle as="h2"
           action={
-            <Link href={`/${locale}/search`} className="text-sm text-accent-strong">
+            <Link href={`/${locale}/search`} className="text-sm font-semibold text-accent-strong">
               {t.viewAll}
             </Link>
           }
@@ -123,6 +151,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         )}
       </section>
 
+      {sections.data.some((section) => section.type === 'categories') ? null : (
       <section>
         <SectionTitle as="h2">{t.browseByCategory}</SectionTitle>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -131,6 +160,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
           ))}
         </div>
       </section>
+      )}
     </div>
   );
 }

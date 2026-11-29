@@ -4,7 +4,16 @@ import { formatPrice } from '@/lib/format';
 import { dictionary, localized, type Locale } from '@/lib/i18n';
 import type { AdCard } from '@/lib/types';
 
-export default function AdCardTile({ ad, locale }: { ad: AdCard; locale: Locale }) {
+export default function AdCardTile({
+  ad,
+  locale,
+  layout = 'grid',
+}: {
+  ad: AdCard;
+  locale: Locale;
+  layout?: 'grid' | 'row';
+}) {
+  const row = layout === 'row';
   const t = dictionary(locale);
   const price = formatPrice(ad.price, locale);
   const location = localized(ad.location?.name, locale);
@@ -13,11 +22,11 @@ export default function AdCardTile({ ad, locale }: { ad: AdCard; locale: Locale 
   return (
     <Link
       href={`/${locale}/ads/${ad.address}`}
-      className={`group flex flex-col overflow-hidden rounded-3xl border bg-card shadow-(--shadow-soft) transition duration-300 hover:-translate-y-1 hover:shadow-(--shadow-lift) ${
+      className={`group flex ${row ? 'flex-row' : 'flex-col'} overflow-hidden rounded-3xl border bg-card shadow-(--shadow-soft) transition duration-300 hover:-translate-y-1 hover:shadow-(--shadow-lift) ${
         ad.badges.featured ? 'border-accent/60' : 'border-line/70'
       }`}
     >
-      <div className="relative aspect-4/3 overflow-hidden bg-surface">
+      <div className={`relative overflow-hidden bg-surface ${row ? 'w-2/5 shrink-0 sm:w-64' : 'aspect-4/3'}`}>
         {ad.image === null ? (
           <div className="flex h-full items-center justify-center text-sm text-muted">{t.brand}</div>
         ) : (

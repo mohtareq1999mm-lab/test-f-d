@@ -1,9 +1,11 @@
+import Link from 'next/link';
 import AdCardTile from '@/components/AdCardTile';
 import SortSelect from '@/components/SortSelect';
 import SearchFilters from '@/components/SearchFilters';
+import Icon from '@/components/Icon';
 import { Pagination } from '@/components/ui';
 import { getJson } from '@/lib/api';
-import { dictionary, type Locale } from '@/lib/i18n';
+import { dictionary, localized, type Locale } from '@/lib/i18n';
 import type { AdCard, Category, Paginated } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -47,6 +49,7 @@ export default async function SearchPage({
   const locationId = single(query, 'location_id');
   const sort = single(query, 'sort');
   const page = single(query, 'page') || '1';
+  const view = single(query, 'view') === 'list' ? 'list' : 'grid';
 
   const search = new URLSearchParams({ page });
 
@@ -68,9 +71,25 @@ export default async function SearchPage({
     ['price_desc', t.priceHigh],
   ];
 
+  const href = (changes: Record<string, string>) => {
+    const next = new URLSearchParams();
+    Object.entries(query).forEach(([key, value]) => {
+      const raw = Array.isArray(value) ? (value[0] ?? '') : (value ?? '');
+      if (raw !== '' && key !== 'page') next.set(key, raw);
+    });
+    Object.entries(changes).forEach(([key, value]) => (value === '' ? next.delete(key) : next.set(key, value)));
+    const qs = next.toString();
+
+    return `/${locale}/search${qs === '' ? '' : `?${qs}`}`;
+  };
+  const activeCategory = categories.data.find((category) => String(category.id) === categoryId);
+  const chips: Array<[string, string]> = [];
+  if (q !== '') chips.push([`"${q}"`, href({ q: '' })]);
+  if (activeCategory) chips.push([localized(activeCategory.name, locale), href({ category_id: '' })]);
+
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
-      <aside>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[290px_1fr]">
+      <aside className="lg:sticky lg:top-40 lg:self-start">
         <SearchFilters locale={locale} categories={categories.data} categoryId={categoryId} />
       </aside>
 
@@ -83,17 +102,50 @@ export default async function SearchPage({
             </p>
           </div>
 
-          <SortSelect locale={locale} label={t.sort} options={sortOptions} value={sort} />
+          <div className="flex items-center gap-2">
+            <SortSelect locale={locale} label={t.sort} options={sortOptions} value={sort} />
+            <div className="flex overflow-hidden rounded-full border border-line bg-card" role="group">
+              {(['grid', 'list'] as const).map((mode) => (
+                <Link
+                  key={mode}
+                  href={href({ view: mode === 'grid' ? '' : mode })}
+                  aria-label={mode}
+                  aria-current={view === mode ? 'true' : undefined}
+                  className={`flex h-10 w-10 items-center justify-center ${view === mode ? 'bg-ink text-white' : 'text-body hover:bg-surface'}`}
+                >
+                  <Icon name={mode === 'grid' ? 'grid' : 'layers'} className="h-5 w-5" />
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
 
+        {chips.length === 0 ? null : (
+          <div className="flex flex-wrap gap-2">
+            {chips.map(([label, to]) => (
+              <Link
+                key={label}
+                href={to}
+                className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1.5 text-sm font-semibold text-accent-strong transition hover:bg-accent/20"
+              >
+                {label}
+                <span aria-hidden="true">×</span>
+              </Link>
+            ))}
+          </div>
+        )}
+
         {results.data.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-line bg-card px-6 py-10 text-center text-sm text-muted">
-            {t.noResults}
-          </p>
+          <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-line bg-card px-6 py-14 text-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
+              <Icon name="search" className="h-7 w-7" />
+            </span>
+            <p className="text-muted">{t.noResults}</p>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className={view === 'list' ? 'flex flex-col gap-4' : 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'}>
             {results.data.map((ad) => (
-              <AdCardTile key={ad.id} ad={ad} locale={locale} />
+              <AdCardTile key={ad.id} ad={ad} locale={locale} layout={view === 'list' ? 'row' : 'grid'} />
             ))}
           </div>
         )}
