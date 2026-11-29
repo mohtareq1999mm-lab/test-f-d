@@ -12,6 +12,7 @@ use App\Modules\Payments\Models\PaymentMethod;
 use App\Modules\Payments\Models\PaymentRequest;
 use App\Modules\Payments\Notifications\PaymentApproved;
 use App\Modules\Payments\Notifications\PaymentRejected;
+use App\Modules\Payments\Repositories\Contracts\PaymentRequestRepository;
 use App\Modules\Payments\Services\Coupons\CouponGateway;
 use App\Modules\Payments\Services\Coupons\CouponReservation;
 use Illuminate\Http\UploadedFile;
@@ -30,6 +31,7 @@ class PaymentRequestService
         private readonly CouponGateway $coupons,
         private readonly SubscriptionService $subscriptions,
         private readonly InvoiceService $invoices,
+        private readonly PaymentRequestRepository $repository,
     ) {}
 
     /**
@@ -55,12 +57,7 @@ class PaymentRequestService
         // one transaction: a refused proof or a second waiting request takes
         // the hold back with it, so no use of a code is spent on nothing.
         return DB::transaction(function () use ($user, $package, $method, $data, $proof, $price) {
-            $pending = PaymentRequest::query()
-                ->forUser($user->getKey())
-                ->where('package_id', $package->getKey())
-                ->pending()
-                ->lockForUpdate()
-                ->exists();
+            $pending = $this->repository->hasPending((int) $user->getKey(), (int) $package->getKey());
 
             if ($pending) {
                 throw ValidationException::withMessages(['package_id' => __('payments.pending_exists')]);
@@ -75,7 +72,7 @@ class PaymentRequestService
                 throw ValidationException::withMessages(['proof' => __('payments.proof_required')]);
             }
 
-            $request = PaymentRequest::create([
+            $request = $this->repository->create([
                 'user_id' => $user->getKey(),
                 'package_id' => $package->getKey(),
                 'payment_method_id' => $method->getKey(),
@@ -189,7 +186,7 @@ class PaymentRequestService
 
     private function lockPending(PaymentRequest $request): PaymentRequest
     {
-        $locked = PaymentRequest::query()->lockForUpdate()->findOrFail($request->getKey());
+        $locked = $this->repository->lock($request);
 
         if (! $locked->isPending()) {
             throw ValidationException::withMessages(['status' => __('payments.already_reviewed')]);

@@ -4,9 +4,9 @@ namespace App\Modules\Payments\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Ads\Support\MediaResponse;
-use App\Modules\Payments\Enums\PaymentRequestStatus;
 use App\Modules\Payments\Http\Resources\PaymentRequestResource;
 use App\Modules\Payments\Models\PaymentRequest;
+use App\Modules\Payments\Repositories\Contracts\PaymentRequestRepository;
 use App\Modules\Payments\Services\PaymentRequestService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,7 +18,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class PaymentRequestController extends Controller
 {
-    public function __construct(private readonly PaymentRequestService $requests) {}
+    public function __construct(
+        private readonly PaymentRequestService $requests,
+        private readonly PaymentRequestRepository $repository,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -31,18 +34,7 @@ class PaymentRequestController extends Controller
             'to' => ['nullable', 'date'],
         ]);
 
-        $status = $data['status'] ?? PaymentRequestStatus::Pending->value;
-
-        $requests = PaymentRequest::query()
-            ->with(['user', 'paymentMethod', 'invoice'])
-            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
-            ->when($data['package_id'] ?? null, fn ($query, $id) => $query->where('package_id', $id))
-            ->when($data['payment_method_id'] ?? null, fn ($query, $id) => $query->where('payment_method_id', $id))
-            ->when($data['user_id'] ?? null, fn ($query, $id) => $query->where('user_id', $id))
-            ->when($data['from'] ?? null, fn ($query, $from) => $query->where('created_at', '>=', $from))
-            ->when($data['to'] ?? null, fn ($query, $to) => $query->where('created_at', '<=', $to))
-            ->orderBy('id')
-            ->paginate(20);
+        $requests = $this->repository->paginateForAdmin($data);
 
         return response()->json([
             'data' => PaymentRequestResource::collection($requests->items()),

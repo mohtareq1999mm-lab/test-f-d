@@ -2,6 +2,10 @@
 
 namespace App\Modules\Payments\Providers;
 
+use App\Modules\Payments\Repositories\Contracts\InvoiceRepository;
+use App\Modules\Payments\Repositories\Contracts\PaymentRequestRepository;
+use App\Modules\Payments\Repositories\Eloquent\EloquentInvoiceRepository;
+use App\Modules\Payments\Repositories\Eloquent\EloquentPaymentRequestRepository;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -13,7 +17,8 @@ class PaymentsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->bind(PaymentRequestRepository::class, EloquentPaymentRequestRepository::class);
+        $this->app->bind(InvoiceRepository::class, EloquentInvoiceRepository::class);
     }
 
     public function boot(): void

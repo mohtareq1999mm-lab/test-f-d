@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Ads\Support\MediaResponse;
 use App\Modules\Payments\Http\Resources\InvoiceResource;
 use App\Modules\Payments\Models\Invoice;
+use App\Modules\Payments\Repositories\Contracts\InvoiceRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -16,12 +17,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class InvoiceController extends Controller
 {
+    public function __construct(private readonly InvoiceRepository $repository) {}
+
     public function index(Request $request): JsonResponse
     {
-        $invoices = Invoice::query()
-            ->where('user_id', $request->user()->getKey())
-            ->orderByDesc('id')
-            ->get();
+        $invoices = $this->repository->forUser((int) $request->user()->getKey());
 
         return response()->json(['data' => InvoiceResource::collection($invoices)]);
     }
