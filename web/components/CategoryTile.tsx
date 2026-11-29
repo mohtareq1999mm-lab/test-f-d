@@ -13,7 +13,7 @@ export default function CategoryTile({ category, locale }: { category: Category;
   return (
     <Link
       href={`/${locale}/search?category_id=${category.id}`}
-      className="group overflow-hidden rounded-2xl border border-line bg-card transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md"
+      className="group overflow-hidden rounded-3xl border border-line/70 bg-card shadow-(--shadow-soft) transition duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-(--shadow-lift)"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
