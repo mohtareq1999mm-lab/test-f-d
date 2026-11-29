@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { apiFetch, apiJson } from '@/lib/auth';
 import { dictionary, localized, type Locale } from '@/lib/i18n';
 import type { Category, CategoryField, CategoryForm, Location, MyAdDetail, Subscription } from '@/lib/types';
+import { formatPrice } from '@/lib/format';
 import { Alert, Button, Card, Field, Input, Select, Textarea } from './ui';
 
 type Values = Record<string, unknown>;
@@ -71,6 +72,8 @@ export default function AdForm({
 
   const flatCategories = useMemo(() => flattenCategories(categories), [categories]);
   const flatLocations = useMemo(() => flattenLocations(locations), [locations]);
+  const previewImage = useMemo(() => (images.length > 0 ? URL.createObjectURL(images[0]) : null), [images]);
+  useEffect(() => () => (previewImage === null ? undefined : URL.revokeObjectURL(previewImage)), [previewImage]);
   useEffect(() => {
     if (categoryId === '') {
       return;
@@ -517,6 +520,30 @@ export default function AdForm({
         <Field label={t.videoLink} htmlFor="video-link" error={errors.video_link}>
           <Input id="video-link" value={videoLink} onChange={(event) => setVideoLink(event.target.value)} placeholder="https://" />
         </Field>
+      </Card>
+
+      <Card className="flex flex-col gap-3">
+        <h2 className="font-bold text-ink">{t.previewTitle}</h2>
+        <p className="text-xs text-muted">{t.previewHint}</p>
+        <div className="w-full max-w-xs overflow-hidden rounded-3xl border border-line/70 bg-card shadow-(--shadow-soft)">
+          <div className="relative aspect-4/3 bg-surface">
+            {previewImage === null ? (
+              <div className="flex h-full items-center justify-center text-sm text-muted">{t.brand}</div>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={previewImage} alt="" className="h-full w-full object-cover" />
+            )}
+            <span className="absolute bottom-3 start-3 rounded-xl bg-white px-3 py-1 font-display text-base font-bold text-ink shadow-md">
+              {formatPrice(values[String(form?.fields.find((field) => field.key === 'price')?.id ?? '')] as string | number | undefined, locale) ?? t.negotiable}
+            </span>
+          </div>
+          <div className="flex flex-col gap-1 p-4">
+            <p className="line-clamp-2 min-h-[3.2em] font-bold leading-snug text-ink">
+              {(locale === 'ar' ? titleAr : titleEn) || titleAr || titleEn || t.previewTitlePlaceholder}
+            </p>
+            <p className="text-xs text-muted">{flatLocations.find((location) => String(location.id) === locationId)?.label ?? ''}</p>
+          </div>
+        </div>
       </Card>
 
       <div className="sticky bottom-20 z-10 flex gap-2 rounded-full border border-line/70 bg-card/95 p-2 shadow-(--shadow-lift) backdrop-blur md:bottom-4">

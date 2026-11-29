@@ -6,6 +6,8 @@ import AdGallery from '@/components/AdGallery';
 import ContactBox from '@/components/ContactBox';
 import FieldValue, { fieldLabel } from '@/components/FieldValue';
 import RatingBox from '@/components/RatingBox';
+import SellerCard from '@/components/SellerCard';
+import ShareButton from '@/components/ShareButton';
 import ReviewForm from '@/components/ReviewForm';
 import Icon from '@/components/Icon';
 import { Card, SectionTitle } from '@/components/ui';
@@ -192,7 +194,11 @@ export default async function AdPageView({
             <p className="mt-1 font-display text-4xl font-bold">{price ?? t.negotiable}</p>
           </div>
 
+          <ShareButton locale={locale} title={title} />
+
           <RatingBox rating={found.rating} locale={locale} />
+
+          <SellerCard locale={locale} advertiser={found.rating.advertiser} />
 
           <ContactBox adId={found.id} locale={locale} enabled={found.contact} />
 

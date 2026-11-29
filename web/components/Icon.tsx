@@ -3,6 +3,9 @@
  * ends) so every icon has the same weight and no icon library is needed.
  */
 const PATHS: Record<string, string> = {
+  share: 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
+  rocket: 'M5 19c0-3 1-4 3-5l-3-1 4-4c3-3 7-4 10-4 0 3-1 7-4 10l-4 4-1-3c-1 2-2 3-5 3ZM15 9h.01',
+  expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   home: 'M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10M10 19.5v-5h4v5',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-4-4',
   plus: 'M12 5v14M5 12h14',
