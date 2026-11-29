@@ -1,5 +1,6 @@
 'use client';
 
+import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { dictionary, type Locale } from '@/lib/i18n';
@@ -63,7 +64,7 @@ export default function AdGallery({
         </span>
       </button>
 
-      {viewer ? (
+      {viewer ? createPortal(
         <div
           role="dialog"
           aria-modal="true"
@@ -93,10 +94,11 @@ export default function AdGallery({
           ) : null}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={images[active].url} alt={title} className="max-h-full max-w-full rounded-2xl object-contain" onClick={(event) => event.stopPropagation()} />
-          <span className="absolute bottom-4 rounded-full bg-white/15 px-3 py-1 text-sm text-white">
+          <span dir="ltr" className="absolute bottom-4 rounded-full bg-white/15 px-3 py-1 text-sm text-white">
             {active + 1} / {count}
           </span>
-        </div>
+        </div>,
+        document.body,
       ) : null}
 
       {images.length === 1 ? null : (
