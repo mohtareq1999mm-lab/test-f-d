@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] The category picker lists the visible categories
-- [ ] The move is confirmed before it is sent
-- [ ] The queue reflects the new category
+- [x] The category picker lists the visible categories
+- [x] The move is confirmed before it is sent
+- [x] The queue reflects the new category
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

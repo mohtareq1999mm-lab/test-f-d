@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] The queue shows the pending reviews
-- [ ] Approve and reject update the row
-- [ ] The bulk action reports how many changed
+- [x] The queue shows the pending reviews
+- [x] Approve and reject update the row
+- [x] The bulk action reports how many changed
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.
