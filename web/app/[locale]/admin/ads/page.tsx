@@ -152,16 +152,18 @@ function AdminAdsScreen({ locale }: { locale: Locale }) {
                   ) : null}
                 </div>
 
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <Field label={t.rejectReason} htmlFor={`reason-${ad.id}`}>
+                <div className="flex flex-wrap items-end gap-2 border-t border-line pt-3">
+                  <Field label={t.rejectReason} htmlFor={`reason-${ad.id}`} className="min-w-56 flex-1">
                     <Textarea
+                      rows={1}
+                      className="!min-h-0 h-11"
                       id={`reason-${ad.id}`}
                       value={reason[ad.id] ?? ''}
                       onChange={(event) => setReason((current) => ({ ...current, [ad.id]: event.target.value }))}
                     />
                   </Field>
 
-                  <div className="flex flex-col gap-2">
+                  <div className="flex gap-2">
                     <Button
                       tone="danger"
                       disabled={busy || (reason[ad.id] ?? '') === ''}

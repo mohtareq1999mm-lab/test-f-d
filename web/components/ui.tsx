@@ -66,10 +66,12 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
   return <div className={`rounded-2xl border border-line bg-card p-4 ${className}`}>{children}</div>;
 }
 
-export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+export function SectionTitle({ children, action, as = 'h1' }: { children: ReactNode; action?: ReactNode; as?: 'h1' | 'h2' }) {
+  const Heading = as;
+
   return (
     <div className="mb-4 flex items-center justify-between gap-3">
-      <h2 className="text-xl font-bold text-ink">{children}</h2>
+      <Heading className="text-xl font-bold text-ink">{children}</Heading>
       {action}
     </div>
   );
@@ -82,6 +84,7 @@ export function Field({
   hint,
   children,
   required,
+  className = '',
 }: {
   label: string;
   htmlFor?: string;
@@ -89,11 +92,12 @@ export function Field({
   hint?: string;
   children: ReactNode;
   required?: boolean;
+  className?: string;
 }) {
   const message = Array.isArray(error) ? error[0] : error;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className={`flex flex-col gap-1.5 ${className}`}>
       <label htmlFor={htmlFor} className="text-sm font-medium text-ink">
         {label}
         {required ? <span className="text-accent"> *</span> : null}

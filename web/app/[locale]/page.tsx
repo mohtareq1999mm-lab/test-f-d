@@ -52,7 +52,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         if (section.type === 'categories') {
           return (
             <section key={section.id}>
-              <SectionTitle>{localized(section.title, locale) || t.browseByCategory}</SectionTitle>
+              <SectionTitle as="h2">{localized(section.title, locale) || t.browseByCategory}</SectionTitle>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {(section.categories ?? []).map((category) => (
                   <Link
@@ -76,7 +76,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
 
           return (
             <section key={section.id}>
-              <SectionTitle
+              <SectionTitle as="h2"
                 action={
                   <Link href={`/${locale}/search`} className="text-sm text-accent-strong">
                     {t.viewAll}
@@ -105,7 +105,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
       })}
 
       <section>
-        <SectionTitle
+        <SectionTitle as="h2"
           action={
             <Link href={`/${locale}/search`} className="text-sm text-accent-strong">
               {t.viewAll}
@@ -129,7 +129,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
       </section>
 
       <section>
-        <SectionTitle>{t.browseByCategory}</SectionTitle>
+        <SectionTitle as="h2">{t.browseByCategory}</SectionTitle>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {categories.data.map((category) => (
             <Link
