@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\FreeGrant;
-use App\Services\Free\FreeAllowanceService;
-use App\Services\Free\FreeGrantService;
+use App\Modules\Accounts\Models\FreeGrant;
+use App\Modules\Accounts\Services\FreeAllowanceService;
+use App\Modules\Accounts\Services\FreeGrantService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

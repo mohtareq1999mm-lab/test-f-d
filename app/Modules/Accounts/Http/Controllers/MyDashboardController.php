@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Modules\Accounts\Http\Controllers;
+
+use App\Enums\SubscriptionStatus;
+use App\Http\Controllers\Controller;
+use App\Models\Ad;
+use App\Models\Invoice;
+use App\Models\PaymentRequest;
+use App\Services\Ads\FreeAllowance;
+use App\Services\Analytics\AdStatsService;
+use App\Services\Packages\SubscriptionService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * One screen for the advertiser: the ads and what waits for approval, the
+ * package and what is left of it, the requests and invoices, and the numbers
+ * for each ad. Numbers only, never who contacted.
+ */
+class MyDashboardController extends Controller
+{
+    public function __construct(
+        private readonly AdStatsService $stats,
+        private readonly SubscriptionService $subscriptions,
+        private readonly FreeAllowance $allowance,
+    ) {}
+
+    public function show(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $ads = Ad::query()
+            ->ownedBy($user->getKey())
+            ->with(['approvedContent', 'pendingContent', 'category'])
+            ->latest()
+            ->get();
+
+        $stats = $this->stats->forMany($ads);
+
+        $active = $this->subscriptions->forUser($user)
+            ->first(fn ($subscription) => $subscription->status === SubscriptionStatus::Active);
+
+        return response()->json([
+            'data' => [
+                'ads' => $ads->map(fn (Ad $ad) => [
+                    'id' => $ad->getKey(),
+                    'address' => $ad->address(),
+                    'title' => $ad->approvedContent?->title ?? $ad->pendingContent?->title,
+                    'status' => $ad->status->value,
+                    'waiting_for_approval' => $ad->pendingContent !== null,
+                    'rating' => [
+                        'count' => (int) $ad->reviews_count,
+                        'average' => (float) $ad->rating_avg,
+                        'good' => (int) $ad->good_reviews_count,
+                    ],
+                    'stats' => $stats[$ad->getKey()],
+                ])->values(),
+                'allowance' => $this->allowance->summary($user),
+                'package' => $active === null ? null : [
+                    'id' => $active->getKey(),
+                    'name' => $active->package?->name,
+                    'ends_at' => $active->ends_at?->toIso8601String(),
+                ],
+                'payment_requests' => PaymentRequest::query()
+                    ->where('user_id', $user->getKey())
+                    ->latest()
+                    ->limit(5)
+                    ->get()
+                    ->map(fn (PaymentRequest $paymentRequest) => [
+                        'id' => $paymentRequest->getKey(),
+                        'package_name' => $paymentRequest->package_name,
+                        'total_amount' => (float) $paymentRequest->total_amount,
+                        'status' => $paymentRequest->status->value,
+                        'created_at' => $paymentRequest->created_at?->toIso8601String(),
+                    ])->values(),
+                'invoices' => Invoice::query()
+                    ->where('user_id', $user->getKey())
+                    ->latest()
+                    ->limit(5)
+                    ->get()
+                    ->map(fn (Invoice $invoice) => [
+                        'id' => $invoice->getKey(),
+                        'number' => $invoice->number,
+                        'total_amount' => (float) $invoice->total_amount,
+                        'currency' => $invoice->currency,
+                        'issued_at' => $invoice->issued_at?->toIso8601String(),
+                    ])->values(),
+                'unread_notifications' => $user->unreadNotifications()->count(),
+            ],
+        ]);
+    }
+}

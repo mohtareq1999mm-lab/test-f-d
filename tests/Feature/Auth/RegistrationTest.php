@@ -1,8 +1,8 @@
 <?php
 
+use App\Modules\Accounts\Notifications\VerifyEmailCode;
 use App\Modules\Core\Enums\UserStatus;
 use App\Modules\Core\Models\User;
-use App\Notifications\VerifyEmailCode;
 use Illuminate\Support\Facades\Notification;
 
 function registrationPayload(array $overrides = []): array
