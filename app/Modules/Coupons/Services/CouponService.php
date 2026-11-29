@@ -7,6 +7,9 @@ use App\Modules\Coupons\Enums\CouponUsageStatus;
 use App\Modules\Coupons\Models\Coupon;
 use App\Modules\Coupons\Models\CouponBatch;
 use App\Modules\Coupons\Models\CouponUsage;
+use App\Modules\Coupons\Repositories\Contracts\CouponBatchRepository;
+use App\Modules\Coupons\Repositories\Contracts\CouponRepository;
+use App\Modules\Coupons\Repositories\Contracts\CouponUsageRepository;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Payments\Models\PaymentRequest;
 use App\Modules\Payments\Services\Coupons\CouponGateway;
@@ -29,6 +32,12 @@ class CouponService implements CouponGateway
     public const MAX_ATTEMPTS = 5;
 
     public const ATTEMPT_WINDOW = 3600;
+
+    public function __construct(
+        private readonly CouponRepository $coupons,
+        private readonly CouponBatchRepository $batches,
+        private readonly CouponUsageRepository $usages,
+    ) {}
 
     /**
      * What the code would do to this price, without holding anything.
@@ -62,8 +71,8 @@ class CouponService implements CouponGateway
 
         // Lock the batch first and the code second, always in that order, so
         // two reservations on the same batch cannot deadlock each other.
-        $batch = CouponBatch::query()->lockForUpdate()->findOrFail($batch->getKey());
-        $coupon = Coupon::query()->lockForUpdate()->findOrFail($coupon->getKey());
+        $batch = $this->batches->lock($batch);
+        $coupon = $this->coupons->lock($coupon);
 
         $batch->load('packages');
 
@@ -71,7 +80,7 @@ class CouponService implements CouponGateway
 
         $discount = $batch->discountFor($price);
 
-        $usage = CouponUsage::create([
+        $usage = $this->usages->create([
             'coupon_id' => $coupon->getKey(),
             'user_id' => $user->getKey(),
             'status' => CouponUsageStatus::Reserved,
@@ -125,7 +134,7 @@ class CouponService implements CouponGateway
     {
         $normalized = strtoupper(trim($code));
 
-        $coupon = Coupon::query()->where('code', $normalized)->first();
+        $coupon = $this->coupons->findByCode($normalized);
 
         if ($coupon === null) {
             $this->fail($user, __('coupons.invalid'));
@@ -172,10 +181,7 @@ class CouponService implements CouponGateway
         }
 
         if ($batch->total_uses !== null) {
-            $batchHeld = CouponUsage::query()
-                ->whereIn('coupon_id', $batch->coupons()->select('id'))
-                ->whereIn('status', [CouponUsageStatus::Reserved, CouponUsageStatus::Confirmed])
-                ->count();
+            $batchHeld = $this->usages->heldInBatch($batch);
 
             if ($batchHeld >= $batch->total_uses) {
                 $this->fail($user, __('coupons.exhausted'));
@@ -189,7 +195,7 @@ class CouponService implements CouponGateway
             return null;
         }
 
-        return CouponUsage::query()->find($reservation->reference);
+        return $this->usages->find($reservation->reference);
     }
 
     private function guardAttempts(User $user): void

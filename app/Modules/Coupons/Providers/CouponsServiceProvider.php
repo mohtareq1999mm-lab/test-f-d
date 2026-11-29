@@ -2,6 +2,8 @@
 
 namespace App\Modules\Coupons\Providers;
 
+use App\Modules\Coupons\Repositories\Contracts;
+use App\Modules\Coupons\Repositories\Eloquent;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -13,7 +15,9 @@ class CouponsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->bind(Contracts\CouponRepository::class, Eloquent\EloquentCouponRepository::class);
+        $this->app->bind(Contracts\CouponBatchRepository::class, Eloquent\EloquentCouponBatchRepository::class);
+        $this->app->bind(Contracts\CouponUsageRepository::class, Eloquent\EloquentCouponUsageRepository::class);
     }
 
     public function boot(): void

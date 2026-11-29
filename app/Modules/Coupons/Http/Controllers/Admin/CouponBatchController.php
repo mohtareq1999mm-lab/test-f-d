@@ -5,6 +5,7 @@ namespace App\Modules\Coupons\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Modules\Coupons\Http\Resources\CouponBatchResource;
 use App\Modules\Coupons\Models\CouponBatch;
+use App\Modules\Coupons\Repositories\Contracts\CouponBatchRepository;
 use App\Modules\Coupons\Services\CouponBatchService;
 use App\Modules\Coupons\Services\CouponReport;
 use Illuminate\Http\JsonResponse;
@@ -19,6 +20,7 @@ class CouponBatchController extends Controller
     public function __construct(
         private readonly CouponBatchService $batches,
         private readonly CouponReport $report,
+        private readonly CouponBatchRepository $batchRepo,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -27,11 +29,7 @@ class CouponBatchController extends Controller
             'partner_id' => ['nullable', 'integer', 'exists:partners,id'],
         ]);
 
-        $batches = CouponBatch::query()
-            ->with(['partner', 'packages'])
-            ->when($data['partner_id'] ?? null, fn ($query, $id) => $query->where('partner_id', $id))
-            ->orderByDesc('id')
-            ->get();
+        $batches = $this->batchRepo->forAdmin($data['partner_id'] ?? null);
 
         $batches->each(function (CouponBatch $batch): void {
             $batch->code_counts = $this->report->counts(null, $batch->getKey());
