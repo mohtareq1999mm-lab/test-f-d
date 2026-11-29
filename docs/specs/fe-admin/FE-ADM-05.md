@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] Reports list with their reason
-- [ ] Handling a report asks for a note
-- [ ] Suspending the ad removes it from the live site
+- [x] Reports list with their reason
+- [x] Handling a report asks for a note
+- [x] Suspending the ad removes it from the live site
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

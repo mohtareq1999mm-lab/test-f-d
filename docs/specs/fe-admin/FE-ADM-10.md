@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] A partner can be created
-- [ ] A batch generates its codes
-- [ ] The dashboard shows the coupon states
+- [x] A partner can be created
+- [x] A batch generates its codes
+- [x] The dashboard shows the coupon states
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.
