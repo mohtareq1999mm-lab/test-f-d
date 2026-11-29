@@ -20,7 +20,7 @@ trait RespondsWithSession
             'token_type' => 'bearer',
             'access_token' => $tokens->accessToken,
             'expires_in' => $tokens->expiresInSeconds,
-            'data' => new UserResource($user),
+            'data' => new UserResource($user->loadMissing('roles')),
         ], $status);
 
         return $response->withCookie(cookie(

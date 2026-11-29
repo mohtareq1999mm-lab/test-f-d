@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\AdFunding;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\MyAdDetailResource;
 use App\Http\Resources\MyAdResource;
 use App\Models\Ad;
 use App\Models\Category;
@@ -50,6 +51,17 @@ class MyAdController extends Controller
                 'per_page' => $ads->perPage(),
                 'total' => $ads->total(),
             ],
+        ]);
+    }
+
+    public function show(Request $request, Ad $ad): JsonResponse
+    {
+        $this->ensureOwner($request, $ad);
+
+        return response()->json([
+            'data' => new MyAdDetailResource($ad->load([
+                'category', 'location', 'approvedContent', 'pendingContent',
+            ])),
         ]);
     }
 

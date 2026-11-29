@@ -10,6 +10,8 @@ use App\Models\User;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\TokenService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
@@ -18,6 +20,49 @@ class UserController extends Controller
         private readonly AuditLogger $audit,
         private readonly TokenService $tokens,
     ) {}
+
+    /**
+     * The user list the moderation screens need: who is here, in what state,
+     * and with which roles.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'q' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'status' => ['sometimes', 'nullable', Rule::enum(UserStatus::class)],
+            'role' => ['sometimes', 'nullable', 'string', 'max:50'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $users = User::query()
+            ->with('roles')
+            ->when(
+                isset($data['q']),
+                fn ($query) => $query->where(function ($inner) use ($data): void {
+                    $term = '%'.$data['q'].'%';
+                    $inner->where('name', 'like', $term)
+                        ->orWhere('email', 'like', $term)
+                        ->orWhere('mobile', 'like', $term);
+                }),
+            )
+            ->when(isset($data['status']), fn ($query) => $query->where('status', $data['status']))
+            ->when(
+                isset($data['role']),
+                fn ($query) => $query->whereHas('roles', fn ($roles) => $roles->where('name', $data['role'])),
+            )
+            ->orderByDesc('id')
+            ->paginate($data['per_page'] ?? 20);
+
+        return response()->json([
+            'data' => UserResource::collection($users->items()),
+            'meta' => [
+                'current_page' => $users->currentPage(),
+                'last_page' => $users->lastPage(),
+                'per_page' => $users->perPage(),
+                'total' => $users->total(),
+            ],
+        ]);
+    }
 
     public function assignRoles(AssignRolesRequest $request, User $user): JsonResponse
     {

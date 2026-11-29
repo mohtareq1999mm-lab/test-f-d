@@ -25,3 +25,12 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# The Next.js app keeps its own dependencies and build output.
+/web/node_modules
+/web/.next
+/web/out
+/web/coverage
+/web/.env.local
+/web/.turbo
+.claude/settings.local.json

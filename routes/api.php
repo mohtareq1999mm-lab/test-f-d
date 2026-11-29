@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\Admin\CategoryController as AdminCategoryControl
 use App\Http\Controllers\Api\V1\Admin\CategoryFieldController as AdminCategoryFieldController;
 use App\Http\Controllers\Api\V1\Admin\CouponBatchController as AdminCouponBatchController;
 use App\Http\Controllers\Api\V1\Admin\CouponController as AdminCouponController;
+use App\Http\Controllers\Api\V1\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Api\V1\Admin\FieldTypeController as AdminFieldTypeController;
 use App\Http\Controllers\Api\V1\Admin\FreeAllowanceController as AdminFreeAllowanceController;
 use App\Http\Controllers\Api\V1\Admin\HomePlacementController as AdminHomePlacementController;
@@ -33,6 +34,7 @@ use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\ConfigController;
 use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\LocationController;
 use App\Http\Controllers\Api\V1\My\CouponPreviewController as MyCouponPreviewController;
@@ -107,6 +109,7 @@ Route::middleware(['auth:api', 'active', 'session.current', 'user.locale'])->gro
     Route::post('notifications/read-all', [NotificationController::class, 'readAll']);
     Route::post('notifications/{notification}/read', [NotificationController::class, 'read']);
     Route::get('my/ads/allowance', [MyAdController::class, 'allowance']);
+    Route::get('my/ads/{ad}', [MyAdController::class, 'show'])->whereNumber('ad');
     Route::get('my/ads', [MyAdController::class, 'index']);
     Route::post('my/ads', [MyAdController::class, 'store']);
     Route::patch('my/ads/{ad}', [MyAdController::class, 'update']);
@@ -117,6 +120,7 @@ Route::middleware(['auth:api', 'active', 'session.current', 'user.locale'])->gro
     Route::delete('my/ads/{ad}', [MyAdController::class, 'destroy']);
 });
 
+Route::get('config', [ConfigController::class, 'show']);
 Route::get('categories', [CategoryController::class, 'index']);
 Route::get('categories/{category}/form', [CategoryController::class, 'form']);
 Route::get('locations', [LocationController::class, 'index']);
@@ -145,6 +149,8 @@ Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'us
     Route::get('permissions', fn () => response()->json(['data' => AdminPermissions::all()]))
         ->middleware('permission:roles.manage');
 
+    Route::get('dashboard', [AdminDashboardController::class, 'index'])->middleware('permission:ads.manage');
+    Route::get('users', [UserController::class, 'index'])->middleware('permission:users.manage');
     Route::put('users/{user}/roles', [UserController::class, 'assignRoles'])->middleware('permission:users.manage');
     Route::post('users/{user}/suspend', [UserController::class, 'suspend'])->middleware('permission:users.manage');
 

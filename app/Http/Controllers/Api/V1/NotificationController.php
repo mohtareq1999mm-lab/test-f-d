@@ -16,7 +16,17 @@ class NotificationController extends Controller
     {
         $user = $request->user();
 
-        $page = $user->notifications()->paginate(20);
+        $data = $request->validate([
+            'unread' => ['sometimes', 'boolean'],
+        ]);
+
+        // The bell asks for the unread ones; the inbox shows everything.
+        $page = $user->notifications()
+            ->when(
+                (bool) ($data['unread'] ?? false),
+                fn ($query) => $query->whereNull('read_at'),
+            )
+            ->paginate(20);
 
         return response()->json([
             'data' => collect($page->items())->map(fn ($notification) => [
