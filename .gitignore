@@ -30,3 +30,6 @@ Thumbs.db
 /web/out
 /web/coverage
 /web/tsconfig.tsbuildinfo
+/web/.env.local
+/web/.turbo
+.claude/settings.local.json

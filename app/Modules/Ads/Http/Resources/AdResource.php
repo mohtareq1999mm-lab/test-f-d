@@ -22,7 +22,7 @@ class AdResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $content = $this->approvedContent;
+        $content = $this->content();
 
         return [
             'id' => $this->id,
@@ -40,6 +40,7 @@ class AdResource extends JsonResource
                 'name' => $this->location->name,
                 'parent_id' => $this->location->parent_id,
             ],
+            'price' => $this->price === null ? null : (string) $this->price,
             'fields' => $this->answers($content),
             'media' => $this->media($content),
             'contact' => [
@@ -65,6 +66,15 @@ class AdResource extends JsonResource
             // What a search engine shows: a title and a description for the page.
             'meta' => $this->meta($content),
         ];
+    }
+
+    /**
+     * The version a visitor reads. The owner's detail screen overrides this to
+     * show the draft that is waiting for approval.
+     */
+    protected function content(): ?AdContent
+    {
+        return $this->approvedContent;
     }
 
     /**
@@ -95,7 +105,7 @@ class AdResource extends JsonResource
      *
      * @return array<int, array<string, mixed>>
      */
-    private function answers(?AdContent $content): array
+    protected function answers(?AdContent $content): array
     {
         if ($content === null || $this->category === null) {
             return [];
@@ -126,7 +136,7 @@ class AdResource extends JsonResource
     /**
      * @return array<string, mixed>
      */
-    private function media(?AdContent $content): array
+    protected function media(?AdContent $content): array
     {
         if ($content === null) {
             return ['images' => [], 'video' => null, 'video_link' => null];

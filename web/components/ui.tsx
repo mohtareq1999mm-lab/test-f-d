@@ -1,0 +1,242 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { formatPrice } from '@/lib/format';
+import { dictionary, localized, type Locale } from '@/lib/i18n';
+
+type Tone = 'primary' | 'secondary' | 'ghost' | 'danger';
+
+const tones: Record<Tone, string> = {
+  primary: 'bg-accent text-white hover:bg-accent-strong disabled:bg-accent/60',
+  secondary: 'border border-line bg-card text-ink hover:border-ink/30',
+  ghost: 'text-ink hover:bg-surface',
+  danger: 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100',
+};
+
+export function Button({
+  children,
+  tone = 'primary',
+  type = 'button',
+  onClick,
+  disabled,
+  className = '',
+  ...rest
+}: {
+  children: ReactNode;
+  tone?: Tone;
+  type?: 'button' | 'submit';
+  onClick?: () => void;
+  disabled?: boolean;
+  className?: string;
+} & Record<string, unknown>) {
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed ${tones[tone]} ${className}`}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function LinkButton({
+  href,
+  children,
+  tone = 'secondary',
+  className = '',
+}: {
+  href: string;
+  children: ReactNode;
+  tone?: Tone;
+  className?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${tones[tone]} ${className}`}
+    >
+      {children}
+    </Link>
+  );
+}
+
+export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`rounded-2xl border border-line bg-card p-4 ${className}`}>{children}</div>;
+}
+
+export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="mb-4 flex items-center justify-between gap-3">
+      <h2 className="text-xl font-bold text-ink">{children}</h2>
+      {action}
+    </div>
+  );
+}
+
+export function Field({
+  label,
+  htmlFor,
+  error,
+  hint,
+  children,
+  required,
+}: {
+  label: string;
+  htmlFor?: string;
+  error?: string | string[];
+  hint?: string;
+  children: ReactNode;
+  required?: boolean;
+}) {
+  const message = Array.isArray(error) ? error[0] : error;
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={htmlFor} className="text-sm font-medium text-ink">
+        {label}
+        {required ? <span className="text-accent"> *</span> : null}
+      </label>
+      {children}
+      {hint === undefined ? null : <p className="text-xs text-muted">{hint}</p>}
+      {message === undefined ? null : <p className="text-xs font-medium text-red-600">{message}</p>}
+    </div>
+  );
+}
+
+const controlClass =
+  'w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink outline-none transition focus:border-accent disabled:bg-surface';
+
+export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...props} className={`${controlClass} ${props.className ?? ''}`} />;
+}
+
+export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea {...props} className={`${controlClass} min-h-24 ${props.className ?? ''}`} />;
+}
+
+export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return <select {...props} className={`${controlClass} ${props.className ?? ''}`} />;
+}
+
+export function Alert({
+  tone = 'info',
+  children,
+}: {
+  tone?: 'info' | 'success' | 'error';
+  children: ReactNode;
+}) {
+  const tones = {
+    info: 'border-line bg-surface text-body',
+    success: 'border-green-200 bg-green-50 text-green-800',
+    error: 'border-red-200 bg-red-50 text-red-700',
+  } as const;
+
+  return <div className={`rounded-xl border px-4 py-3 text-sm ${tones[tone]}`}>{children}</div>;
+}
+
+export function Badge({ tone = 'neutral', children }: { tone?: 'neutral' | 'accent' | 'ink' | 'green' | 'red' | 'amber'; children: ReactNode }) {
+  const tones = {
+    neutral: 'bg-surface text-body',
+    accent: 'bg-accent/10 text-accent-strong',
+    ink: 'bg-ink text-white',
+    green: 'bg-green-100 text-green-800',
+    red: 'bg-red-100 text-red-700',
+    amber: 'bg-amber-100 text-amber-800',
+  } as const;
+
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${tones[tone]}`}>{children}</span>;
+}
+
+const statusTones: Record<string, 'neutral' | 'accent' | 'ink' | 'green' | 'red' | 'amber'> = {
+  pending: 'amber',
+  live: 'green',
+  approved: 'green',
+  active: 'green',
+  paused: 'neutral',
+  rejected: 'red',
+  suspended: 'red',
+  expired: 'neutral',
+  open: 'amber',
+  handled: 'green',
+  unused: 'neutral',
+  reserved: 'amber',
+  used: 'green',
+};
+
+export function StatusBadge({ status, locale }: { status: string; locale: Locale }) {
+  const t = dictionary(locale);
+  const label = (t as Record<string, string>)[status] ?? status;
+
+  return <Badge tone={statusTones[status] ?? 'neutral'}>{label}</Badge>;
+}
+
+export function EmptyState({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line bg-card px-6 py-10 text-center text-sm text-muted">
+      <p>{children}</p>
+      {action}
+    </div>
+  );
+}
+
+export function Spinner({ label }: { label: string }) {
+  return (
+    <div className="flex items-center gap-3 py-6 text-sm text-muted" role="status">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-accent" />
+      {label}
+    </div>
+  );
+}
+
+export function Pagination({
+  locale,
+  page,
+  lastPage,
+  basePath,
+  query,
+}: {
+  locale: Locale;
+  page: number;
+  lastPage: number;
+  basePath: string;
+  query: Record<string, string | undefined>;
+}) {
+  const t = dictionary(locale);
+
+  if (lastPage <= 1) {
+    return null;
+  }
+
+  const href = (target: number) => {
+    const params = new URLSearchParams();
+
+    Object.entries({ ...query, page: String(target) }).forEach(([key, value]) => {
+      if (value !== undefined && value !== '') {
+        params.set(key, value);
+      }
+    });
+
+    return `${basePath}?${params.toString()}`;
+  };
+
+  return (
+    <nav className="mt-8 flex items-center justify-center gap-3 text-sm" aria-label="pagination">
+      {page > 1 ? <LinkButton href={href(page - 1)}>{t.previous}</LinkButton> : null}
+      <span className="text-muted">
+        {t.page} {page} {t.of} {lastPage}
+      </span>
+      {page < lastPage ? <LinkButton href={href(page + 1)}>{t.next}</LinkButton> : null}
+    </nav>
+  );
+}
+
+/** A translatable name with the current language applied. */
+export function Name({ value, locale }: { value: Record<string, string> | null | undefined; locale: Locale }) {
+  return <>{localized(value, locale)}</>;
+}
+
+export function Money({ value, locale }: { value: string | number | null | undefined; locale: Locale }) {
+  return <>{formatPrice(value, locale) ?? dictionary(locale).negotiable}</>;
+}
