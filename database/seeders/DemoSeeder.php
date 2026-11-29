@@ -465,8 +465,50 @@ class DemoSeeder extends Seeder
         }
     }
 
+    /** Real photographs (Pexels license, see docs/PHOTO-CREDITS.md) per ad, by English title. */
+    private const PHOTOS = [
+        'Toyota Corolla 2020, all original' => 0,
+        'Hyundai Elantra 2018, manual' => 1,
+        'Kia Sportage 2022, like new' => 2,
+        'Nissan Sunny 2016' => 3,
+        'Hyundai Tucson 2021, full options' => 4,
+        'Mini Cooper 2019, excellent condition' => 5,
+        'Fiat Tipo 2020, manual' => 6,
+        'Chevrolet Optra 2014' => 7,
+        '3 bedroom flat for rent in Maadi' => 8,
+        'Flat for sale in Haram, 150 m²' => 9,
+        'Furnished studio near the sea' => 10,
+        'Shop for rent' => 11,
+        'Villa for sale in Sheikh Zayed' => 12,
+        'Flat for rent in New Cairo' => 13,
+        'Sea-view flat in Alexandria' => 14,
+        'Office for rent' => 15,
+        'iPhone 14 Pro 256 GB' => 16,
+        'Lenovo ThinkPad i7' => 17,
+        'Samsung 55" 4K TV' => 18,
+        'PlayStation 5 with two controllers' => 19,
+        'Dell XPS 15 laptop' => 20,
+        'Samsung Galaxy S23' => 21,
+        'Canon EOS R50 camera' => 22,
+        'Apple Watch Series 9' => 23,
+        'Solid wood bedroom set' => 24,
+        'Modern corner sofa' => 25,
+        'Dining table with 8 chairs' => 26,
+        'Wooden desk with chair' => 27,
+        'Genuine leather jacket' => 28,
+        'Black evening dress' => 29,
+        'Nike Air sneakers' => 30,
+        'Accountant wanted, 3 years experience' => 31,
+        'Sales representative wanted' => 32,
+        'Part-time graphic designer' => 33,
+        'Plumber and electrician' => 34,
+        'Furniture moving with assembly' => 35,
+        'Private maths lessons' => 36,
+        'Event photography' => 37,
+    ];
+
     /**
-     * Two small drawn pictures per ad (a gradient and a simple scene for its
+     * Two pictures per ad: real photographs when the ad has them, else (a gradient and a simple scene for its
      * category) so cards and galleries look like real listings. Drawn here, so
      * the seeder needs no files and no network.
      *
@@ -476,6 +518,17 @@ class DemoSeeder extends Seeder
     {
         $palette = [[[20, 45, 78], [11, 31, 56]], [[255, 138, 39], [233, 114, 14]], [[66, 65, 69], [36, 36, 40]], [[247, 245, 242], [231, 226, 218]]];
         $files = [];
+
+        if (array_key_exists($seed, self::PHOTOS)) {
+            foreach ([0, 1] as $index) {
+                $source = __DIR__.'/photos/ad-'.self::PHOTOS[$seed].'-'.$index.'.jpg';
+                $copy = tempnam(sys_get_temp_dir(), 'photo').'.jpg';
+                copy($source, $copy);
+                $files[] = new UploadedFile($copy, "photo-{$index}.jpg", 'image/jpeg', null, true);
+            }
+
+            return $files;
+        }
 
         foreach ([0, 1] as $index) {
             $w = 800;
