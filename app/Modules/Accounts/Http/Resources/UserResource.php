@@ -33,6 +33,10 @@ class UserResource extends JsonResource
             'terms_version' => $this->terms_version,
             'terms_accepted_at' => $this->terms_accepted_at?->toIso8601String(),
             'needs_profile_details' => $this->needsProfileDetails(),
+            // The web client decides which admin areas to show from these, and
+            // the API still checks every one of them on its own.
+            'roles' => $this->whenLoaded('roles', fn () => $this->roles->pluck('name')->values()->all()),
+            'permissions' => $this->whenLoaded('roles', fn () => $this->getAllPermissions()->pluck('name')->unique()->values()->all()),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

@@ -17,7 +17,7 @@ class MeController extends Controller
 
     public function show(Request $request): JsonResponse
     {
-        return response()->json(['data' => new UserResource($request->user())]);
+        return response()->json(['data' => new UserResource($request->user()->loadMissing('roles'))]);
     }
 
     public function updateProfile(UpdateProfileRequest $request): JsonResponse
