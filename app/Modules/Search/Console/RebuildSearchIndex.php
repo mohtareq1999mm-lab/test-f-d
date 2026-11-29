@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Modules\Search\Console;
 
-use App\Services\Search\AdIndex;
+use App\Modules\Search\Services\AdIndex;
 use Illuminate\Console\Command;
 
 /**

@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Modules\Ads\Http\Resources\AdResource;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
+use App\Modules\Search\Services\AdSearchService;
 use App\Services\Analytics\AdVisitService;
-use App\Services\Search\AdSearchService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

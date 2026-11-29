@@ -6,8 +6,6 @@ use App\Http\Controllers\Api\V1\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Api\V1\Admin\QueueController as AdminQueueController;
 use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\PageController;
-use App\Http\Controllers\Api\V1\SearchController;
-use App\Http\Controllers\Api\V1\SitemapController;
 use App\Modules\Accounts\Http\Controllers\Admin\FreeAllowanceController as AdminFreeAllowanceController;
 use App\Modules\Accounts\Http\Controllers\Admin\RoleController;
 use App\Modules\Accounts\Http\Controllers\Admin\UserController;
@@ -50,6 +48,8 @@ use App\Modules\Reviews\Http\Controllers\Admin\AdminReportReasonController;
 use App\Modules\Reviews\Http\Controllers\Admin\AdminReviewController;
 use App\Modules\Reviews\Http\Controllers\ReportController;
 use App\Modules\Reviews\Http\Controllers\ReviewController;
+use App\Modules\Search\Http\Controllers\SearchController;
+use App\Modules\Search\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 /*

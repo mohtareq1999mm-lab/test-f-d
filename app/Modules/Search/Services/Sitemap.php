@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Seo;
+namespace App\Modules\Search\Services;
 
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;

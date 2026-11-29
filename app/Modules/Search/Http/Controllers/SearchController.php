@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Modules\Search\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Ads\Http\Resources\AdCardResource;
 use App\Modules\Catalog\Models\Category;
-use App\Services\Search\AdSearchService;
+use App\Modules\Search\Services\AdSearchService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
