@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Models\AdContactEvent;
 use App\Modules\Ads\Notifications\AdApproved;
 use App\Modules\Ads\Services\AdService;
 use App\Modules\Catalog\Models\Category;
@@ -21,6 +22,8 @@ use App\Modules\Packages\Services\SubscriptionService;
 use App\Modules\Payments\Services\PaymentMethodService;
 use App\Modules\Placement\Models\HomeSection;
 use App\Modules\Reviews\Models\ReportReason;
+use App\Modules\Reviews\Services\ReportService;
+use App\Modules\Reviews\Services\ReviewService;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -81,7 +84,36 @@ class DemoSeeder extends Seeder
             $this->pages($admin);
             $this->notifications();
             $this->payments($admin);
+            $this->reviewsAndReports($people);
         });
+    }
+
+    /**
+     * Pending reviews and reports so the admin queues have something to work on.
+     *
+     * @param  array<int, User>  $people
+     */
+    private function reviewsAndReports(array $people): void
+    {
+        $ads = Ad::query()->where('status', 'live')->orderBy('id')->get();
+        $reviews = app(ReviewService::class);
+        $reports = app(ReportService::class);
+        $reason = ReportReason::query()->first();
+
+        $comments = ['ممتاز والتعامل راقي', 'الإعلان مطابق للوصف', 'السعر عالي شوية بس الحالة كويسة'];
+
+        foreach ($comments as $index => $comment) {
+            $ad = $ads->firstWhere(fn ($candidate) => (int) $candidate->user_id !== (int) $people[$index + 1]->getKey());
+            $buyer = $people[$index + 1];
+
+            AdContactEvent::create(['ad_id' => $ad->getKey(), 'user_id' => $buyer->getKey(), 'type' => 'whatsapp']);
+            $reviews->submit($ad, $buyer, ['ad_rating' => 5 - $index, 'comment' => $comment]);
+        }
+
+        foreach ([[0, 'الصور مش بتاعة الإعلان'], [1, 'السعر غير حقيقي']] as [$index, $note]) {
+            $ad = $ads->firstWhere(fn ($candidate) => (int) $candidate->user_id !== (int) $people[$index]->getKey());
+            $reports->report($ad, $people[$index], ['report_reason_id' => $reason?->getKey(), 'note' => $note]);
+        }
     }
 
     private function payments(User $admin): void

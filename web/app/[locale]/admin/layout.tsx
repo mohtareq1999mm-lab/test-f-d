@@ -57,6 +57,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     [`/${locale}/admin/audit`, t.auditLog, 'audit.view'],
   ];
 
+  // A person without the permission for this area sees the same notice as a
+  // visitor, even when they type the address by hand. The API refuses too.
+  const current = links
+    .filter(([href]) => pathname === href || pathname.startsWith(`${href}/`))
+    .sort((a, b) => b[0].length - a[0].length)[0];
+
+  if (current !== undefined && !(user?.permissions?.includes(current[2]) ?? false)) {
+    return (
+      <p className="rounded-2xl border border-line bg-card px-6 py-10 text-center text-sm text-muted">{t.noPermission}</p>
+    );
+  }
+
   const visible = links.filter(([, , permission]) => user?.permissions?.includes(permission) ?? false);
 
   return (
