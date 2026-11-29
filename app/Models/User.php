@@ -28,6 +28,8 @@ class User extends Authenticatable implements JWTSubject
         'locale',
         'terms_version',
         'terms_accepted_at',
+        'free_granted_at',
+        'free_cycle_started_on',
         'suspended_at',
         'last_login_at',
     ];
@@ -48,6 +50,8 @@ class User extends Authenticatable implements JWTSubject
             'password' => 'hashed',
             'status' => UserStatus::class,
             'token_version' => 'integer',
+            'free_granted_at' => 'datetime',
+            'free_cycle_started_on' => 'date',
         ];
     }
 

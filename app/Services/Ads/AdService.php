@@ -5,10 +5,13 @@ namespace App\Services\Ads;
 use App\Enums\AdContentStatus;
 use App\Enums\AdFunding;
 use App\Enums\AdStatus;
+use App\Enums\SubscriptionStatus;
 use App\Models\Ad;
 use App\Models\AdContent;
 use App\Models\AdFieldValue;
 use App\Models\Category;
+use App\Models\FreePlace;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Notifications\AdApproved;
 use App\Notifications\AdCategoryMoved;
@@ -16,6 +19,7 @@ use App\Notifications\AdReinstated;
 use App\Notifications\AdRejected;
 use App\Notifications\AdSuspended;
 use App\Services\Audit\AuditLogger;
+use App\Services\Packages\SubscriptionService;
 use App\Support\Ads\AdSlug;
 use App\Support\Categories\CategoryFieldResolver;
 use App\Support\Time\BusinessClock;
@@ -40,6 +44,7 @@ class AdService
         private readonly CategoryFieldResolver $fields,
         private readonly AdSlug $slugs,
         private readonly BusinessClock $clock,
+        private readonly SubscriptionService $subscriptions,
     ) {}
 
     /**
@@ -52,29 +57,50 @@ class AdService
 
         $funding = AdFunding::tryFrom((string) ($data['funding'] ?? AdFunding::Free->value)) ?? AdFunding::Free;
 
+        $subscription = null;
+        $slot = null;
+
         if ($funding === AdFunding::Package) {
-            // Subscriptions arrive in Epic 4; until then an ad is a free ad.
-            throw ValidationException::withMessages(['funding' => __('ads.package_not_available')]);
+            // A paid ad takes a place under a subscription that still has ads
+            // and that opens this category.
+            $subscription = $this->subscriptions->usableFor($owner, $category);
+            $slot = $subscription === null ? null : $this->subscriptions->nextSlot($subscription);
+
+            if ($subscription === null || $slot === null) {
+                throw ValidationException::withMessages(['funding' => __('packages.no_subscription')]);
+            }
+        } elseif ($category->isRestrictedBranch()) {
+            // A restricted category is open to subscribers only.
+            throw ValidationException::withMessages(['category_id' => __('packages.restricted_category')]);
         }
 
-        if (! $this->allowance->canTake($owner)) {
+        if ($funding === AdFunding::Free && ! $this->allowance->canTake($owner)) {
             throw ValidationException::withMessages(['funding' => __('ads.no_free_allowance')]);
         }
 
-        return DB::transaction(function () use ($owner, $data, $files, $category) {
+        // A free ad is built on a free place, so the Admin edits its media
+        // limits on the free allowance screen.
+        $freePlace = $funding === AdFunding::Free ? $this->allowance->nextPlace($owner) : null;
+
+        return DB::transaction(function () use ($owner, $data, $files, $category, $funding, $subscription, $slot, $freePlace) {
             $ad = Ad::create([
                 'user_id' => $owner->getKey(),
+                'subscription_id' => $subscription?->getKey(),
+                'package_slot_id' => $slot?->getKey(),
+                'free_place_id' => $freePlace?->getKey(),
                 'category_id' => $category->getKey(),
                 'location_id' => $data['location_id'] ?? null,
                 'status' => AdStatus::Pending,
-                'funding_source' => AdFunding::Free,
+                'funding_source' => $funding,
                 'contact_whatsapp' => (bool) ($data['contact_whatsapp'] ?? false),
                 'contact_phone' => (bool) ($data['contact_phone'] ?? false),
                 'whatsapp_number' => $data['whatsapp_number'] ?? null,
                 'phone_number' => $data['phone_number'] ?? null,
             ]);
 
-            $this->allowance->take($ad);
+            if ($funding === AdFunding::Free) {
+                $this->allowance->take($ad);
+            }
 
             $content = $this->writeContent($ad, $category, $data, $files);
 
@@ -83,7 +109,7 @@ class AdService
             $this->audit->record('ad.created', $ad, [], [
                 'status' => AdStatus::Pending->value,
                 'category_id' => $ad->category_id,
-                'funding' => AdFunding::Free->value,
+                'funding' => $funding->value,
             ], $owner);
 
             return $ad->refresh();
@@ -145,6 +171,176 @@ class AdService
         });
     }
 
+    /**
+     * A free ad moves into a package without being rewritten: its content is
+     * already approved, so nothing goes back to review. What changes is who
+     * pays for it. Its duration stops being its own and follows the
+     * subscription, and its free place opens at once for the next free ad.
+     */
+    public function moveToPackage(Ad $ad, ?Subscription $subscription, User $actor): Ad
+    {
+        if ($ad->funding_source === AdFunding::Package) {
+            throw ValidationException::withMessages(['ad' => __('packages.already_in_package')]);
+        }
+
+        if ($ad->status === AdStatus::Suspended) {
+            throw ValidationException::withMessages(['ad' => __('ads.suspended_ad')]);
+        }
+
+        if (! $ad->approvedContent()->exists()) {
+            throw ValidationException::withMessages(['ad' => __('packages.move_needs_approved_ad')]);
+        }
+
+        $subscription ??= $this->subscriptions->usableFor($ad->user, $ad->category);
+
+        if ($subscription === null
+            || ! in_array($subscription->status, [SubscriptionStatus::Approved, SubscriptionStatus::Active], true)
+            || $subscription->remainingAds() < 1) {
+            throw ValidationException::withMessages(['subscription_id' => __('packages.no_subscription')]);
+        }
+
+        $slot = $this->subscriptions->nextSlot($subscription);
+
+        if ($slot === null) {
+            throw ValidationException::withMessages(['subscription_id' => __('packages.no_subscription')]);
+        }
+
+        return DB::transaction(function () use ($ad, $subscription, $slot, $actor) {
+            $old = [
+                'funding' => $ad->funding_source->value,
+                'status' => $ad->status->value,
+                'expires_at' => $ad->expires_at?->toIso8601String(),
+            ];
+
+            // An expired ad gets its life back under the package; a live or
+            // paused one keeps the state its owner left it in, and a pending
+            // edit keeps waiting for review while the approved version serves.
+            $status = $ad->status === AdStatus::Expired ? AdStatus::Live : $ad->status;
+
+            $ad->forceFill([
+                'subscription_id' => $subscription->getKey(),
+                'package_slot_id' => $slot->getKey(),
+                'funding_source' => AdFunding::Package,
+                'free_cycle_started_on' => null,
+                'free_place_id' => null,
+                'expires_at' => null,
+                'status' => $status,
+                'published_at' => $status === AdStatus::Live
+                    ? ($ad->published_at ?? $this->clock->now())
+                    : $ad->published_at,
+            ])->save();
+
+            $this->audit->record('ad.moved_to_package', $ad, $old, [
+                'funding' => AdFunding::Package->value,
+                'subscription_id' => $subscription->getKey(),
+                'package_slot_id' => $slot->getKey(),
+                'status' => $status->value,
+            ], $actor);
+
+            // The first paid ad that is live starts the subscription's clock.
+            if ($status === AdStatus::Live) {
+                $this->subscriptions->startForAd($ad->refresh());
+            }
+
+            return $ad->refresh();
+        });
+    }
+
+    /**
+     * The other way round: an ad whose time ran out (its paid subscription
+     * ended, or its own period did) goes back under the free allowance, if the
+     * owner still has a free place. It keeps its approved content, so nothing
+     * goes back to review, and it runs on the free rules from that moment.
+     */
+    public function moveToFreeAllowance(Ad $ad, User $actor): Ad
+    {
+        if ($ad->funding_source === AdFunding::Free) {
+            throw ValidationException::withMessages(['ad' => __('ads.already_free')]);
+        }
+
+        if ($ad->status !== AdStatus::Expired) {
+            throw ValidationException::withMessages(['ad' => __('ads.only_expired_can_go_free')]);
+        }
+
+        if (! $ad->approvedContent()->exists()) {
+            throw ValidationException::withMessages(['ad' => __('packages.move_needs_approved_ad')]);
+        }
+
+        if ($ad->category->isRestrictedBranch()) {
+            throw ValidationException::withMessages(['ad' => __('packages.restricted_category')]);
+        }
+
+        if (! $this->allowance->canTake($ad->user)) {
+            throw ValidationException::withMessages(['funding' => __('ads.no_free_allowance')]);
+        }
+
+        $place = $this->allowance->nextPlace($ad->user);
+
+        // A free place may allow less media than the package the ad came from.
+        // An ad that no longer fits cannot come back free: the owner edits it,
+        // and the edit goes to review like any other.
+        if ($place !== null && ! $this->fits($ad->approvedContent, $place)) {
+            throw ValidationException::withMessages(['ad' => __('ads.free_slot_too_small')]);
+        }
+
+        return DB::transaction(function () use ($ad, $place, $actor) {
+            $old = [
+                'funding' => $ad->funding_source->value,
+                'status' => $ad->status->value,
+                'subscription_id' => $ad->subscription_id,
+            ];
+
+            $publishedAt = $this->clock->now();
+
+            $ad->forceFill([
+                'subscription_id' => null,
+                'package_slot_id' => null,
+                'free_place_id' => $place?->getKey(),
+                'funding_source' => AdFunding::Free,
+                'status' => AdStatus::Live,
+                'published_at' => $publishedAt,
+                'expires_at' => $publishedAt->addDays($this->allowance->durationDays()),
+            ])->save();
+
+            $this->allowance->take($ad);
+
+            $this->audit->record('ad.moved_to_free_allowance', $ad, $old, [
+                'funding' => AdFunding::Free->value,
+                'status' => AdStatus::Live->value,
+                'expires_at' => $ad->expires_at?->toIso8601String(),
+            ], $actor);
+
+            return $ad->refresh();
+        });
+    }
+
+    /**
+     * Whether the ad's approved media fits a slot's limits.
+     */
+    private function fits(AdContent $content, FreePlace $place): bool
+    {
+        $images = $content->getMedia(AdContent::COLLECTION_IMAGES);
+        $videos = $content->getMedia(AdContent::COLLECTION_VIDEO);
+
+        if ($images->count() > $place->max_images || $videos->count() > $place->max_video_files) {
+            return false;
+        }
+
+        foreach ($images as $image) {
+            if ((int) $image->size > $place->max_image_kb * 1024) {
+                return false;
+            }
+        }
+
+        foreach ($videos as $video) {
+            if ((int) $video->size > $place->max_video_kb * 1024) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public function approve(Ad $ad, User $admin): Ad
     {
         $content = $ad->pendingContent;
@@ -177,6 +373,10 @@ class AdService
                 'status' => AdStatus::Live->value,
                 'version' => $content->version,
             ], $admin);
+
+            // A paid ad that goes live starts its subscription: the period
+            // runs from here, not from the payment.
+            $this->subscriptions->startForAd($ad->refresh());
 
             $ad->user->notify(new AdApproved($ad));
 
@@ -259,11 +459,18 @@ class AdService
     }
 
     /**
-     * Deleting is the owner's choice and gives nothing back: the place stays
-     * used, and the ad, its media and its reviews are removed a month later.
+     * Deleting is the owner's choice, and only for an ad that is not live. The
+     * place comes back, and the ad, its media and its reviews are removed a
+     * month later.
      */
     public function delete(Ad $ad, ?User $actor = null): void
     {
+        // A live ad cannot be removed from under the visitors; pause it first,
+        // and a paused one can be deleted.
+        if ($ad->status === AdStatus::Live) {
+            throw ValidationException::withMessages(['ad' => __('ads.live_cannot_be_deleted')]);
+        }
+
         DB::transaction(function () use ($ad, $actor) {
             $ad->delete();
 

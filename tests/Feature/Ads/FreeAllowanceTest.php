@@ -60,7 +60,10 @@ it('refuses a sixth free ad in the same month', function () {
 });
 
 it('counts the cycle from the day the account was created', function () {
-    $user = User::factory()->create(['created_at' => '2026-01-10 09:00:00']);
+    $user = User::factory()->create([
+        'created_at' => '2026-01-10 09:00:00',
+        'free_cycle_started_on' => '2026-01-10',
+    ]);
 
     $this->travelTo('2026-02-05 12:00:00');
 
@@ -80,15 +83,37 @@ it('counts the cycle from the day the account was created', function () {
     ]);
 });
 
-it('keeps the place of a deleted ad', function () {
+it('gives the place back when a never live ad is deleted', function () {
+    $user = User::factory()->create();
+    $headers = authHeaders($user);
+
+    // Still pending, so it never went live: deleting it is free.
+    $ad = submitAd($headers, $this->category);
+
+    withAuth($headers)->deleteJson("/api/v1/my/ads/{$ad->getKey()}")->assertOk();
+
+    expect(allowanceFor($headers)['remaining'])->toBe(5);
+});
+
+it('refuses deleting a live ad, and gives the place back once it is paused', function () {
     $user = User::factory()->create();
     $headers = authHeaders($user);
 
     $ad = submitAd($headers, $this->category);
 
+    withAuth(authHeaders(adAdmin()))
+        ->postJson("/api/v1/admin/ads/{$ad->getKey()}/approve")
+        ->assertOk();
+
+    withAuth($headers)
+        ->deleteJson("/api/v1/my/ads/{$ad->getKey()}")
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('ad');
+
+    withAuth($headers)->postJson("/api/v1/my/ads/{$ad->getKey()}/pause")->assertOk();
     withAuth($headers)->deleteJson("/api/v1/my/ads/{$ad->getKey()}")->assertOk();
 
-    expect(allowanceFor($headers)['remaining'])->toBe(4);
+    expect(allowanceFor($headers)['remaining'])->toBe(5);
 });
 
 it('does not hand the place back when an ad expires', function () {
@@ -110,7 +135,10 @@ it('does not hand the place back when an ad expires', function () {
 });
 
 it('reopens the place in the next cycle', function () {
-    $user = User::factory()->create(['created_at' => '2026-01-10 09:00:00']);
+    $user = User::factory()->create([
+        'created_at' => '2026-01-10 09:00:00',
+        'free_cycle_started_on' => '2026-01-10',
+    ]);
     $headers = authHeaders($user);
 
     $this->travelTo('2026-01-20 12:00:00');
@@ -119,7 +147,8 @@ it('reopens the place in the next cycle', function () {
 
     withAuth(authHeaders($user))->deleteJson("/api/v1/my/ads/{$ad->getKey()}")->assertOk();
 
-    expect(allowanceFor(authHeaders($user))['remaining'])->toBe(4);
+    // Deleting gives the place back at once, and the next cycle starts full.
+    expect(allowanceFor(authHeaders($user))['remaining'])->toBe(5);
 
     $this->travelTo('2026-02-11 12:00:00');
 

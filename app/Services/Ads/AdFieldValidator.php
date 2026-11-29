@@ -35,6 +35,7 @@ class AdFieldValidator
             'description' => ['nullable', 'array'],
             'description.ar' => ['nullable', 'string', 'max:5000'],
             'description.en' => ['nullable', 'string', 'max:5000'],
+            'funding' => ['sometimes', 'string', Rule::in(['free', 'package'])],
             'contact_whatsapp' => ['sometimes', 'boolean'],
             'contact_phone' => ['sometimes', 'boolean'],
             'whatsapp_number' => ['nullable', 'string', 'regex:/^\+?[0-9]{8,15}$/', 'required_if:contact_whatsapp,true'],

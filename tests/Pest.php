@@ -1,9 +1,14 @@
 <?php
 
+use App\Enums\SubscriptionSource;
 use App\Models\Ad;
 use App\Models\Category;
 use App\Models\FieldType;
+use App\Models\Package;
+use App\Models\Subscription;
 use App\Models\User;
+use App\Services\Packages\PackageService;
+use App\Services\Packages\SubscriptionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
@@ -163,4 +168,39 @@ function adAdmin(): User
     $admin->givePermissionTo('ads.manage');
 
     return $admin;
+}
+
+/**
+ * A package the tests can sell: three ads, thirty days, and the rights the
+ * Admin chose. Built through the service so its slots exist.
+ */
+function adPackage(array $overrides = []): Package
+{
+    $admin = User::factory()->create();
+
+    return app(PackageService::class)->create(array_merge([
+        'name' => ['ar' => 'باقة برو', 'en' => 'Pro'],
+        'price' => 500,
+        'ads_count' => 3,
+        'period_days' => 30,
+        'home_ads_count' => 1,
+        'top_of_category' => true,
+    ], $overrides), $admin);
+}
+
+/**
+ * A subscription the tests can build an ad under.
+ */
+function adSubscription(User $user, ?Package $package = null, array $overrides = []): Subscription
+{
+    $package ??= adPackage();
+
+    return app(SubscriptionService::class)->create(
+        $user,
+        $package,
+        SubscriptionSource::Payment,
+        null,
+        $overrides['starts_at'] ?? null,
+        $overrides['ends_at'] ?? null,
+    );
 }

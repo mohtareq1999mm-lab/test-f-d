@@ -24,5 +24,8 @@ it('describes the routes the api ships', function () {
         ->and($paths)->toContain('/my/ads/allowance')
         ->and($paths)->toContain('/admin/ads')
         ->and($paths)->toContain('/admin/ads/{ad}/approve')
+        ->and($paths)->toContain('/packages')
+        ->and($paths)->toContain('/my/subscriptions')
+        ->and($paths)->toContain('/admin/packages')
         ->and($response->json('components.securitySchemes'))->not->toBeEmpty();
 });

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AdContentStatus;
 use App\Enums\AdFunding;
 use App\Enums\AdStatus;
+use App\Services\Ads\FreeAllowance;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,7 +24,7 @@ class Ad extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'user_id', 'category_id', 'location_id', 'status', 'funding_source',
+        'user_id', 'subscription_id', 'package_slot_id', 'category_id', 'location_id', 'status', 'funding_source',
         'free_cycle_started_on', 'slug', 'contact_whatsapp', 'contact_phone',
         'whatsapp_number', 'phone_number', 'published_at', 'expires_at',
         'rejection_reason', 'suspension_reason',
@@ -82,6 +83,21 @@ class Ad extends Model
             ->orderByDesc('version');
     }
 
+    public function subscription(): BelongsTo
+    {
+        return $this->belongsTo(Subscription::class);
+    }
+
+    public function freePlace(): BelongsTo
+    {
+        return $this->belongsTo(FreePlace::class);
+    }
+
+    public function packageSlot(): BelongsTo
+    {
+        return $this->belongsTo(PackageSlot::class);
+    }
+
     public function contactEvents(): HasMany
     {
         return $this->hasMany(AdContactEvent::class);
@@ -101,6 +117,51 @@ class Ad extends Model
     public function scopeOwnedBy(Builder $query, int $userId): Builder
     {
         return $query->where('user_id', $userId);
+    }
+
+    /**
+     * The subscription this ad is under, when it is running: rights apply only
+     * to ads under an active subscription.
+     */
+    public function activeSubscription(): ?Subscription
+    {
+        if ($this->subscription === null || ! $this->subscription->isRunning()) {
+            return null;
+        }
+
+        if ($this->subscription->ends_at !== null && $this->subscription->ends_at->isPast()) {
+            return null;
+        }
+
+        return $this->subscription;
+    }
+
+    /**
+     * What this ad may do on the platform. A free ad has no rights; a paid ad
+     * takes them from its package while its subscription runs.
+     *
+     * @return array<string, mixed>
+     */
+    public function rights(): array
+    {
+        // A free ad takes the placement the Admin gave the free ads.
+        if ($this->funding_source === AdFunding::Free) {
+            return app(FreeAllowance::class)->placement();
+        }
+
+        $subscription = $this->activeSubscription();
+
+        if ($subscription === null) {
+            return ['home_ads_count' => 0, 'top_of_category' => false, 'related_ads' => false];
+        }
+
+        $package = $subscription->package;
+
+        return [
+            'home_ads_count' => (int) $package->home_ads_count,
+            'top_of_category' => (bool) $package->top_of_category,
+            'related_ads' => (bool) $package->related_ads,
+        ];
     }
 
     public function isVisible(): bool

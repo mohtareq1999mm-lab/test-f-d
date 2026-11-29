@@ -7,9 +7,12 @@ use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\V1\Admin\CategoryFieldController as AdminCategoryFieldController;
 use App\Http\Controllers\Api\V1\Admin\FieldTypeController as AdminFieldTypeController;
+use App\Http\Controllers\Api\V1\Admin\FreeAllowanceController as AdminFreeAllowanceController;
 use App\Http\Controllers\Api\V1\Admin\LocationController as AdminLocationController;
+use App\Http\Controllers\Api\V1\Admin\PackageController as AdminPackageController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
+use App\Http\Controllers\Api\V1\Admin\SubscriptionController as AdminSubscriptionController;
 use App\Http\Controllers\Api\V1\Admin\UserController;
 use App\Http\Controllers\Api\V1\Auth\GoogleController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
@@ -20,6 +23,8 @@ use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\LocationController;
 use App\Http\Controllers\Api\V1\MyAdController;
+use App\Http\Controllers\Api\V1\PackageController;
+use App\Http\Controllers\Api\V1\SubscriptionController;
 use App\Support\Admin\AdminPermissions;
 use Illuminate\Support\Facades\Route;
 
@@ -56,18 +61,22 @@ Route::middleware(['auth:api', 'active', 'session.current', 'user.locale'])->gro
     Route::get('ads/{ad}/contact', [AdContactController::class, 'show']);
     Route::post('ads/{ad}/contact-events', [AdContactController::class, 'store']);
 
+    Route::get('my/subscriptions', [SubscriptionController::class, 'index']);
     Route::get('my/ads/allowance', [MyAdController::class, 'allowance']);
     Route::get('my/ads', [MyAdController::class, 'index']);
     Route::post('my/ads', [MyAdController::class, 'store']);
     Route::patch('my/ads/{ad}', [MyAdController::class, 'update']);
     Route::post('my/ads/{ad}/pause', [MyAdController::class, 'pause']);
     Route::post('my/ads/{ad}/resume', [MyAdController::class, 'resume']);
+    Route::post('my/ads/{ad}/package', [MyAdController::class, 'moveToPackage']);
+    Route::post('my/ads/{ad}/free', [MyAdController::class, 'moveToFreeAllowance']);
     Route::delete('my/ads/{ad}', [MyAdController::class, 'destroy']);
 });
 
 Route::get('categories', [CategoryController::class, 'index']);
 Route::get('categories/{category}/form', [CategoryController::class, 'form']);
 Route::get('locations', [LocationController::class, 'index']);
+Route::get('packages', [PackageController::class, 'index']);
 
 // Visitors browse without an account, and only ever see approved, live ads.
 Route::get('ads', [AdController::class, 'index']);
@@ -106,6 +115,15 @@ Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'us
     Route::post('locations/reorder', [AdminLocationController::class, 'reorder'])->middleware('permission:content.manage');
     Route::patch('locations/{location}', [AdminLocationController::class, 'update'])->middleware('permission:content.manage');
     Route::delete('locations/{location}', [AdminLocationController::class, 'destroy'])->middleware('permission:content.manage');
+
+    Route::get('packages', [AdminPackageController::class, 'index'])->middleware('permission:packages.manage');
+    Route::post('packages', [AdminPackageController::class, 'store'])->middleware('permission:packages.manage');
+    Route::patch('packages/{package}', [AdminPackageController::class, 'update'])->middleware('permission:packages.manage');
+    Route::get('free-allowance', [AdminFreeAllowanceController::class, 'show'])->middleware('permission:settings.manage');
+    Route::patch('free-allowance', [AdminFreeAllowanceController::class, 'update'])->middleware('permission:settings.manage');
+    Route::post('free-allowance/renew', [AdminFreeAllowanceController::class, 'renew'])->middleware('permission:settings.manage');
+    Route::get('subscriptions', [AdminSubscriptionController::class, 'index'])->middleware('permission:packages.manage');
+    Route::post('subscriptions', [AdminSubscriptionController::class, 'store'])->middleware('permission:packages.manage');
 
     Route::get('ads', [AdminAdController::class, 'index'])->middleware('permission:ads.manage');
     Route::post('ads/{ad}/approve', [AdminAdController::class, 'approve'])->middleware('permission:ads.manage');

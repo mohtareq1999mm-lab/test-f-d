@@ -18,9 +18,13 @@ class SettingsSeeder extends Seeder
             ['key' => 'content.media_max_video_mb', 'value' => 50, 'type' => 'integer', 'group' => 'content'],
             ['key' => 'content.media_max_image_kb', 'value' => 5120, 'type' => 'integer', 'group' => 'content'],
             ['key' => 'payments.invoice_signature_path', 'value' => null, 'type' => 'string', 'group' => 'payments'],
-            ['key' => 'packages.free_ad_quota', 'value' => 5, 'type' => 'integer', 'group' => 'packages'],
-            ['key' => 'packages.free_ad_days', 'value' => 30, 'type' => 'integer', 'group' => 'packages'],
-            ['key' => 'packages.free_ads_renew_monthly', 'value' => true, 'type' => 'boolean', 'group' => 'packages'],
+            ['key' => 'free.ads_count', 'value' => 5, 'type' => 'integer', 'group' => 'free'],
+            ['key' => 'free.duration_days', 'value' => 30, 'type' => 'integer', 'group' => 'free'],
+            ['key' => 'free.renews_monthly', 'value' => true, 'type' => 'boolean', 'group' => 'free'],
+            ['key' => 'free.auto_grant', 'value' => false, 'type' => 'boolean', 'group' => 'free'],
+            ['key' => 'free.home_ads_count', 'value' => 0, 'type' => 'integer', 'group' => 'free'],
+            ['key' => 'free.top_of_category', 'value' => false, 'type' => 'boolean', 'group' => 'free'],
+            ['key' => 'free.related_ads', 'value' => false, 'type' => 'boolean', 'group' => 'free'],
             ['key' => 'general.currency', 'value' => 'EGP', 'type' => 'string', 'group' => 'general'],
         ];
     }

@@ -19,7 +19,7 @@
 | `content.media_max_images` | 10 | integer |
 | `content.media_max_video_mb` | 50 | integer |
 | `payments.invoice_signature_path` | null | string |
-| `packages.free_ad_quota` | 5 | integer |
+| `free.ads_count` | 5 | integer |
 | `general.currency` | EGP | string |
 
 **الـendpoints:** `GET /api/v1/admin/settings` و`PATCH /api/v1/admin/settings/{setting}`،

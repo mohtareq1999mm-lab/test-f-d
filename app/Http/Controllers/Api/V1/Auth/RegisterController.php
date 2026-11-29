@@ -9,6 +9,7 @@ use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\ResendVerificationCodeRequest;
 use App\Http\Requests\Auth\VerifyEmailRequest;
 use App\Http\Resources\UserResource;
+use App\Jobs\GrantFreeOnRegistration;
 use App\Models\User;
 use App\Services\Auth\VerificationCodeService;
 use Illuminate\Http\JsonResponse;
@@ -31,6 +32,10 @@ class RegisterController extends Controller
             'terms_version' => $request->string('terms_version')->toString(),
             'terms_accepted_at' => now(),
         ]));
+
+        // Free places that are switched on reach the new account without
+        // holding up the signup.
+        GrantFreeOnRegistration::dispatch($user->getKey());
 
         $this->codes->issue($user, VerificationPurpose::EmailVerification, $request->ip());
 
