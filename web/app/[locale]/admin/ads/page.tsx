@@ -21,6 +21,7 @@ function AdminAdsScreen({ locale }: { locale: Locale }) {
   const [categoryChoice, setCategoryChoice] = useState<Record<number, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
 
   const load = useCallback(async () => {
     const query = new URLSearchParams();
@@ -60,13 +61,15 @@ function AdminAdsScreen({ locale }: { locale: Locale }) {
     })();
   }, []);
 
-  const act = async (path: string, body?: unknown) => {
+  const act = async (path: string, body?: unknown, method: 'POST' | 'PATCH' = 'POST') => {
     setBusy(true);
     setError(null);
+    setDone(false);
 
     try {
-      await apiJson(path, { method: 'POST', ...(body === undefined ? {} : jsonBody(body)) });
+      await apiJson(path, { method, ...(body === undefined ? {} : jsonBody(body)) });
       await load();
+      setDone(true);
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : t.error);
     } finally {
@@ -101,6 +104,7 @@ function AdminAdsScreen({ locale }: { locale: Locale }) {
       </div>
 
       {error === null ? null : <Alert tone="error">{error}</Alert>}
+      {done ? <Alert tone="success">{t.saved}</Alert> : null}
 
       {ads.length === 0 ? (
         <EmptyState>{t.noAds}</EmptyState>
@@ -195,7 +199,7 @@ function AdminAdsScreen({ locale }: { locale: Locale }) {
                   <Button
                     tone="secondary"
                     disabled={busy || (categoryChoice[ad.id] ?? '') === ''}
-                    onClick={() => void act(`/admin/ads/${ad.id}/category`, { category_id: Number(categoryChoice[ad.id]) })}
+                    onClick={() => void act(`/admin/ads/${ad.id}/category`, { category_id: Number(categoryChoice[ad.id]) }, 'PATCH')}
                   >
                     {t.moveToCategory}
                   </Button>
