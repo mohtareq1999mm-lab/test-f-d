@@ -4,7 +4,6 @@ namespace App\Modules\Core\Services;
 
 use App\Modules\Core\Models\Setting;
 use App\Modules\Core\Models\User;
-use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
