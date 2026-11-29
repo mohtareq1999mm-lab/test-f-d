@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Services\Reports;
+namespace App\Modules\Reviews\Services;
 
 use App\Enums\ReportStatus;
-use App\Models\Report;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Services\AdService;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
+use App\Modules\Reviews\Models\Report;
 use Illuminate\Validation\ValidationException;
 
 /**

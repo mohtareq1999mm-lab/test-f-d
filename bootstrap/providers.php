@@ -4,6 +4,7 @@ use App\Modules\Accounts\Providers\AccountsServiceProvider;
 use App\Modules\Ads\Providers\AdsServiceProvider;
 use App\Modules\Catalog\Providers\CatalogServiceProvider;
 use App\Modules\Core\Providers\CoreServiceProvider;
+use App\Modules\Reviews\Providers\ReviewsServiceProvider;
 use App\Providers\AppServiceProvider;
 
 return [
@@ -12,4 +13,5 @@ return [
     AccountsServiceProvider::class,
     CatalogServiceProvider::class,
     AdsServiceProvider::class,
+    ReviewsServiceProvider::class,
 ];
