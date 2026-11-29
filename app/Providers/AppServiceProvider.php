@@ -29,8 +29,17 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Production and staging refuse to boot on a missing critical setting;
-        // development and tests stay usable while a setting is being added.
+        // Redis is the primary cache; when it fails the database store takes
+        // over behind a circuit breaker instead of taking the platform down.
+        Cache::extend('failover', function (Application $app) {
+            $config = $app['config']->get('cache.stores.failover');
+
+            return new FailoverRepository(
+                fn () => $app['cache']->store($config['primary']),
+                fn () => $app['cache']->store($config['fallback']),
+                new CircuitBreaker,
+            );
+        });
         // A web request in production or staging refuses to serve on a missing
         // critical setting. Console runs are exempt so composer scripts and
         // queue workers can boot; the deploy script runs app:check-config.
@@ -49,16 +58,5 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('coupon', fn (Request $request) => Limit::perMinute(10)
             ->by($request->user()?->getKey() ?? $request->ip()));
 
-        // Redis is the primary cache; when it fails the database store takes
-        // over behind a circuit breaker instead of taking the platform down.
-        Cache::extend('failover', function (Application $app) {
-            $config = $app['config']->get('cache.stores.failover');
-
-            return new FailoverRepository(
-                fn () => $app['cache']->store($config['primary']),
-                fn () => $app['cache']->store($config['fallback']),
-                new CircuitBreaker,
-            );
-        });
     }
 }
