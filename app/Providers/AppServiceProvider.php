@@ -31,7 +31,10 @@ class AppServiceProvider extends ServiceProvider
     {
         // Production and staging refuse to boot on a missing critical setting;
         // development and tests stay usable while a setting is being added.
-        if ($this->app->environment('production', 'staging')) {
+        // A web request in production or staging refuses to serve on a missing
+        // critical setting. Console runs are exempt so composer scripts and
+        // queue workers can boot; the deploy script runs app:check-config.
+        if ($this->app->environment('production', 'staging') && ! $this->app->runningInConsole()) {
             $this->app->make(CriticalSettings::class)->assert();
         }
 

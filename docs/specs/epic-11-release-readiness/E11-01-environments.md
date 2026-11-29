@@ -5,8 +5,9 @@
 - `docker-compose.yml` بيشغّل Meilisearch وRedis في أي بيئة.
 - `App\Support\Config\CriticalSettings` بيحدد الإعدادات الحرجة
   (`app.key`, `app.url`, `database.default`, `jwt.secret`, `ads.timezone`)
-  و`AppServiceProvider` بينادي `assert()` في production/staging، فالتطبيق
-  بيرفض يقلع برسالة بتسمي الإعداد الناقص.
+  و`AppServiceProvider` بينادي `assert()` في production/staging على أي طلب
+  HTTP، فالطلب بيرفض يخدم برسالة بتسمي الإعداد الناقص (الـ console معفي عشان
+  composer والـ workers).
 - `php artisan app:check-config` بيعمل نفس الفحص قبل النشر.
 - `.env.example` فيه مفاتيح التخزين والبحث.
 

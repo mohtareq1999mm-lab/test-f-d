@@ -27,5 +27,6 @@
 
 - `app:check-config` بيتشغّل في سكربت النشر قبل تبديل الإصدار.
 - محرك البحث في Docker في كل بيئة (`docker-compose.yml`)، والإعدادات في `.env` فقط.
-- في production/staging التطبيق بيرفض يقلع لو `APP_KEY` أو `JWT_SECRET` أو
-  `APP_URL` أو `database.default` أو `ads.timezone` ناقص.
+- في production/staging أي طلب HTTP بيرفض يشتغل لو `APP_KEY` أو `JWT_SECRET`
+  أو `APP_URL` أو `database.default` أو `ads.timezone` ناقص؛ والـ console
+  بيعدي عشان composer والـ workers، وسكربت النشر بيشغّل `app:check-config`.
