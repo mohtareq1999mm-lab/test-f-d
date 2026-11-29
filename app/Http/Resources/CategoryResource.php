@@ -26,6 +26,13 @@ class CategoryResource extends JsonResource
             'is_hidden' => $this->is_hidden,
             'is_restricted' => (bool) $this->is_restricted,
             'children' => CategoryResource::collection($this->loadedChildren()),
+            'meta' => [
+                'title' => $this->name,
+                'description' => [
+                    'ar' => __('seo.category_description', ['name' => $this->name['ar'] ?? ''], 'ar'),
+                    'en' => __('seo.category_description', ['name' => $this->name['en'] ?? $this->name['ar'] ?? ''], 'en'),
+                ],
+            ],
         ];
     }
 

@@ -15,4 +15,13 @@ return [
     'location_has_children' => 'This location has areas; move or remove them first.',
     'location_deleted' => 'Location deleted.',
     'location_reordered' => 'Locations reordered.',
+
+    'queue_updated' => 'The queue was updated.',
+    'queue_pin_updated' => 'The pin was updated.',
+    'home_section_deleted' => 'The section was deleted.',
+    'placement_created' => 'The ad was added to the home page.',
+    'placement_updated' => 'The placement was updated.',
+    'placement_removed' => 'The ad was removed from the home page.',
+    'page_published' => 'The page is published.',
+    'page_unpublished' => 'The page is hidden.',
 ];
