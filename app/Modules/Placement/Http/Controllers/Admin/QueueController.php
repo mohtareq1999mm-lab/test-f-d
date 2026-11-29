@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Admin;
+namespace App\Modules\Placement\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\QueueEntryResource;
-use App\Models\AdQueueEntry;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
-use App\Services\Placement\CategoryQueue;
+use App\Modules\Placement\Http\Resources\QueueEntryResource;
+use App\Modules\Placement\Models\AdQueueEntry;
+use App\Modules\Placement\Services\CategoryQueue;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

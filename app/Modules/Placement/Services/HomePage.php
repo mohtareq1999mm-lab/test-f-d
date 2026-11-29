@@ -1,12 +1,11 @@
 <?php
 
-namespace App\Services\Home;
+namespace App\Modules\Placement\Services;
 
-use App\Models\HomeSection;
 use App\Modules\Ads\Http\Resources\AdCardResource;
 use App\Modules\Catalog\Http\Resources\CategoryResource;
 use App\Modules\Catalog\Models\Category;
-use App\Services\Placement\HomePlacements;
+use App\Modules\Placement\Models\HomeSection;
 
 /**
  * The home page as the Admin built it: the sections that are visible now, in

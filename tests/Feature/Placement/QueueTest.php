@@ -1,9 +1,9 @@
 <?php
 
 use App\Enums\SubscriptionStatus;
-use App\Models\AdQueueEntry;
 use App\Modules\Core\Models\User;
 use App\Modules\Packages\Services\SubscriptionService;
+use App\Modules\Placement\Models\AdQueueEntry;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

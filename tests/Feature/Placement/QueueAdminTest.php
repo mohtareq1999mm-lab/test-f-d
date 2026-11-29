@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\AdQueueEntry;
+use App\Modules\Placement\Models\AdQueueEntry;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

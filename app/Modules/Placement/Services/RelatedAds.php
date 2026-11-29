@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Placement;
+namespace App\Modules\Placement\Services;
 
 use App\Enums\AdFunding;
 use App\Enums\SubscriptionStatus;

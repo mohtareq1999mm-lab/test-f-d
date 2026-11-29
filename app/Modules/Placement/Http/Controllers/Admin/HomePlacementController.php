@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Admin;
+namespace App\Modules\Placement\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\HomePlacementResource;
-use App\Models\HomePlacement;
 use App\Modules\Ads\Http\Resources\AdCardResource;
 use App\Modules\Ads\Models\Ad;
-use App\Services\Placement\HomePlacements;
+use App\Modules\Placement\Http\Resources\HomePlacementResource;
+use App\Modules\Placement\Models\HomePlacement;
+use App\Modules\Placement\Services\HomePlacements;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;

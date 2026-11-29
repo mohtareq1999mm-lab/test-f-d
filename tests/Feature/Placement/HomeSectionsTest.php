@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\HomeSection;
+use App\Modules\Placement\Models\HomeSection;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

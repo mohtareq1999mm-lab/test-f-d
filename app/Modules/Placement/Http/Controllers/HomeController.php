@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Modules\Placement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Services\Home\HomePage;
+use App\Modules\Placement\Services\HomePage;
 use Illuminate\Http\JsonResponse;
 
 /**
