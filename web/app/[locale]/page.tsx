@@ -69,6 +69,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         }
 
         if (section.type === 'ads_slider') {
+          // A slider with nothing to show leaves no title and no hole.
+          if ((section.ads ?? []).length === 0) {
+            return null;
+          }
+
           return (
             <section key={section.id}>
               <SectionTitle

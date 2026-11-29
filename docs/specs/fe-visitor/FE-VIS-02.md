@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] The slider shows only ads the API returns
-- [ ] It works with the keyboard and by touch
-- [ ] It reads correctly in RTL
+- [x] The slider shows only ads the API returns
+- [x] It works with the keyboard and by touch
+- [x] It reads correctly in RTL
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

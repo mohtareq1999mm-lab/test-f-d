@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] The chosen sort is kept in the URL
-- [ ] A category page shows its ads and subcategories
-- [ ] The list updates without a full reload of the page shell
+- [x] The chosen sort is kept in the URL
+- [x] A category page shows its ads and subcategories
+- [x] The list updates without a full reload of the page shell
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

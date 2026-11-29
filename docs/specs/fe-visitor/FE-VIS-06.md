@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [x] The card shows the featured badge and the price
-- [x] A missing image leaves a clean placeholder
-- [x] The card reads correctly in RTL and LTR
+- [ ] The card shows the featured badge and the price
+- [ ] A missing image leaves a clean placeholder
+- [ ] The card reads correctly in RTL and LTR
 
 ## التحقق
 
-اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.
+الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.

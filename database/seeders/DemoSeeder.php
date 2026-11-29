@@ -7,12 +7,15 @@ use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\FieldType;
 use App\Modules\Catalog\Models\Location;
 use App\Modules\Catalog\Services\CategoryService;
+use App\Modules\Content\Services\PageService;
 use App\Modules\Core\Enums\UserStatus;
 use App\Modules\Core\Models\User;
 use App\Modules\Packages\Enums\SubscriptionSource;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Services\PackageService;
 use App\Modules\Packages\Services\SubscriptionService;
+use App\Modules\Placement\Models\HomeSection;
+use App\Modules\Reviews\Models\ReportReason;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -64,10 +67,79 @@ class DemoSeeder extends Seeder
             $packages = $this->packages($admin);
 
             // Ahmed is a subscriber: a Pro subscription that is already running.
-            app(SubscriptionService::class)->create($people[0], $packages['pro'], SubscriptionSource::Payment, null, null, null);
+            $subscription = app(SubscriptionService::class)->create($people[0], $packages['pro'], SubscriptionSource::Payment, null, null, null);
+            app(SubscriptionService::class)->start($subscription->refresh());
 
             $this->ads($admin, $people, $categories, $locations);
+            $this->homeSections();
+            $this->reportReasons();
+            $this->pages($admin);
         });
+    }
+
+    private function pages(User $admin): void
+    {
+        $service = app(PageService::class);
+
+        $pages = [
+            ['about', 'page', 'عن المنصة', 'About', 'المنصة بتجمع البائع والمشتري في مكان واحد، من غير عمولة على التواصل.', 'We put buyers and sellers in one place, with no commission on contact.', true],
+            ['terms', 'terms', 'الشروط والأحكام', 'Terms', 'باستخدامك المنصة بتوافق إنك مسؤول عن صحة إعلانك وإن التعامل بينك وبين المشتري مباشر.', 'By using the platform you agree you are responsible for your ad and that deals are between you and the buyer.', true],
+            ['privacy', 'privacy', 'سياسة الخصوصية', 'Privacy', 'بنحتفظ بأرقام التواصل ومبنعرضهاش غير للمستخدم المسجّل.', 'We keep contact numbers and show them to signed-in users only.', true],
+            ['draft-offer', 'page', 'صفحة مسودة', 'Draft page', 'لسه ما اتنشرتش.', 'Not published yet.', false],
+        ];
+
+        foreach ($pages as [$slug, $type, $titleAr, $titleEn, $bodyAr, $bodyEn, $published]) {
+            $service->create([
+                'slug' => $slug,
+                'type' => $type,
+                'title' => ['ar' => $titleAr, 'en' => $titleEn],
+                'body' => ['ar' => $bodyAr, 'en' => $bodyEn],
+                'is_published' => $published,
+            ], $admin);
+        }
+    }
+
+    private function reportReasons(): void
+    {
+        $reasons = [
+            ['إعلان مضلل أو سعر غير حقيقي', 'Misleading ad or fake price'],
+            ['محتوى مخالف أو غير لائق', 'Inappropriate content'],
+            ['إعلان مكرر', 'Duplicate ad'],
+            ['اشتباه في احتيال', 'Suspected fraud'],
+        ];
+
+        foreach ($reasons as $position => [$ar, $en]) {
+            ReportReason::create(['name' => ['ar' => $ar, 'en' => $en], 'position' => $position + 1, 'is_active' => true]);
+        }
+    }
+
+    private function homeSections(): void
+    {
+        $sections = [
+            ['banner', ['ar' => 'بيع واشتري بسهولة', 'en' => 'Buy and sell with ease'], ['ar' => 'آلاف الإعلانات في مكان واحد، انشر إعلانك مجانًا.', 'en' => 'Thousands of ads in one place. Post yours for free.']],
+            ['categories', ['ar' => 'تصفح الأقسام', 'en' => 'Browse categories'], null],
+            ['ads_slider', ['ar' => 'إعلانات مميزة', 'en' => 'Featured ads'], null],
+            ['text_block', ['ar' => 'ليه 4-DEAL؟', 'en' => 'Why 4-DEAL?'], ['ar' => 'منصة عربية بسيطة، التواصل مباشر مع المعلن من غير وسيط.', 'en' => 'A simple Arabic-first marketplace. Talk to the seller directly.']],
+        ];
+
+        foreach ($sections as $position => [$type, $title, $body]) {
+            HomeSection::create([
+                'type' => $type,
+                'position' => $position + 1,
+                'is_visible' => true,
+                'title' => $title,
+                'body' => $body,
+            ]);
+        }
+
+        // Hidden on purpose: the home page must not show it.
+        HomeSection::create([
+            'type' => 'text_block',
+            'position' => 5,
+            'is_visible' => false,
+            'title' => ['ar' => 'قسم مخفي', 'en' => 'Hidden section'],
+            'body' => ['ar' => 'المفروض ما يظهرش.', 'en' => 'Should not show.'],
+        ]);
     }
 
     private function user(string $name, string $email, string $mobile, string $area): User
