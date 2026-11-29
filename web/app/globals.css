@@ -86,3 +86,12 @@ html {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Admin and account lists: rows lift a little so each one reads as its own item. */
+main ul > li > div.rounded-3xl {
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+main ul > li > div.rounded-3xl:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  box-shadow: var(--shadow-lift);
+}

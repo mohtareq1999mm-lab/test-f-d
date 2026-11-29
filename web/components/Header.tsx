@@ -125,7 +125,7 @@ export default function Header({ locale }: { locale: Locale }) {
                     </span>
                   ) : null}
                 </Link>
-                <Link href={`/${locale}/my`} className={`${pill} text-white hover:bg-white/10`}>
+                <Link href={`/${locale}/my`} className={`${pill} text-white hover:bg-white/10`} aria-label={t.myAccount}>
                   <Icon name="user" className="h-5 w-5" />
                   <span className="hidden md:inline">{t.myAccount}</span>
                 </Link>

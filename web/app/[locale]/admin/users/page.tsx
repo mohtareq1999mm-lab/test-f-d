@@ -74,7 +74,7 @@ export default function AdminUsersPage({ params }: { params: { locale: Locale } 
           event.preventDefault();
           void load(query);
         }}
-        className="flex items-end gap-2"
+        className="flex items-end gap-2 rounded-3xl border border-line/70 bg-card p-4 shadow-(--shadow-soft) [&>div]:flex-1"
       >
         <Field label={t.search} htmlFor="q">
           <Input id="q" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.searchUsers} />
@@ -94,7 +94,11 @@ export default function AdminUsersPage({ params }: { params: { locale: Locale } 
             <li key={user.id}>
               <Card className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
+                  <div className="flex items-center gap-3">
+                    <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink font-bold text-white">
+                      {(user.name ?? '#').trim().charAt(0)}
+                    </span>
+                    <div>
                     <p className="font-semibold text-ink">{user.name ?? `#${user.id}`}</p>
                     <p className="text-xs text-muted">
                       {user.email} · {user.mobile ?? ''}
@@ -102,6 +106,7 @@ export default function AdminUsersPage({ params }: { params: { locale: Locale } 
                     <p className="text-xs text-muted">
                       {formatDate(user.created_at ?? null, locale)}
                     </p>
+                    </div>
                   </div>
                   <StatusBadge status={user.status} locale={locale} />
                 </div>
