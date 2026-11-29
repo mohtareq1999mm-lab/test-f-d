@@ -36,14 +36,14 @@ export default function MyLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr]">
-      <aside>
-        <nav className="flex flex-row gap-1 overflow-x-auto rounded-2xl border border-line bg-card p-2 lg:flex-col">
+      <aside className="lg:sticky lg:top-40 lg:self-start">
+        <nav className="flex flex-row gap-1 overflow-x-auto rounded-3xl border border-line/70 bg-card p-2 shadow-(--shadow-soft) lg:flex-col">
           {links.map(([href, label]) => (
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium ${
-                pathname === href ? 'bg-ink text-white' : 'text-ink hover:bg-surface'
+              className={`flex items-center gap-2 whitespace-nowrap rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${
+                pathname === href ? 'bg-accent text-white shadow-(--shadow-cta)' : 'text-ink hover:bg-surface'
               }`}
             >
               <Icon name={href.endsWith('/packages') ? 'package' : (NAV_ICONS[href.replace(`/${locale}/my`, '')] ?? 'grid')} className="h-4.5 w-4.5" />
