@@ -11,7 +11,6 @@ use App\Http\Controllers\Api\V1\Admin\CategoryFieldController as AdminCategoryFi
 use App\Http\Controllers\Api\V1\Admin\CouponBatchController as AdminCouponBatchController;
 use App\Http\Controllers\Api\V1\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Api\V1\Admin\FieldTypeController as AdminFieldTypeController;
-use App\Http\Controllers\Api\V1\Admin\FreeAllowanceController as AdminFreeAllowanceController;
 use App\Http\Controllers\Api\V1\Admin\HomePlacementController as AdminHomePlacementController;
 use App\Http\Controllers\Api\V1\Admin\HomeSectionController as AdminHomeSectionController;
 use App\Http\Controllers\Api\V1\Admin\LocationController as AdminLocationController;
@@ -37,6 +36,7 @@ use App\Http\Controllers\Api\V1\ReviewController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\SitemapController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
+use App\Modules\Accounts\Http\Controllers\Admin\FreeAllowanceController as AdminFreeAllowanceController;
 use App\Modules\Accounts\Http\Controllers\Admin\RoleController;
 use App\Modules\Accounts\Http\Controllers\Admin\UserController;
 use App\Modules\Accounts\Http\Controllers\Auth\GoogleController;

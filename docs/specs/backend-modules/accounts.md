@@ -7,7 +7,7 @@
 
 ## اللي اتعمل بالظبط
 
-الملفات اللي اتنقلت لـ`app/Modules/Accounts/` (51 ملف):
+الملفات اللي اتنقلت لـ`app/Modules/Accounts/` (52 ملف):
 
 | المجموعة | الملفات |
 | --- | --- |
@@ -19,7 +19,7 @@
 | Notifications | `VerifyEmailCode`, `ResetPasswordCode` |
 | Jobs | `GrantFreeOnRegistration`, `RenewFreeForChunk`, `RunFreeGrant` |
 | Middleware | `EnsureSessionIsCurrent`, `EnsureUserIsActive`, `SetLocale`, `UseUserLocale` |
-| Controllers | `Auth/*` (7)، `NotificationController`, `MyDashboardController`, `Admin/UserController`, `Admin/RoleController` |
+| Controllers | `Auth/*` (7)، `NotificationController`, `MyDashboardController`, `Admin/UserController`, `Admin/RoleController`, `Admin/FreeAllowanceController` |
 
 `App\Modules\Accounts\Providers\AccountsServiceProvider` اتسجّل في
 `bootstrap/providers.php`.

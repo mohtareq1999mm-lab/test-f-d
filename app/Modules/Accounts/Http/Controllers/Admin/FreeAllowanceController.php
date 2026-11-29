@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Admin;
+namespace App\Modules\Accounts\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Accounts\Models\FreeGrant;
