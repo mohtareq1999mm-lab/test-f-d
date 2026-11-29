@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Cache;
  */
 class SettingService
 {
-    private const CACHE_KEY = 'settings.all';
+    private const CACHE_KEY = 'settings.rows';
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -23,7 +23,15 @@ class SettingService
      */
     public function all(): Collection
     {
-        return Cache::rememberForever(self::CACHE_KEY, fn () => Setting::query()->get()->keyBy('key'));
+        // The cache keeps plain rows: a store that serializes (file, database,
+        // Redis) refuses to bring Eloquent models back, so the models are
+        // rebuilt from the rows on every read.
+        $rows = Cache::rememberForever(
+            self::CACHE_KEY,
+            fn () => Setting::query()->get()->map(fn (Setting $setting) => $setting->getAttributes())->all(),
+        );
+
+        return Setting::hydrate($rows)->keyBy('key');
     }
 
     public function get(string $key, mixed $default = null): mixed
