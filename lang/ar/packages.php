@@ -13,13 +13,6 @@ return [
     'notification_gifted_subject' => 'باقة هدية من الإدارة',
     'notification_gifted_line' => 'الأدمن وهبك باقة :package من غير أي دفع.',
     'notification_gifted_dates' => 'الاشتراك من :starts لحد :ends.',
-    'grant_only_free' => 'الباقة المجانية بس هي اللي تمنح لكل المستخدمين.',
-    'grant_running' => 'فيه عملية منح شغالة للباقة دي، استنى تخلص الأول.',
-    'grant_started' => 'بدأنا منح الباقة لكل المستخدمين، وبتتنفذ على دفعات.',
-    'auto_grant_only_free' => 'التفعيل التلقائي للتسجيلات الجديدة للباقة المجانية بس.',
-    'bulk_grant_note' => 'منح جماعي من الإدارة.',
     'already_in_package' => 'الإعلان ده جوه باقة بالفعل.',
     'move_needs_approved_ad' => 'ينفع تنقل إعلان متوافق عليه بس.',
-    'free_package_exists' => 'فيه باقة مجانية بالفعل، عدّل عليها بدل ما تعمل واحدة جديدة.',
-    'free_package_price' => 'الباقة المجانية سعرها لازم يفضل صفر.',
 ];
