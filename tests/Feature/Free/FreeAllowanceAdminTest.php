@@ -1,13 +1,13 @@
 <?php
 
 use App\Enums\GrantStatus;
-use App\Jobs\RenewFreeForChunk;
-use App\Jobs\RunFreeGrant;
-use App\Models\FreeGrant;
-use App\Models\FreePlace;
+use App\Modules\Accounts\Jobs\RenewFreeForChunk;
+use App\Modules\Accounts\Jobs\RunFreeGrant;
+use App\Modules\Accounts\Models\FreeGrant;
+use App\Modules\Accounts\Models\FreePlace;
+use App\Modules\Accounts\Services\FreeGrantService;
 use App\Modules\Core\Enums\UserStatus;
 use App\Modules\Core\Models\User;
-use App\Services\Free\FreeGrantService;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

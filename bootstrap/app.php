@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Middleware\EnsureSessionIsCurrent;
-use App\Http\Middleware\EnsureUserIsActive;
-use App\Http\Middleware\SetLocale;
-use App\Http\Middleware\UseUserLocale;
+use App\Modules\Accounts\Http\Middleware\EnsureSessionIsCurrent;
+use App\Modules\Accounts\Http\Middleware\EnsureUserIsActive;
+use App\Modules\Accounts\Http\Middleware\SetLocale;
+use App\Modules\Accounts\Http\Middleware\UseUserLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;

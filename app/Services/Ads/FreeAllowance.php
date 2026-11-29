@@ -5,7 +5,7 @@ namespace App\Services\Ads;
 use App\Enums\AdFunding;
 use App\Enums\AdStatus;
 use App\Models\Ad;
-use App\Models\FreePlace;
+use App\Modules\Accounts\Models\FreePlace;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\SettingService;
 use App\Modules\Core\Support\BusinessClock;

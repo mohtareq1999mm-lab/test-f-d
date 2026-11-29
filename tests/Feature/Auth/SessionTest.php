@@ -1,8 +1,8 @@
 <?php
 
+use App\Modules\Accounts\Notifications\ResetPasswordCode;
 use App\Modules\Core\Enums\UserStatus;
 use App\Modules\Core\Models\User;
-use App\Notifications\ResetPasswordCode;
 use Illuminate\Support\Facades\Notification;
 
 function activeUser(array $attributes = []): User

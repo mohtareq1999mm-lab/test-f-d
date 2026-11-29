@@ -2,7 +2,7 @@
 
 use App\Enums\AdStatus;
 use App\Models\Ad;
-use App\Models\FreePlace;
+use App\Modules\Accounts\Models\FreePlace;
 use App\Modules\Core\Models\User;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;

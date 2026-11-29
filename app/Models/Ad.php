@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AdContentStatus;
 use App\Enums\AdFunding;
 use App\Enums\AdStatus;
+use App\Modules\Accounts\Models\FreePlace;
 use App\Modules\Core\Models\User;
 use App\Services\Ads\FreeAllowance;
 use Illuminate\Database\Eloquent\Builder;
