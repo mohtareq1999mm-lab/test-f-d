@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Modules\Catalog\Models\CategoryField;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 

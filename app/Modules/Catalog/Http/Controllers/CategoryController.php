@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Modules\Catalog\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\CategoryFieldResource;
-use App\Http\Resources\CategoryResource;
-use App\Models\Category;
+use App\Modules\Catalog\Http\Resources\CategoryFieldResource;
+use App\Modules\Catalog\Http\Resources\CategoryResource;
+use App\Modules\Catalog\Models\Category;
 use App\Support\Categories\CategoryFieldResolver;
 use Illuminate\Http\JsonResponse;
 

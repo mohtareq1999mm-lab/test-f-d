@@ -1,8 +1,8 @@
 <?php
 
 use App\Models\Ad;
-use App\Models\Category;
-use App\Models\Location;
+use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\Location;
 use App\Modules\Core\Models\User;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;

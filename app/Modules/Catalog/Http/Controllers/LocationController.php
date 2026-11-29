@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Modules\Catalog\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\LocationResource;
-use App\Models\Location;
+use App\Modules\Catalog\Http\Resources\LocationResource;
+use App\Modules\Catalog\Models\Location;
 use Illuminate\Http\JsonResponse;
 
 /**

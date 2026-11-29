@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Services\Categories;
+namespace App\Modules\Catalog\Services;
 
-use App\Models\Category;
-use App\Models\FieldType;
+use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\FieldType;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Support\Categories\AdUsage;

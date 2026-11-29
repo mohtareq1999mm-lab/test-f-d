@@ -3,9 +3,9 @@
 namespace App\Services\Home;
 
 use App\Http\Resources\AdCardResource;
-use App\Http\Resources\CategoryResource;
-use App\Models\Category;
 use App\Models\HomeSection;
+use App\Modules\Catalog\Http\Resources\CategoryResource;
+use App\Modules\Catalog\Models\Category;
 use App\Services\Placement\HomePlacements;
 
 /**

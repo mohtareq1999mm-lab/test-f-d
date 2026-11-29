@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\QueueEntryResource;
 use App\Models\Ad;
 use App\Models\AdQueueEntry;
-use App\Models\Category;
+use App\Modules\Catalog\Models\Category;
 use App\Services\Placement\CategoryQueue;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

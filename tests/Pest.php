@@ -2,13 +2,13 @@
 
 use App\Enums\SubscriptionSource;
 use App\Models\Ad;
-use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\CouponBatch;
-use App\Models\FieldType;
 use App\Models\Package;
 use App\Models\Partner;
 use App\Models\Subscription;
+use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\FieldType;
 use App\Modules\Core\Models\User;
 use App\Services\Coupons\CouponBatchService;
 use App\Services\Coupons\PartnerService;

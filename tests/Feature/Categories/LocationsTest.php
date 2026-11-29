@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Location;
+use App\Modules\Catalog\Models\Location;
 use App\Modules\Core\Models\User;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;

@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\Category;
-use App\Models\CategoryField;
+use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\CategoryField;
 use App\Modules\Core\Models\User;
 use App\Support\Categories\AdUsage;
 use Database\Seeders\FieldTypesSeeder;

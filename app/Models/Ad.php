@@ -6,6 +6,8 @@ use App\Enums\AdContentStatus;
 use App\Enums\AdFunding;
 use App\Enums\AdStatus;
 use App\Modules\Accounts\Models\FreePlace;
+use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\Location;
 use App\Modules\Core\Models\User;
 use App\Services\Ads\FreeAllowance;
 use Illuminate\Database\Eloquent\Builder;
