@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Modules\Packages\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\PackageResource;
-use App\Models\Package;
+use App\Modules\Packages\Http\Resources\PackageResource;
+use App\Modules\Packages\Models\Package;
 use Illuminate\Http\JsonResponse;
 
 /**

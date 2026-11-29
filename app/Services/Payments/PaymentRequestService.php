@@ -4,14 +4,14 @@ namespace App\Services\Payments;
 
 use App\Enums\PaymentRequestStatus;
 use App\Enums\SubscriptionSource;
-use App\Models\Package;
 use App\Models\PaymentMethod;
 use App\Models\PaymentRequest;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
+use App\Modules\Packages\Models\Package;
+use App\Modules\Packages\Services\SubscriptionService;
 use App\Notifications\PaymentApproved;
 use App\Notifications\PaymentRejected;
-use App\Services\Packages\SubscriptionService;
 use App\Services\Payments\Coupons\CouponGateway;
 use App\Services\Payments\Coupons\CouponReservation;
 use Illuminate\Http\UploadedFile;

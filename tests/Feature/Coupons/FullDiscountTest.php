@@ -3,8 +3,8 @@
 use App\Models\Invoice;
 use App\Models\PaymentMethod;
 use App\Models\PaymentRequest;
-use App\Models\Subscription;
 use App\Modules\Core\Models\User;
+use App\Modules\Packages\Models\Subscription;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

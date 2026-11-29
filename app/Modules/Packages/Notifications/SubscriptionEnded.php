@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Notifications;
+namespace App\Modules\Packages\Notifications;
 
-use App\Models\Subscription;
+use App\Modules\Packages\Models\Subscription;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;

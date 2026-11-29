@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Modules\Packages\Console;
 
-use App\Services\Packages\SubscriptionService;
+use App\Modules\Packages\Services\SubscriptionService;
 use Illuminate\Console\Command;
 
 /**

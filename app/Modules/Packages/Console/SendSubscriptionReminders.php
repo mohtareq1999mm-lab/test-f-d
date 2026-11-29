@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Modules\Packages\Console;
 
-use App\Services\Notifications\ReminderService;
+use App\Modules\Packages\Services\ReminderService;
 use Illuminate\Console\Command;
 
 /**

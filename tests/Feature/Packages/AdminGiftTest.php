@@ -2,10 +2,10 @@
 
 use App\Enums\SubscriptionSource;
 use App\Enums\SubscriptionStatus;
-use App\Models\Subscription;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Support\BusinessClock;
-use App\Notifications\SubscriptionGifted;
+use App\Modules\Packages\Models\Subscription;
+use App\Modules\Packages\Notifications\SubscriptionGifted;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

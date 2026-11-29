@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Modules\Packages\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\SubscriptionResource;
-use App\Services\Packages\SubscriptionService;
+use App\Modules\Packages\Http\Resources\SubscriptionResource;
+use App\Modules\Packages\Services\SubscriptionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

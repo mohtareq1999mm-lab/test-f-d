@@ -3,7 +3,7 @@
 use App\Enums\SubscriptionStatus;
 use App\Models\AdQueueEntry;
 use App\Modules\Core\Models\User;
-use App\Services\Packages\SubscriptionService;
+use App\Modules\Packages\Services\SubscriptionService;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Services\Packages;
+namespace App\Modules\Packages\Services;
 
-use App\Models\Package;
-use App\Models\PackageSlot;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Services\SettingService;
+use App\Modules\Packages\Models\Package;
+use App\Modules\Packages\Models\PackageSlot;
 use App\Support\Media\MediaLimits;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

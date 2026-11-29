@@ -2,11 +2,11 @@
 
 use App\Enums\PaymentRequestStatus;
 use App\Models\Invoice;
-use App\Models\Package;
 use App\Models\PaymentMethod;
 use App\Models\PaymentRequest;
-use App\Models\Subscription;
 use App\Modules\Core\Models\User;
+use App\Modules\Packages\Models\Package;
+use App\Modules\Packages\Models\Subscription;
 use App\Services\Payments\Coupons\CouponGateway;
 use App\Services\Payments\Coupons\CouponReservation;
 use App\Services\Payments\PaymentRequestService;

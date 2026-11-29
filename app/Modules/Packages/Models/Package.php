@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Packages\Models;
 
 use App\Modules\Catalog\Models\Category;
 use Illuminate\Database\Eloquent\Builder;
