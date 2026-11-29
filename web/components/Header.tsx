@@ -22,6 +22,16 @@ export default function Header({ locale }: { locale: Locale }) {
   const pathname = usePathname();
   const [unread, setUnread] = useState(0);
 
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  // The notifications page tells the header when something was read.
+  useEffect(() => {
+    const listener = () => setRefreshTick((value) => value + 1);
+    window.addEventListener('notifications:changed', listener);
+
+    return () => window.removeEventListener('notifications:changed', listener);
+  }, []);
+
   useEffect(() => {
     if (user === null) {
       setUnread(0);
@@ -45,7 +55,7 @@ export default function Header({ locale }: { locale: Locale }) {
     return () => {
       alive = false;
     };
-  }, [user, pathname]);
+  }, [user, pathname, refreshTick]);
 
   return (
     <header className="border-b border-line bg-card">

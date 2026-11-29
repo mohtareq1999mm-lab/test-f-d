@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { apiJson, jsonBody } from '@/lib/auth';
+import { apiJson, jsonBody, signIn } from '@/lib/auth';
 import { ApiError } from '@/lib/api';
 import { dictionary, type Locale } from '@/lib/i18n';
 import { Alert, Button, Card, Field, Input } from './ui';
@@ -67,7 +67,12 @@ export default function RegisterForm({ locale }: { locale: Locale }) {
 
     try {
       await apiJson('/auth/register/verify', { method: 'POST', ...jsonBody({ email, code }) });
-      router.replace(`/${locale}/login`);
+      try {
+        await signIn(email, password);
+        router.replace(`/${locale}/my`);
+      } catch {
+        router.replace(`/${locale}/login`);
+      }
     } catch (caught) {
       setErrors(caught instanceof ApiError ? caught.errors : {});
       setMessage(caught instanceof ApiError ? caught.message : t.error);

@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] The location picker uses the API locations
-- [ ] Saving shows the updated profile
-- [ ] Changing the password asks for the current one
+- [x] The location picker uses the API locations
+- [x] Saving shows the updated profile
+- [x] Changing the password asks for the current one
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

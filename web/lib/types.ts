@@ -275,7 +275,7 @@ export type Dashboard = {
 export type Notification = {
   id: string;
   type: string | null;
-  data: { type?: string; title?: string; body?: string; url?: string; [key: string]: unknown };
+  data: { type?: string; title?: string; body?: string; message?: string; url?: string; [key: string]: unknown };
   read_at: string | null;
   created_at: string;
 };

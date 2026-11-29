@@ -38,11 +38,13 @@ export default function NotificationsPage({ params }: { params: { locale: Locale
   const markRead = async (id: string) => {
     await apiJson(`/notifications/${id}/read`, { method: 'POST' });
     await load();
+    window.dispatchEvent(new Event('notifications:changed'));
   };
 
   const markAll = async () => {
     await apiJson('/notifications/read-all', { method: 'POST' });
     await load();
+    window.dispatchEvent(new Event('notifications:changed'));
   };
 
   if (items === null) {
@@ -72,7 +74,7 @@ export default function NotificationsPage({ params }: { params: { locale: Locale
               <Card className={`flex flex-col gap-1 ${item.read_at === null ? 'border-accent/40' : ''}`}>
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-semibold text-ink">
-                    {typeof item.data.title === 'string' ? item.data.title : item.type ?? ''}
+                    {typeof item.data.title === 'string' ? item.data.title : typeof item.data.message === 'string' ? item.data.message : item.type ?? ''}
                   </p>
                   <span className="text-xs text-muted">{formatDateTime(item.created_at, locale)}</span>
                 </div>
