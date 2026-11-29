@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import Confirm from '@/components/Confirm';
+import Icon from '@/components/Icon';
 import { Badge, Button, Card, EmptyState, SectionTitle, Spinner, StatusBadge } from '@/components/ui';
 import { ApiError } from '@/lib/api';
 import { apiJson } from '@/lib/auth';
@@ -103,6 +104,12 @@ export default function MyAdsPage({ params }: { params: { locale: Locale } }) {
                 )}
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {ad.funding !== 'package' && ad.status === 'live' ? (
+                    <Link href={`/${locale}/packages`} className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-sm font-semibold text-accent-strong hover:bg-accent/20">
+                      <Icon name="rocket" className="h-4 w-4" />
+                      {t.boostAd}
+                    </Link>
+                  ) : null}
                   <Link href={`/${locale}/my/ads/${ad.id}/edit`} className="rounded-full border border-line px-3 py-1.5 text-sm font-medium">
                     {t.edit}
                   </Link>

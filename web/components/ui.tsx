@@ -192,11 +192,22 @@ export function EmptyState({ children, action }: { children: ReactNode; action?:
   );
 }
 
+export function Skeleton({ className = '' }: { className?: string }) {
+  return <div aria-hidden="true" className={`animate-pulse rounded-2xl bg-line/60 ${className}`} />;
+}
+
+/** Loading state: grey placeholder blocks in the shape of the page, with the label for screen readers. */
 export function Spinner({ label }: { label: string }) {
   return (
-    <div className="flex items-center gap-3 py-6 text-sm text-muted" role="status">
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-accent" />
-      {label}
+    <div className="flex flex-col gap-4 py-4" role="status">
+      <span className="sr-only">{label}</span>
+      <Skeleton className="h-8 w-48" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map((item) => (
+          <Skeleton key={item} className="h-28" />
+        ))}
+      </div>
+      <Skeleton className="h-24" />
     </div>
   );
 }
