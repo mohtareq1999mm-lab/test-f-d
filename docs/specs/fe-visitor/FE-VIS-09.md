@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] The form posts the two ratings
-- [ ] The rating box shows the average and count
-- [ ] A signed-out visitor is asked to sign in first
+- [x] The form posts the two ratings
+- [x] The rating box shows the average and count
+- [x] A signed-out visitor is asked to sign in first
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

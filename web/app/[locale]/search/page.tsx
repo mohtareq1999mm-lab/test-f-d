@@ -1,6 +1,7 @@
 import AdCardTile from '@/components/AdCardTile';
+import SortSelect from '@/components/SortSelect';
 import SearchFilters from '@/components/SearchFilters';
-import { Pagination, Select } from '@/components/ui';
+import { Pagination } from '@/components/ui';
 import { getJson } from '@/lib/api';
 import { dictionary, type Locale } from '@/lib/i18n';
 import type { AdCard, Category, Paginated } from '@/lib/types';
@@ -82,23 +83,7 @@ export default async function SearchPage({
             </p>
           </div>
 
-          <form action={`/${locale}/search`} className="flex items-center gap-2">
-            {q === '' ? null : <input type="hidden" name="q" value={q} />}
-            {categoryId === '' ? null : <input type="hidden" name="category_id" value={categoryId} />}
-            <label htmlFor="sort" className="text-sm text-muted">
-              {t.sort}
-            </label>
-            <Select id="sort" name="sort" defaultValue={sort} className="w-44">
-              {sortOptions.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-            <button type="submit" className="rounded-full border border-line px-3 py-2 text-sm font-medium">
-              {t.apply}
-            </button>
-          </form>
+          <SortSelect locale={locale} label={t.sort} options={sortOptions} value={sort} />
         </div>
 
         {results.data.length === 0 ? (

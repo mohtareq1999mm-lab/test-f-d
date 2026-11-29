@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] The reasons come from the API
-- [ ] A report is confirmed back to the visitor
-- [ ] Reporting twice is handled
+- [x] The reasons come from the API
+- [x] A report is confirmed back to the visitor
+- [x] Reporting twice is handled
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

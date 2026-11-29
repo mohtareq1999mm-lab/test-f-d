@@ -16,9 +16,9 @@
 
 ## Acceptance criteria
 
-- [ ] A published page renders its Arabic and English body
-- [ ] An unpublished page is not reachable
+- [x] A published page renders its Arabic and English body
+- [x] An unpublished page is not reachable
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

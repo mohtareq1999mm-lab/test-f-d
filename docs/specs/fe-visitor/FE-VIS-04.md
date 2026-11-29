@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] Filters come from the API, not a fixed list
-- [ ] Choosing a category reloads its filters
-- [ ] Filters survive pagination and back navigation
+- [x] Filters come from the API, not a fixed list
+- [x] Choosing a category reloads its filters
+- [x] Filters survive pagination and back navigation
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.
