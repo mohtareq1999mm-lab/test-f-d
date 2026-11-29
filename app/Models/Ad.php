@@ -29,7 +29,7 @@ class Ad extends Model
         'free_cycle_started_on', 'slug', 'contact_whatsapp', 'contact_phone',
         'whatsapp_number', 'phone_number', 'published_at', 'expires_at',
         'rejection_reason', 'suspension_reason', 'price', 'is_pinned', 'queue_rank',
-        'reviews_count', 'good_reviews_count', 'rating_avg',
+        'reviews_count', 'good_reviews_count', 'rating_avg', 'advertiser_rating_avg',
     ];
 
     protected function casts(): array
@@ -48,12 +48,23 @@ class Ad extends Model
             'reviews_count' => 'integer',
             'good_reviews_count' => 'integer',
             'rating_avg' => 'decimal:2',
+            'advertiser_rating_avg' => 'decimal:2',
         ];
     }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class);
     }
 
     public function category(): BelongsTo
