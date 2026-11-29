@@ -6,10 +6,13 @@ use App\Http\Controllers\Api\V1\Admin\AdController as AdminAdController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\V1\Admin\CategoryFieldController as AdminCategoryFieldController;
+use App\Http\Controllers\Api\V1\Admin\CouponBatchController as AdminCouponBatchController;
+use App\Http\Controllers\Api\V1\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Api\V1\Admin\FieldTypeController as AdminFieldTypeController;
 use App\Http\Controllers\Api\V1\Admin\FreeAllowanceController as AdminFreeAllowanceController;
 use App\Http\Controllers\Api\V1\Admin\LocationController as AdminLocationController;
 use App\Http\Controllers\Api\V1\Admin\PackageController as AdminPackageController;
+use App\Http\Controllers\Api\V1\Admin\PartnerController as AdminPartnerController;
 use App\Http\Controllers\Api\V1\Admin\PaymentMethodController as AdminPaymentMethodController;
 use App\Http\Controllers\Api\V1\Admin\PaymentRequestController as AdminPaymentRequestController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
@@ -24,6 +27,7 @@ use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\LocationController;
+use App\Http\Controllers\Api\V1\My\CouponPreviewController as MyCouponPreviewController;
 use App\Http\Controllers\Api\V1\My\InvoiceController as MyInvoiceController;
 use App\Http\Controllers\Api\V1\My\PaymentRequestController as MyPaymentRequestController;
 use App\Http\Controllers\Api\V1\MyAdController;
@@ -76,6 +80,9 @@ Route::middleware(['auth:api', 'active', 'session.current', 'user.locale'])->gro
     Route::get('my/invoices', [MyInvoiceController::class, 'index']);
     Route::get('my/invoices/{invoice}', [MyInvoiceController::class, 'show']);
     Route::get('my/invoices/{invoice}/pdf', [MyInvoiceController::class, 'download']);
+
+    // What a coupon does to a price, before the user pays.
+    Route::post('my/coupons/preview', [MyCouponPreviewController::class, 'store']);
     Route::get('my/ads/allowance', [MyAdController::class, 'allowance']);
     Route::get('my/ads', [MyAdController::class, 'index']);
     Route::post('my/ads', [MyAdController::class, 'store']);
@@ -140,6 +147,14 @@ Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'us
     Route::get('payment-methods', [AdminPaymentMethodController::class, 'index'])->middleware('permission:payments.manage');
     Route::post('payment-methods', [AdminPaymentMethodController::class, 'store'])->middleware('permission:payments.manage');
     Route::patch('payment-methods/{paymentMethod}', [AdminPaymentMethodController::class, 'update'])->middleware('permission:payments.manage');
+    Route::get('partners', [AdminPartnerController::class, 'index'])->middleware('permission:coupons.manage');
+    Route::post('partners', [AdminPartnerController::class, 'store'])->middleware('permission:coupons.manage');
+    Route::patch('partners/{partner}', [AdminPartnerController::class, 'update'])->middleware('permission:coupons.manage');
+    Route::get('coupon-batches', [AdminCouponBatchController::class, 'index'])->middleware('permission:coupons.manage');
+    Route::post('coupon-batches', [AdminCouponBatchController::class, 'store'])->middleware('permission:coupons.manage');
+    Route::get('coupon-batches/{couponBatch}', [AdminCouponBatchController::class, 'show'])->middleware('permission:coupons.manage');
+    Route::get('coupons', [AdminCouponController::class, 'index'])->middleware('permission:coupons.manage');
+    Route::get('coupons/{coupon}', [AdminCouponController::class, 'show'])->middleware('permission:coupons.manage');
     Route::get('payment-requests', [AdminPaymentRequestController::class, 'index'])->middleware('permission:payments.manage');
     Route::get('payment-requests/{paymentRequest}/proof', [AdminPaymentRequestController::class, 'proof'])->middleware('permission:payments.manage');
     Route::post('payment-requests/{paymentRequest}/approve', [AdminPaymentRequestController::class, 'approve'])->middleware('permission:payments.manage');

@@ -42,6 +42,8 @@ class StubCoupons implements CouponGateway
         return new CouponReservation($code, $this->discount, 'reservation-1');
     }
 
+    public function attach(CouponReservation $reservation, PaymentRequest $request): void {}
+
     public function confirm(CouponReservation $reservation): void
     {
         if ($this->failOnConfirm) {
