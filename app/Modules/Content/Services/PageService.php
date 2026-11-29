@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Services\Pages;
+namespace App\Modules\Content\Services;
 
-use App\Models\Page;
-use App\Models\PageVersion;
+use App\Modules\Content\Models\Page;
+use App\Modules\Content\Models\PageVersion;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
