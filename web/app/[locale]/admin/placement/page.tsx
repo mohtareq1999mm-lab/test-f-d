@@ -6,6 +6,7 @@ import { ApiError } from '@/lib/api';
 import { apiFetch, apiJson, jsonBody } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { dictionary, localized, type Locale } from '@/lib/i18n';
+import { sectionTypeLabel } from '@/lib/settings-labels';
 import type { Category, HomePlacement, HomeSectionAdmin } from '@/lib/types';
 
 export default function AdminPlacementPage({ params }: { params: { locale: Locale } }) {
@@ -98,7 +99,7 @@ export default function AdminPlacementPage({ params }: { params: { locale: Local
             {sections.map((section) => (
               <li key={section.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface px-3 py-2">
                 <span>
-                  {localized(section.title, locale)} <span className="text-xs text-muted">({section.type} · {section.position})</span>
+                  {localized(section.title, locale)} <span className="text-xs text-muted">({sectionTypeLabel(section.type, locale)} · {section.position})</span>
                 </span>
                 <div className="flex items-center gap-2">
                   <Badge tone={section.is_visible ? 'green' : 'neutral'}>{section.is_visible ? t.visible : t.hidden}</Badge>
@@ -114,10 +115,10 @@ export default function AdminPlacementPage({ params }: { params: { locale: Local
         <form onSubmit={addSection} className="flex flex-wrap items-end gap-2">
           <Field label={t.type} htmlFor="section-type" required>
             <select id="section-type" name="type" required className="rounded-xl border border-line px-3 py-2 text-sm">
-              <option value="banner">banner</option>
-              <option value="categories">categories</option>
-              <option value="ads_slider">ads_slider</option>
-              <option value="text_block">text_block</option>
+              <option value="banner">{sectionTypeLabel('banner', locale)}</option>
+              <option value="categories">{sectionTypeLabel('categories', locale)}</option>
+              <option value="ads_slider">{sectionTypeLabel('ads_slider', locale)}</option>
+              <option value="text_block">{sectionTypeLabel('text_block', locale)}</option>
             </select>
           </Field>
           <Field label={`${t.title} (عربي)`} htmlFor="section_title_ar" required>

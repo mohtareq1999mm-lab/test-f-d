@@ -209,8 +209,8 @@ Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'us
     Route::get('home-sections', [AdminHomeSectionController::class, 'index'])->middleware('permission:placement.manage');
     Route::post('home-sections', [AdminHomeSectionController::class, 'store'])->middleware('permission:placement.manage');
     Route::post('home-sections/reorder', [AdminHomeSectionController::class, 'reorder'])->middleware('permission:placement.manage');
-    Route::patch('home-sections/{homeSection}', [AdminHomeSectionController::class, 'update'])->middleware('permission:placement.manage');
-    Route::delete('home-sections/{homeSection}', [AdminHomeSectionController::class, 'destroy'])->middleware('permission:placement.manage');
+    Route::patch('home-sections/{section}', [AdminHomeSectionController::class, 'update'])->middleware('permission:placement.manage');
+    Route::delete('home-sections/{section}', [AdminHomeSectionController::class, 'destroy'])->middleware('permission:placement.manage');
 
     Route::get('home-placements', [AdminHomePlacementController::class, 'index'])->middleware('permission:placement.manage');
     Route::get('home-placements/eligible', [AdminHomePlacementController::class, 'eligible'])->middleware('permission:placement.manage');
