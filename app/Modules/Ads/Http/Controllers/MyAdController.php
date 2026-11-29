@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Ads\Enums\AdFunding;
 use App\Modules\Ads\Http\Resources\MyAdResource;
 use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Repositories\Contracts\AdRepository;
 use App\Modules\Ads\Services\AdFieldValidator;
 use App\Modules\Ads\Services\AdService;
 use App\Modules\Ads\Services\FreeAllowance;
@@ -33,15 +34,12 @@ class MyAdController extends Controller
         private readonly FreeAllowance $allowance,
         private readonly CategoryFieldResolver $fields,
         private readonly SubscriptionService $subscriptions,
+        private readonly AdRepository $repository,
     ) {}
 
     public function index(Request $request): JsonResponse
     {
-        $ads = Ad::query()
-            ->ownedBy($request->user()->getKey())
-            ->with(['category', 'location', 'approvedContent', 'pendingContent'])
-            ->orderByDesc('id')
-            ->paginate(20);
+        $ads = $this->repository->paginateOwned((int) $request->user()->getKey());
 
         return response()->json([
             'data' => MyAdResource::collection($ads->items()),

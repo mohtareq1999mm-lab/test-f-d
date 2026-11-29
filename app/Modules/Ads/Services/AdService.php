@@ -14,6 +14,7 @@ use App\Modules\Ads\Notifications\AdCategoryMoved;
 use App\Modules\Ads\Notifications\AdReinstated;
 use App\Modules\Ads\Notifications\AdRejected;
 use App\Modules\Ads\Notifications\AdSuspended;
+use App\Modules\Ads\Repositories\Contracts\AdRepository;
 use App\Modules\Ads\Support\AdSlug;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Support\CategoryFieldResolver;
@@ -47,6 +48,7 @@ class AdService
         private readonly AdSlug $slugs,
         private readonly BusinessClock $clock,
         private readonly SubscriptionService $subscriptions,
+        private readonly AdRepository $repository,
     ) {}
 
     /**
@@ -85,7 +87,7 @@ class AdService
         $freePlace = $funding === AdFunding::Free ? $this->allowance->nextPlace($owner) : null;
 
         return DB::transaction(function () use ($owner, $data, $files, $category, $funding, $subscription, $slot, $freePlace) {
-            $ad = Ad::create([
+            $ad = $this->repository->create([
                 'user_id' => $owner->getKey(),
                 'subscription_id' => $subscription?->getKey(),
                 'package_slot_id' => $slot?->getKey(),
@@ -545,11 +547,7 @@ class AdService
      */
     public function expireDue(): int
     {
-        $ads = Ad::query()
-            ->where('status', AdStatus::Live)
-            ->whereNotNull('expires_at')
-            ->where('expires_at', '<=', now())
-            ->get();
+        $ads = $this->repository->dueToExpire();
 
         foreach ($ads as $ad) {
             $ad->forceFill(['status' => AdStatus::Expired])->save();
@@ -565,7 +563,7 @@ class AdService
      */
     public function purgeDeleted(): int
     {
-        $ads = Ad::onlyTrashed()->where('deleted_at', '<=', now()->subMonth())->get();
+        $ads = $this->repository->deletedBefore(now()->subMonth());
 
         foreach ($ads as $ad) {
             foreach ($ad->contents()->with('media')->get() as $content) {
