@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import Icon from '@/components/Icon';
 import { formatPrice } from '@/lib/format';
 import { dictionary, localized, type Locale } from '@/lib/i18n';
 
 type Tone = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 const tones: Record<Tone, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-strong disabled:bg-accent/60',
-  secondary: 'border border-line bg-card text-ink hover:border-ink/30',
-  ghost: 'text-ink hover:bg-surface',
+  primary: 'bg-accent text-white shadow-(--shadow-cta) hover:bg-accent-strong hover:-translate-y-px disabled:bg-accent/60 disabled:shadow-none',
+  secondary: 'border border-line bg-card text-ink shadow-sm hover:border-ink/40 hover:bg-surface',
+  ghost: 'text-ink hover:bg-ink/5',
   danger: 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100',
 };
 
@@ -33,7 +34,7 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed ${tones[tone]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition active:translate-y-px disabled:cursor-not-allowed ${tones[tone]} ${className}`}
       {...rest}
     >
       {children}
@@ -55,7 +56,7 @@ export function LinkButton({
   return (
     <Link
       href={href}
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${tones[tone]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition active:translate-y-px ${tones[tone]} ${className}`}
     >
       {children}
     </Link>
@@ -63,15 +64,18 @@ export function LinkButton({
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-line bg-card p-4 ${className}`}>{children}</div>;
+  return <div className={`rounded-3xl border border-line/70 bg-card p-5 shadow-(--shadow-soft) ${className}`}>{children}</div>;
 }
 
 export function SectionTitle({ children, action, as = 'h1' }: { children: ReactNode; action?: ReactNode; as?: 'h1' | 'h2' }) {
   const Heading = as;
 
   return (
-    <div className="mb-4 flex items-center justify-between gap-3">
-      <Heading className="text-xl font-bold text-ink">{children}</Heading>
+    <div className="mb-5 flex items-center justify-between gap-3">
+      <Heading className="flex items-center gap-3 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+        <span aria-hidden="true" className="h-7 w-1.5 rounded-full bg-accent" />
+        {children}
+      </Heading>
       {action}
     </div>
   );
@@ -98,7 +102,7 @@ export function Field({
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={htmlFor} className="text-sm font-medium text-ink">
+      <label htmlFor={htmlFor} className="text-sm font-semibold text-ink">
         {label}
         {required ? <span className="text-accent"> *</span> : null}
       </label>
@@ -110,7 +114,7 @@ export function Field({
 }
 
 const controlClass =
-  'w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink outline-none transition focus:border-accent disabled:bg-surface';
+  'w-full rounded-2xl border border-line bg-card px-4 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/80 hover:border-ink/30 focus:border-accent focus:ring-4 focus:ring-accent/15 disabled:bg-surface';
 
 export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${controlClass} ${props.className ?? ''}`} />;
@@ -132,12 +136,12 @@ export function Alert({
   children: ReactNode;
 }) {
   const tones = {
-    info: 'border-line bg-surface text-body',
+    info: 'border-ink/10 bg-ink/5 text-ink',
     success: 'border-green-200 bg-green-50 text-green-800',
     error: 'border-red-200 bg-red-50 text-red-700',
   } as const;
 
-  return <div className={`rounded-xl border px-4 py-3 text-sm ${tones[tone]}`}>{children}</div>;
+  return <div className={`rounded-2xl border px-4 py-3 text-sm font-medium ${tones[tone]}`}>{children}</div>;
 }
 
 export function Badge({ tone = 'neutral', children }: { tone?: 'neutral' | 'accent' | 'ink' | 'green' | 'red' | 'amber'; children: ReactNode }) {
@@ -150,7 +154,7 @@ export function Badge({ tone = 'neutral', children }: { tone?: 'neutral' | 'acce
     amber: 'bg-amber-100 text-amber-800',
   } as const;
 
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${tones[tone]}`}>{children}</span>;
 }
 
 const statusTones: Record<string, 'neutral' | 'accent' | 'ink' | 'green' | 'red' | 'amber'> = {
@@ -178,8 +182,11 @@ export function StatusBadge({ status, locale }: { status: string; locale: Locale
 
 export function EmptyState({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line bg-card px-6 py-10 text-center text-sm text-muted">
-      <p>{children}</p>
+    <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-ink/20 bg-card px-6 py-12 text-center text-sm text-muted">
+      <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
+        <Icon name="search" className="h-6 w-6" />
+      </span>
+      <p className="max-w-sm text-base text-body">{children}</p>
       {action}
     </div>
   );

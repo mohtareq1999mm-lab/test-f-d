@@ -14,7 +14,13 @@
   --color-card: #ffffff;
   --color-line: #e7e2da;
   --color-body: #424145;
-  --color-muted: #959799;
+  --color-muted: #6f7378;
+  --color-ink-soft: #1d3b64;
+  --color-accent-soft: #fff1e3;
+
+  --shadow-soft: 0 1px 2px rgb(11 31 56 / 0.05), 0 8px 24px -12px rgb(11 31 56 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(11 31 56 / 0.06), 0 18px 40px -16px rgb(11 31 56 / 0.30);
+  --shadow-cta: 0 10px 24px -10px rgb(233 114 14 / 0.65);
 
   --font-sans: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
   --font-display: var(--font-latin), var(--font-arabic), system-ui, sans-serif;
@@ -46,4 +52,37 @@ html[lang="ar"] body {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+main > * {
+  animation: rise 0.35s ease-out both;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main > * {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition-duration: 0.01ms !important;
+  }
 }

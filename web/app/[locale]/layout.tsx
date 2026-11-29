@@ -3,6 +3,7 @@ import { Archivo, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import MobileTabBar from '@/components/MobileTabBar';
 import { SessionProvider } from '@/lib/session';
 import { dictionary, direction, isLocale, locales, type Locale } from '@/lib/i18n';
 
@@ -64,8 +65,9 @@ export default async function LocaleLayout({
       <body className="min-h-screen bg-surface text-ink">
         <SessionProvider>
           <Header locale={locale} />
-          <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6">{children}</main>
+          <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8">{children}</main>
           <Footer locale={locale} />
+          <MobileTabBar locale={locale} />
         </SessionProvider>
       </body>
     </html>
