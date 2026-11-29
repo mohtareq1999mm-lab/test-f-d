@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\Coupon;
-use App\Models\CouponBatch;
-use App\Models\Partner;
 use App\Modules\Core\Models\User;
+use App\Modules\Coupons\Models\Coupon;
+use App\Modules\Coupons\Models\CouponBatch;
+use App\Modules\Coupons\Models\Partner;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

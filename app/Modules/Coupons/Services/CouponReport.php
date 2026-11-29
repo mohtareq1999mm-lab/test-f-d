@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Services\Coupons;
+namespace App\Modules\Coupons\Services;
 
-use App\Models\Coupon;
-use App\Models\CouponBatch;
+use App\Modules\Coupons\Models\Coupon;
+use App\Modules\Coupons\Models\CouponBatch;
 use Illuminate\Database\Eloquent\Builder;
 
 /**

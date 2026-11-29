@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\My;
+namespace App\Modules\Coupons\Http\Controllers\My;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Coupons\Services\CouponService;
 use App\Modules\Packages\Models\Package;
-use App\Services\Coupons\CouponService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

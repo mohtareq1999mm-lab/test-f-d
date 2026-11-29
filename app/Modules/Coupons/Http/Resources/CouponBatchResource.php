@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Http\Resources;
+namespace App\Modules\Coupons\Http\Resources;
 
-use App\Models\CouponBatch;
+use App\Modules\Coupons\Models\CouponBatch;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

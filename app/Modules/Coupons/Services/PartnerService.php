@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Services\Coupons;
+namespace App\Modules\Coupons\Services;
 
-use App\Models\Partner;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
+use App\Modules\Coupons\Models\Partner;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 

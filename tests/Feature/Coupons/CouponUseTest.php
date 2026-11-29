@@ -1,8 +1,8 @@
 <?php
 
 use App\Enums\CouponUsageStatus;
-use App\Models\CouponUsage;
 use App\Modules\Core\Models\User;
+use App\Modules\Coupons\Models\CouponUsage;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Payments\Models\PaymentMethod;
 use App\Modules\Payments\Models\PaymentRequest;
