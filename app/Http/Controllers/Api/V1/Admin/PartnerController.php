@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\PartnerResource;
+use App\Models\Partner;
+use App\Services\Coupons\CouponReport;
+use App\Services\Coupons\PartnerService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * The businesses the platform made deals with. Each one is listed with its
+ * batches and what its codes are doing.
+ */
+class PartnerController extends Controller
+{
+    public function __construct(
+        private readonly PartnerService $partners,
+        private readonly CouponReport $report,
+    ) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $partners = Partner::query()
+            ->withCount('batches')
+            ->when(array_key_exists('is_active', $data), fn ($query) => $query->where('is_active', (bool) $data['is_active']))
+            ->orderBy('id')
+            ->get();
+
+        $partners->each(function (Partner $partner): void {
+            $partner->coupons_count = $this->report->counts($partner->getKey());
+        });
+
+        return response()->json(['data' => PartnerResource::collection($partners)]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $partner = $this->partners->create($this->validated($request, true), $request->user());
+
+        $partner->coupons_count = $this->report->counts($partner->getKey());
+
+        return response()->json([
+            'data' => new PartnerResource($partner->loadCount('batches')),
+            'message' => __('coupons.partner_created'),
+        ], 201);
+    }
+
+    public function update(Request $request, Partner $partner): JsonResponse
+    {
+        $updated = $this->partners->update($partner, $this->validated($request, false), $request->user());
+
+        $updated->coupons_count = $this->report->counts($updated->getKey());
+
+        return response()->json([
+            'data' => new PartnerResource($updated->loadCount('batches')),
+            'message' => __('coupons.partner_updated'),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validated(Request $request, bool $creating): array
+    {
+        $required = $creating ? 'required' : 'sometimes';
+
+        return $request->validate([
+            'name' => [$required, 'array'],
+            'name.ar' => [$required, 'string', 'max:120'],
+            'name.en' => ['nullable', 'string', 'max:120'],
+            'is_active' => ['sometimes', 'boolean'],
+            'note' => ['nullable', 'string', 'max:1000'],
+        ]);
+    }
+}

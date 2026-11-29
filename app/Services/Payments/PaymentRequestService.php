@@ -50,22 +50,11 @@ class PaymentRequestService
         }
 
         $price = $this->money($package->price);
-        $reservation = $this->reserve($data['coupon_code'] ?? null, $user, $package, $price);
-        $discount = $reservation === null ? '0.00' : $this->money($reservation->discount);
-        $total = $this->money(max(0, (float) $price - (float) $discount));
 
-        // A free request (a full discount, from Epic 6) has nothing to prove.
-        if ($proof === null && (float) $total > 0) {
-            if ($reservation !== null) {
-                $this->coupons->release($reservation);
-            }
-
-            throw ValidationException::withMessages(['proof' => __('payments.proof_required')]);
-        }
-
-        return DB::transaction(function () use ($user, $package, $method, $data, $proof, $price, $discount, $total, $reservation) {
-            // One pending request per package; different packages at the same
-            // time are fine.
+        // The coupon hold, the pending check, the request and its proof sit in
+        // one transaction: a refused proof or a second waiting request takes
+        // the hold back with it, so no use of a code is spent on nothing.
+        return DB::transaction(function () use ($user, $package, $method, $data, $proof, $price) {
             $pending = PaymentRequest::query()
                 ->forUser($user->getKey())
                 ->where('package_id', $package->getKey())
@@ -74,11 +63,16 @@ class PaymentRequestService
                 ->exists();
 
             if ($pending) {
-                if ($reservation !== null) {
-                    $this->coupons->release($reservation);
-                }
-
                 throw ValidationException::withMessages(['package_id' => __('payments.pending_exists')]);
+            }
+
+            $reservation = $this->reserve($data['coupon_code'] ?? null, $user, $package, $price);
+            $discount = $reservation === null ? '0.00' : $this->money($reservation->discount);
+            $total = $this->money(max(0, (float) $price - (float) $discount));
+
+            // A free request (a full-discount coupon) has nothing to prove.
+            if ($proof === null && (float) $total > 0) {
+                throw ValidationException::withMessages(['proof' => __('payments.proof_required')]);
             }
 
             $request = PaymentRequest::create([
@@ -94,6 +88,10 @@ class PaymentRequestService
                 'status' => PaymentRequestStatus::Pending,
                 'note' => $data['note'] ?? null,
             ]);
+
+            if ($reservation !== null) {
+                $this->coupons->attach($reservation, $request);
+            }
 
             if ($proof !== null) {
                 $request->addMedia($proof)->toMediaCollection(PaymentRequest::COLLECTION_PROOF);

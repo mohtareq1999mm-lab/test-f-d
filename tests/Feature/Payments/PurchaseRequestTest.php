@@ -115,7 +115,7 @@ it('refuses a disabled method and a package that is not on sale', function () {
         ->assertJsonValidationErrors('package_id');
 });
 
-it('refuses a coupon code while coupons are not shipped', function () {
+it('refuses a coupon code that does not exist', function () {
     sendRequest(
         $this->headers,
         requestPayload($this->package, $this->method, ['coupon_code' => 'WELCOME10']),

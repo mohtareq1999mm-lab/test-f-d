@@ -3,14 +3,14 @@
 namespace App\Services\Payments\Coupons;
 
 use App\Models\Package;
+use App\Models\PaymentRequest;
 use App\Models\User;
 use Illuminate\Validation\ValidationException;
 
 /**
- * The one door between a purchase request and coupons. Epic 5 calls it three
- * times (reserve on submit, confirm on approval, release on rejection); Epic 6
- * brings the coupon tables and plugs its own implementation in here, so nothing
- * in the payment flow changes when it arrives.
+ * The one door between a purchase request and coupons: Epic 5 calls it on
+ * submit, approval and rejection, and knows nothing about how a code is
+ * checked or counted.
  */
 interface CouponGateway
 {
@@ -20,6 +20,11 @@ interface CouponGateway
      * @throws ValidationException when the code cannot be used
      */
     public function reserve(string $code, User $user, Package $package, string $price): CouponReservation;
+
+    /**
+     * Tie the held use to the request it was taken for.
+     */
+    public function attach(CouponReservation $reservation, PaymentRequest $request): void;
 
     public function confirm(CouponReservation $reservation): void;
 

@@ -3,10 +3,15 @@
 use App\Enums\SubscriptionSource;
 use App\Models\Ad;
 use App\Models\Category;
+use App\Models\Coupon;
+use App\Models\CouponBatch;
 use App\Models\FieldType;
 use App\Models\Package;
+use App\Models\Partner;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Services\Coupons\CouponBatchService;
+use App\Services\Coupons\PartnerService;
 use App\Services\Packages\PackageService;
 use App\Services\Packages\SubscriptionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -203,4 +208,50 @@ function adSubscription(User $user, ?Package $package = null, array $overrides =
         $overrides['starts_at'] ?? null,
         $overrides['ends_at'] ?? null,
     );
+}
+
+/**
+ * An admin who can run the coupon area.
+ */
+function couponAdmin(): User
+{
+    $admin = User::factory()->create();
+    $admin->givePermissionTo('coupons.manage');
+
+    return $admin;
+}
+
+/**
+ * A partner the tests can hang batches under.
+ */
+function couponPartner(array $overrides = []): Partner
+{
+    return app(PartnerService::class)->create(array_merge([
+        'name' => ['ar' => 'كنتاكي', 'en' => 'KFC'],
+    ], $overrides), User::factory()->create());
+}
+
+/**
+ * A batch with its codes already generated.
+ */
+function couponBatch(Partner $partner, array $overrides = []): CouponBatch
+{
+    return app(CouponBatchService::class)->create(array_merge([
+        'partner_id' => $partner->getKey(),
+        'name' => ['ar' => 'عرض نوفمبر', 'en' => 'November deal'],
+        'quantity' => 10,
+        'prefix' => 'KFC',
+        'digits' => 6,
+        'discount_type' => 'percent',
+        'discount_value' => 10,
+        'starts_at' => now()->subDay()->toDateString(),
+        'ends_at' => now()->addMonth()->toDateString(),
+        'uses_per_code' => 1,
+        'uses_per_user' => 1,
+    ], $overrides), User::factory()->create());
+}
+
+function couponOf(CouponBatch $batch, int $index = 0): Coupon
+{
+    return $batch->coupons()->orderBy('id')->skip($index)->firstOrFail();
 }
