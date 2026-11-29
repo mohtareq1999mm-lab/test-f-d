@@ -1,7 +1,7 @@
 <?php
 
-use App\Enums\SubscriptionSource;
 use App\Modules\Core\Models\User;
+use App\Modules\Packages\Enums\SubscriptionSource;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Models\SubscriptionReminder;
 use App\Modules\Packages\Services\SubscriptionService;

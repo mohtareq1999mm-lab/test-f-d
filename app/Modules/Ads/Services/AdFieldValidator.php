@@ -2,11 +2,11 @@
 
 namespace App\Modules\Ads\Services;
 
+use App\Modules\Ads\Support\MediaLimits;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\CategoryField;
 use App\Modules\Catalog\Services\CategoryMediaRules;
-use App\Support\Categories\CategoryFieldResolver;
-use App\Support\Media\MediaLimits;
+use App\Modules\Catalog\Support\CategoryFieldResolver;
 use Illuminate\Validation\Rule;
 
 /**

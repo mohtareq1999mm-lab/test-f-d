@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\AdStatus;
+use App\Modules\Ads\Enums\AdStatus;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
 use App\Modules\Packages\Models\Subscription;

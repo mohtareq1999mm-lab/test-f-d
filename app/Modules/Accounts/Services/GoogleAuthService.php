@@ -3,9 +3,9 @@
 namespace App\Modules\Accounts\Services;
 
 use App\Modules\Accounts\Exceptions\Auth\AccountNotActiveException;
+use App\Modules\Accounts\Support\GoogleIdentity;
 use App\Modules\Core\Enums\UserStatus;
 use App\Modules\Core\Models\User;
-use App\Support\Google\GoogleIdentity;
 use Illuminate\Support\Facades\DB;
 
 /**

@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\GrantStatus;
+use App\Modules\Accounts\Enums\GrantStatus;
 use App\Modules\Accounts\Jobs\RenewFreeForChunk;
 use App\Modules\Accounts\Jobs\RunFreeGrant;
 use App\Modules\Accounts\Models\FreeGrant;

@@ -2,7 +2,7 @@
 
 namespace App\Modules\Coupons\Models;
 
-use App\Enums\DiscountType;
+use App\Modules\Coupons\Enums\DiscountType;
 use App\Modules\Packages\Models\Package;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

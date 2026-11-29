@@ -2,8 +2,8 @@
 
 namespace App\Modules\Coupons\Services;
 
-use App\Enums\CouponUsageStatus;
 use App\Modules\Core\Models\User;
+use App\Modules\Coupons\Enums\CouponUsageStatus;
 use App\Modules\Coupons\Models\Coupon;
 use App\Modules\Coupons\Models\CouponBatch;
 use App\Modules\Coupons\Models\CouponUsage;

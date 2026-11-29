@@ -2,12 +2,12 @@
 
 namespace App\Modules\Payments\Services;
 
-use App\Enums\PaymentRequestStatus;
-use App\Enums\SubscriptionSource;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
+use App\Modules\Packages\Enums\SubscriptionSource;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Services\SubscriptionService;
+use App\Modules\Payments\Enums\PaymentRequestStatus;
 use App\Modules\Payments\Models\PaymentMethod;
 use App\Modules\Payments\Models\PaymentRequest;
 use App\Modules\Payments\Notifications\PaymentApproved;

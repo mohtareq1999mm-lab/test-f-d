@@ -2,11 +2,11 @@
 
 namespace App\Modules\Placement\Services;
 
-use App\Enums\AdFunding;
-use App\Enums\SubscriptionStatus;
+use App\Modules\Ads\Enums\AdFunding;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
+use App\Modules\Packages\Enums\SubscriptionStatus;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Placement\Models\HomePlacement;

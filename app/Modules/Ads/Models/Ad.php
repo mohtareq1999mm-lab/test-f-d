@@ -2,10 +2,10 @@
 
 namespace App\Modules\Ads\Models;
 
-use App\Enums\AdContentStatus;
-use App\Enums\AdFunding;
-use App\Enums\AdStatus;
 use App\Modules\Accounts\Models\FreePlace;
+use App\Modules\Ads\Enums\AdContentStatus;
+use App\Modules\Ads\Enums\AdFunding;
+use App\Modules\Ads\Enums\AdStatus;
 use App\Modules\Ads\Services\FreeAllowance;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Location;

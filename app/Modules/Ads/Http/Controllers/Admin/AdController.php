@@ -2,8 +2,8 @@
 
 namespace App\Modules\Ads\Http\Controllers\Admin;
 
-use App\Enums\AdStatus;
 use App\Http\Controllers\Controller;
+use App\Modules\Ads\Enums\AdStatus;
 use App\Modules\Ads\Http\Resources\AdminAdResource;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Services\AdService;

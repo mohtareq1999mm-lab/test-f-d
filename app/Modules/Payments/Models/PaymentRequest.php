@@ -2,10 +2,10 @@
 
 namespace App\Modules\Payments\Models;
 
-use App\Enums\PaymentRequestStatus;
 use App\Modules\Core\Models\User;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
+use App\Modules\Payments\Enums\PaymentRequestStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

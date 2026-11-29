@@ -1,12 +1,12 @@
 <?php
 
+use App\Modules\Ads\Support\MediaLimits;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\CategoryField;
 use App\Modules\Catalog\Models\FieldType;
 use App\Modules\Catalog\Services\CategoryMediaRules;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\SettingService;
-use App\Support\Media\MediaLimits;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

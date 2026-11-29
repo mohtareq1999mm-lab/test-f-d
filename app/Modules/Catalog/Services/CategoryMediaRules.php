@@ -2,10 +2,10 @@
 
 namespace App\Modules\Catalog\Services;
 
+use App\Modules\Ads\Support\MediaLimits;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\CategoryField;
-use App\Support\Categories\CategoryFieldResolver;
-use App\Support\Media\MediaLimits;
+use App\Modules\Catalog\Support\CategoryFieldResolver;
 
 /**
  * The upload rules of a category, built from the limits the ad carries. The

@@ -2,8 +2,8 @@
 
 namespace App\Modules\Reviews\Http\Controllers\Admin;
 
-use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
+use App\Modules\Reviews\Enums\ReportStatus;
 use App\Modules\Reviews\Http\Resources\ReportResource;
 use App\Modules\Reviews\Models\Report;
 use App\Modules\Reviews\Services\ReportService;

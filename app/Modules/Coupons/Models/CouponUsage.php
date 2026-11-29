@@ -2,8 +2,8 @@
 
 namespace App\Modules\Coupons\Models;
 
-use App\Enums\CouponUsageStatus;
 use App\Modules\Core\Models\User;
+use App\Modules\Coupons\Enums\CouponUsageStatus;
 use App\Modules\Payments\Models\PaymentRequest;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

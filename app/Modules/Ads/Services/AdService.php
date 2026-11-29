@@ -2,11 +2,10 @@
 
 namespace App\Modules\Ads\Services;
 
-use App\Enums\AdContentStatus;
-use App\Enums\AdFunding;
-use App\Enums\AdStatus;
-use App\Enums\SubscriptionStatus;
 use App\Modules\Accounts\Models\FreePlace;
+use App\Modules\Ads\Enums\AdContentStatus;
+use App\Modules\Ads\Enums\AdFunding;
+use App\Modules\Ads\Enums\AdStatus;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Models\AdContent;
 use App\Modules\Ads\Models\AdFieldValue;
@@ -15,16 +14,17 @@ use App\Modules\Ads\Notifications\AdCategoryMoved;
 use App\Modules\Ads\Notifications\AdReinstated;
 use App\Modules\Ads\Notifications\AdRejected;
 use App\Modules\Ads\Notifications\AdSuspended;
+use App\Modules\Ads\Support\AdSlug;
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Support\CategoryFieldResolver;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Support\BusinessClock;
+use App\Modules\Packages\Enums\SubscriptionStatus;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Services\SubscriptionService;
-use App\Support\Ads\AdSlug;
-use App\Support\Categories\CategoryFieldResolver;
-use App\Support\Search\ArabicText;
+use App\Modules\Search\Support\ArabicText;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

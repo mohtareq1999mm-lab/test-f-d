@@ -1,8 +1,8 @@
 <?php
 
-use App\Enums\PaymentRequestStatus;
 use App\Modules\Core\Models\User;
 use App\Modules\Packages\Models\Package;
+use App\Modules\Payments\Enums\PaymentRequestStatus;
 use App\Modules\Payments\Models\PaymentMethod;
 use App\Modules\Payments\Models\PaymentRequest;
 use Database\Seeders\FieldTypesSeeder;

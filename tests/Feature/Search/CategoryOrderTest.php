@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\AdFunding;
+use App\Modules\Ads\Enums\AdFunding;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use Database\Seeders\FieldTypesSeeder;

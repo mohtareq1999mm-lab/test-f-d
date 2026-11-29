@@ -2,7 +2,7 @@
 
 namespace App\Modules\Ads\Models;
 
-use App\Enums\AdContentStatus;
+use App\Modules\Ads\Enums\AdContentStatus;
 use App\Modules\Core\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

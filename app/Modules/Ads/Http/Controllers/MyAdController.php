@@ -2,21 +2,21 @@
 
 namespace App\Modules\Ads\Http\Controllers;
 
-use App\Enums\AdFunding;
 use App\Http\Controllers\Controller;
+use App\Modules\Ads\Enums\AdFunding;
 use App\Modules\Ads\Http\Resources\MyAdResource;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Services\AdFieldValidator;
 use App\Modules\Ads\Services\AdService;
 use App\Modules\Ads\Services\FreeAllowance;
+use App\Modules\Ads\Support\MediaLimits;
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Support\CategoryFieldResolver;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\SettingService;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Services\SubscriptionService;
-use App\Support\Categories\CategoryFieldResolver;
-use App\Support\Media\MediaLimits;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;

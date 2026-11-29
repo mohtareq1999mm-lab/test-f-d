@@ -3,8 +3,8 @@
 namespace App\Modules\Core\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\UpdateSettingRequest;
-use App\Http\Resources\SettingResource;
+use App\Modules\Core\Http\Requests\Admin\UpdateSettingRequest;
+use App\Modules\Core\Http\Resources\SettingResource;
 use App\Modules\Core\Models\Setting;
 use App\Modules\Core\Services\SettingService;
 use Illuminate\Http\JsonResponse;

@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\AdContentStatus;
+use App\Modules\Ads\Enums\AdContentStatus;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
 use Database\Seeders\FieldTypesSeeder;

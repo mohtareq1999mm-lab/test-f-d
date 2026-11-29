@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\AdStatus;
+use App\Modules\Ads\Enums\AdStatus;
 use App\Modules\Core\Models\AuditLog;
 use App\Modules\Core\Models\User;
 use App\Modules\Reviews\Models\Report;
