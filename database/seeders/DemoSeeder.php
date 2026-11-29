@@ -79,6 +79,10 @@ class DemoSeeder extends Seeder
                 $this->user('فاطمة الزهراء', 'fatma@4deal.test', '+201001112232', 'الدقي'),
             ];
 
+            foreach (DemoCatalog::USERS as $index => [$name, $prefix]) {
+                $people[] = $this->user($name, $prefix.'@4deal.test', '+2010011123'.str_pad((string) (10 + $index), 2, '0', STR_PAD_LEFT), DemoCatalog::AREAS[$index % count(DemoCatalog::AREAS)]);
+            }
+
             $locations = $this->locations();
             $categories = $this->categories($admin);
             $packages = $this->packages($admin);
@@ -93,7 +97,7 @@ class DemoSeeder extends Seeder
             $this->pages($admin);
             $this->notifications();
             $this->payments($admin);
-            $this->reviewsAndReports($people);
+            $this->reviewsAndReports($people, $admin);
         });
 
         // Ahmed's Corolla is paid for by his Pro subscription, so it takes a place
@@ -112,7 +116,7 @@ class DemoSeeder extends Seeder
      *
      * @param  array<int, User>  $people
      */
-    private function reviewsAndReports(array $people): void
+    private function reviewsAndReports(array $people, User $admin): void
     {
         $ads = Ad::query()->where('status', 'live')->orderBy('id')->get();
         $reviews = app(ReviewService::class);
@@ -127,6 +131,37 @@ class DemoSeeder extends Seeder
 
             AdContactEvent::create(['ad_id' => $ad->getKey(), 'user_id' => $buyer->getKey(), 'type' => 'whatsapp']);
             $reviews->submit($ad, $buyer, ['ad_rating' => 5 - $index, 'comment' => $comment]);
+        }
+
+        // More approved reviews so ad pages and ratings look lived in.
+        $more = [
+            [5, 'ممتاز جدًا، البائع محترم والإعلان مطابق للصور'],
+            [4, 'تعامل كويس وسريع في الرد'],
+            [5, 'اتفقنا على السعر بسهولة والحالة زي الوصف'],
+            [4, 'المنتج كويس بس التسليم اتأخر شوية'],
+            [5, 'أنصح بالتعامل معه، أمين وواضح'],
+            [3, 'مقبول، كنت متوقع حالة أحسن شوية'],
+        ];
+        $liveAds = Ad::query()->where('status', 'live')->orderBy('id')->get();
+
+        foreach ($more as $index => [$stars, $comment]) {
+            foreach ([0, 7, 13, 19, 26] as $step) {
+                $ad = $liveAds->get(($index * 9 + $step) % $liveAds->count());
+                $buyer = $people[12 + (($index * 5 + $step) % 22)];
+
+                if ((int) $ad->user_id === (int) $buyer->getKey()) {
+                    continue;
+                }
+
+                AdContactEvent::create(['ad_id' => $ad->getKey(), 'user_id' => $buyer->getKey(), 'type' => 'whatsapp']);
+
+                try {
+                    $review = $reviews->submit($ad, $buyer, ['ad_rating' => $stars, 'comment' => $comment]);
+                    $reviews->approve($review, $admin);
+                } catch (\Throwable) {
+                    // A buyer reviews an ad once; a repeat pair is skipped.
+                }
+            }
         }
 
         foreach ([[0, 'الصور مش بتاعة الإعلان'], [1, 'السعر غير حقيقي']] as [$index, $note]) {
@@ -186,9 +221,21 @@ class DemoSeeder extends Seeder
         $service = app(PageService::class);
 
         $pages = [
-            ['about', 'page', 'عن المنصة', 'About', 'المنصة بتجمع البائع والمشتري في مكان واحد، من غير عمولة على التواصل.', 'We put buyers and sellers in one place, with no commission on contact.', true],
-            ['terms', 'terms', 'الشروط والأحكام', 'Terms', 'باستخدامك المنصة بتوافق إنك مسؤول عن صحة إعلانك وإن التعامل بينك وبين المشتري مباشر.', 'By using the platform you agree you are responsible for your ad and that deals are between you and the buyer.', true],
-            ['privacy', 'privacy', 'سياسة الخصوصية', 'Privacy', 'بنحتفظ بأرقام التواصل ومبنعرضهاش غير للمستخدم المسجّل.', 'We keep contact numbers and show them to signed-in users only.', true],
+            ['about', 'page', 'عن المنصة', 'About',
+                "4-DEAL منصة إعلانات مبوبة بتجمع البائع والمشتري في مكان واحد، من غير عمولة على التواصل.\n\nبدأنا عشان نخلي البيع والشراء أسهل وأأمن: كل إعلان بيتراجع قبل ما يظهر، وأرقام التواصل بتظهر للمستخدم المسجّل بس.\n\nبتلاقي عندنا سيارات وعقارات وإلكترونيات وأثاث وأزياء ووظائف وخدمات في كل المحافظات، وتقدر تنشر إعلانك مجانًا في دقايق.",
+                "4-DEAL is a classifieds platform that puts buyers and sellers in one place, with no commission on contact.\n\nEvery ad is reviewed before it shows, and contact numbers are shown to signed-in users only.\n\nFind cars, property, electronics, furniture, fashion, jobs and services across Egypt, and post your own ad for free in minutes.", true],
+            ['terms', 'terms', 'الشروط والأحكام', 'Terms',
+                "باستخدامك المنصة بتوافق على الشروط دي:\n\n1. إنت مسؤول عن صحة بيانات إعلانك وصوره.\n2. ممنوع نشر سلع أو خدمات مخالفة للقانون.\n3. التعامل المالي بينك وبين المشتري مباشر، والمنصة مش طرف فيه.\n4. من حقنا نرفض أو نوقف أي إعلان مخالف.\n5. الإعلان المجاني بيخضع للحد المسموح لكل مستخدم، والباقات بتزود الحد وبتدي أولوية في الظهور.",
+                "By using the platform you agree to these terms:\n\n1. You are responsible for the accuracy of your ad and its photos.\n2. Illegal goods or services are not allowed.\n3. Payment is between you and the buyer. The platform is not a party to it.\n4. We may reject or pause any ad that breaks the rules.\n5. Free ads follow the per-user allowance. Packages raise the limit and add placement.", true],
+            ['privacy', 'privacy', 'سياسة الخصوصية', 'Privacy',
+                "بنحترم خصوصيتك:\n\n- بنحتفظ بأرقام التواصل ومبنعرضهاش غير للمستخدم المسجّل.\n- مبنبيعش بياناتك لأي طرف.\n- بنستخدم بيانات الحساب بس لتشغيل الخدمة وإرسال التنبيهات.\n- تقدر تطلب تعديل بياناتك من صفحة حسابي في أي وقت.",
+                "We respect your privacy:\n\n- Contact numbers are shown to signed-in users only.\n- We never sell your data.\n- Account data is used only to run the service and send notifications.\n- You can edit your data from your account page at any time.", true],
+            ['help', 'page', 'مركز المساعدة', 'Help center',
+                "إزاي أنشر إعلان؟\nسجّل دخولك واضغط انشر إعلان، اختار القسم وأضف الصور والتفاصيل وابعته للمراجعة. بيظهر بعد الموافقة.\n\nليه إعلاني لسه مظهرش؟\nكل إعلان بيتراجع قبل النشر. لو اترفض هتلاقي السبب في تنبيهاتك وتقدر تعدّله وتبعته تاني.\n\nإزاي أزود عدد إعلاناتي؟\nمن صفحة الباقات اختار الباقة المناسبة وابعت طلب الدفع.\n\nإزاي أبلّغ عن إعلان مشبوه؟\nمن صفحة الإعلان اضغط بلّغ عن الإعلان واكتب السبب.",
+                "How do I post an ad?\nSign in, press Post an ad, pick a category, add photos and details, then send it for review. It shows after approval.\n\nWhy is my ad not visible yet?\nEvery ad is reviewed first. If it is rejected, the reason is in your notifications and you can edit and resend it.\n\nHow do I get more ads?\nChoose a package on the packages page and send a payment request.\n\nHow do I report a suspicious ad?\nOpen the ad and press Report this ad.", true],
+            ['safety', 'page', 'نصائح الأمان', 'Safety tips',
+                "- قابل البائع في مكان عام ومعاينة المنتج قبل الدفع.\n- متحوّلش فلوس مقدمًا لشخص متعرفوش.\n- اتأكد من أوراق السيارة أو العقار قبل أي اتفاق.\n- لو السعر أقل بكتير من السوق، خد بالك.\n- بلّغنا عن أي إعلان مشبوه من صفحة الإعلان.",
+                "- Meet the seller in a public place and inspect the item before paying.\n- Do not send money in advance to someone you do not know.\n- Check the papers of a car or property before any deal.\n- Be careful when a price is far below the market.\n- Report any suspicious ad from its page.", true],
             ['draft-offer', 'page', 'صفحة مسودة', 'Draft page', 'لسه ما اتنشرتش.', 'Not published yet.', false],
         ];
 
@@ -437,6 +484,8 @@ class DemoSeeder extends Seeder
             [5, 'services', 'new-cairo', 'تصوير مناسبات وأفراح', 'Event photography', 'تصوير فوتوغرافي وفيديو، ألبوم وفلاشة مع الباقة.', ['service' => 'تصوير', 'price' => 6500], 'live'],
         ];
 
+        $rows = array_merge($rows, DemoCatalog::rows());
+
         foreach ($rows as [$owner, $slug, $place, $titleAr, $titleEn, $description, $answers, $state]) {
             $category = $categories[$slug];
             $fields = [];
@@ -519,9 +568,9 @@ class DemoSeeder extends Seeder
         $palette = [[[20, 45, 78], [11, 31, 56]], [[255, 138, 39], [233, 114, 14]], [[66, 65, 69], [36, 36, 40]], [[247, 245, 242], [231, 226, 218]]];
         $files = [];
 
-        if (array_key_exists($seed, self::PHOTOS)) {
+        if (array_key_exists($seed, self::PHOTOS) || array_key_exists($seed, DemoCatalog::PHOTOS)) {
             foreach ([0, 1] as $index) {
-                $source = __DIR__.'/photos/ad-'.self::PHOTOS[$seed].'-'.$index.'.jpg';
+                $source = __DIR__.'/photos/ad-'.(self::PHOTOS[$seed] ?? DemoCatalog::PHOTOS[$seed]).'-'.$index.'.jpg';
                 $copy = tempnam(sys_get_temp_dir(), 'photo').'.jpg';
                 copy($source, $copy);
                 $files[] = new UploadedFile($copy, "photo-{$index}.jpg", 'image/jpeg', null, true);

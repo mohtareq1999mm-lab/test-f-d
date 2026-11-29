@@ -348,6 +348,8 @@ const ar = {
   terms: 'الشروط',
   privacy: 'الخصوصية',
   about: 'عن الموقع',
+  helpCenter: 'مركز المساعدة',
+  safetyTips: 'نصائح الأمان',
 };
 
 const en: typeof ar = {
@@ -686,6 +688,8 @@ const en: typeof ar = {
   terms: 'Terms',
   privacy: 'Privacy',
   about: 'About',
+  helpCenter: 'Help center',
+  safetyTips: 'Safety tips',
 };
 
 const dictionaries: Record<Locale, typeof ar> = { ar, en };

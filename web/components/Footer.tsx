@@ -6,6 +6,8 @@ export default function Footer({ locale }: { locale: Locale }) {
   const t = dictionary(locale);
   const links: Array<[string, string]> = [
     [`/${locale}/pages/about`, t.about],
+    [`/${locale}/pages/help`, t.helpCenter],
+    [`/${locale}/pages/safety`, t.safetyTips],
     [`/${locale}/pages/terms`, t.terms],
     [`/${locale}/pages/privacy`, t.privacy],
     [`/${locale}/packages`, t.packages],
