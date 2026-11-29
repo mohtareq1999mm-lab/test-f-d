@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Ads\Enums\AdStatus;
 use App\Modules\Ads\Http\Resources\AdminAdResource;
 use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Repositories\Contracts\AdRepository;
 use App\Modules\Ads\Services\AdService;
 use App\Modules\Catalog\Models\Category;
 use Illuminate\Http\JsonResponse;
@@ -19,7 +20,10 @@ use Illuminate\Validation\Rule;
  */
 class AdController extends Controller
 {
-    public function __construct(private readonly AdService $ads) {}
+    public function __construct(
+        private readonly AdService $ads,
+        private readonly AdRepository $repository,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -31,32 +35,22 @@ class AdController extends Controller
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
         ]);
 
-        $query = Ad::query()->with(['user', 'category', 'location', 'approvedContent', 'pendingContent']);
-
-        if ($request->boolean('pending_edits')) {
-            // The queue also carries ads whose owner sent an edit: the live ad
-            // stays up while the new version waits here.
-            $query->whereHas('pendingContent');
-        } elseif (isset($data['status'])) {
-            $query->where('status', $data['status']);
-        } else {
-            $query->where('status', AdStatus::Pending);
-        }
+        $categoryIds = null;
 
         if (isset($data['category_id'])) {
             $category = Category::query()->findOrFail($data['category_id']);
-            $query->whereIn('category_id', array_merge([$category->getKey()], $category->descendantIds()));
+            $categoryIds = array_merge([$category->getKey()], $category->descendantIds());
         }
 
-        if (isset($data['q'])) {
-            $term = '%'.$data['q'].'%';
-
-            $query->whereHas('contents', fn ($content) => $content
-                ->where('title->ar', 'like', $term)
-                ->orWhere('title->en', 'like', $term));
-        }
-
-        $ads = $query->orderBy('id')->paginate($data['per_page'] ?? 20);
+        $ads = $this->repository->paginateForAdmin(
+            [
+                'status' => $data['status'] ?? null,
+                'pending_edits' => $request->boolean('pending_edits'),
+                'category_ids' => $categoryIds,
+                'q' => $data['q'] ?? null,
+            ],
+            (int) ($data['per_page'] ?? 20),
+        );
 
         return response()->json([
             'data' => AdminAdResource::collection($ads->items()),

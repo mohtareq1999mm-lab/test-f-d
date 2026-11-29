@@ -5,6 +5,7 @@ namespace App\Modules\Ads\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Ads\Http\Resources\AdResource;
 use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Repositories\Contracts\AdRepository;
 use App\Modules\Analytics\Services\AdVisitService;
 use App\Modules\Core\Models\User;
 use App\Modules\Search\Services\AdSearchService;
@@ -20,6 +21,7 @@ class AdController extends Controller
     public function __construct(
         private readonly AdSearchService $search,
         private readonly AdVisitService $visits,
+        private readonly AdRepository $ads,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -52,12 +54,7 @@ class AdController extends Controller
      */
     public function show(Request $request, string $address)
     {
-        $id = (int) strtok($address, '-');
-
-        $ad = Ad::query()
-            ->visible()
-            ->with(['category', 'location', 'approvedContent'])
-            ->findOrFail($id);
+        $ad = $this->ads->findVisibleByAddress($address);
 
         if ($address !== $ad->address()) {
             return redirect('/api/v1/ads/'.$ad->address(), 301);

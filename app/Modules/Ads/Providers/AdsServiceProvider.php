@@ -4,6 +4,8 @@ namespace App\Modules\Ads\Providers;
 
 use App\Modules\Ads\Console\ExpireAds;
 use App\Modules\Ads\Console\PurgeDeletedAds;
+use App\Modules\Ads\Repositories\Contracts\AdRepository;
+use App\Modules\Ads\Repositories\Eloquent\EloquentAdRepository;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -15,7 +17,10 @@ class AdsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // The ad queries live behind one contract, so a caller states what it
+        // wants (what a visitor may see, what an owner may list) instead of
+        // rebuilding the conditions.
+        $this->app->bind(AdRepository::class, EloquentAdRepository::class);
     }
 
     public function boot(): void
