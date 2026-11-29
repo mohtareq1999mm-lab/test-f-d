@@ -8,7 +8,7 @@ import type { Category } from '@/lib/types';
 
 /** A category on the home page: its picture, its icon and its name. */
 export default function CategoryTile({ category, locale }: { category: Category; locale: Locale }) {
-  const [src, setSrc] = useState(`/categories/${category.slug}.svg`);
+  const [src, setSrc] = useState(`/categories/${category.slug}.jpg`);
 
   return (
     <Link
@@ -20,7 +20,11 @@ export default function CategoryTile({ category, locale }: { category: Category;
         src={src}
         alt=""
         loading="lazy"
-        onError={() => setSrc('/categories/default.svg')}
+        onError={() =>
+          setSrc((current) =>
+            current.endsWith('.jpg') ? `/categories/${category.slug}.svg` : '/categories/default.svg',
+          )
+        }
         className="aspect-[8/5] w-full object-cover transition group-hover:scale-105"
       />
       <span className="flex items-center gap-2 px-3 py-3 font-semibold text-ink">
