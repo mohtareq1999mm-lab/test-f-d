@@ -31,13 +31,13 @@ IBM Plex Sans Arabic for Arabic text, Archivo for Latin and numbers in display. 
 Mobile first, single column, cards stacked with consistent gaps. Admin uses a side menu with the area list filtered by permission. Direction comes from `dir` on the html element, so use logical properties (start/end), not left/right.
 
 ## Elevation & Depth
-Flat. Borders (`line`) separate panels. No decorative shadows.
+Soft layered depth. Cards use `--shadow-soft`, hover and sticky panels use `--shadow-lift`, the main orange button uses `--shadow-cta`. Borders (`line`) stay light. Content fades up on load (`rise`), switched off for reduced motion.
 
 ## Shapes
-Rounded cards and inputs, pill badges for status.
+Large rounded cards (3xl), pill buttons, search and badges. Navy header and footer, orange accent for the one main action. Reference is OLX for familiarity (category strip, big search, photo-first cards, list/grid toggle, mobile tab bar) with 4-DEAL creative touches (picture category tiles, price on the photo, trust strip, highlighted Pro package).
 
 ## Components
-`Button` (primary, secondary, danger), `Field` with label and hint, `Card`, `Badge`/`StatusBadge` (status label comes from i18n), `Alert` (info, success, error), `EmptyState`, `Spinner`. All live in `web/components/ui.tsx`.
+`Button` (primary, secondary, danger), `Field` with label and hint, `Card`, `Badge`/`StatusBadge` (status label comes from i18n), `Alert` (info, success, error), `EmptyState`, `Spinner`. Shared shell parts: `Header`, `Footer`, `MobileTabBar`, `AdCardTile` (grid and row layouts), `CategoryTile`, `Icon`. All live in `web/components/ui.tsx`.
 
 ## Do's and Don'ts
 - Do put every visible string in `web/lib/i18n.ts` for both languages. Never show raw API keys or enum values.

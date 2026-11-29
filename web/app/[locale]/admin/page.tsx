@@ -46,9 +46,9 @@ export default function AdminDashboardPage({ params }: { params: { locale: Local
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {cards.map(([label, value, href]) => (
           <Link key={label} href={href}>
-            <Card className="h-full">
+            <Card className="h-full transition hover:-translate-y-0.5 hover:shadow-(--shadow-lift)">
               <p className="text-sm text-muted">{label}</p>
-              <p className="font-display text-2xl font-bold text-ink">{value}</p>
+              <p className="mt-1 font-display text-3xl font-bold text-ink">{value}</p>
             </Card>
           </Link>
         ))}

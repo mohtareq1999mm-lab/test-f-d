@@ -7,6 +7,7 @@ import { formatDate, formatPrice } from '@/lib/format';
 import { dictionary, localized, type Locale } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 import type { Dashboard } from '@/lib/types';
+import Icon from '@/components/Icon';
 import { Card, EmptyState, SectionTitle, Spinner, StatusBadge } from '@/components/ui';
 
 export default function MyDashboardPage({ params }: { params: { locale: Locale } }) {
@@ -45,12 +46,18 @@ export default function MyDashboardPage({ params }: { params: { locale: Locale }
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Card>
+          <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-soft text-accent-strong">
+            <Icon name="ads" className="h-5 w-5" />
+          </span>
           <p className="text-sm text-muted">{t.allowance}</p>
           <p className="font-display text-2xl font-bold text-ink">
             {String(data.allowance.remaining ?? 0)} / {String(data.allowance.quota ?? data.allowance.ads_count ?? 0)}
           </p>
         </Card>
         <Card>
+          <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-soft text-accent-strong">
+            <Icon name="package" className="h-5 w-5" />
+          </span>
           <p className="text-sm text-muted">{t.package}</p>
           <p className="font-semibold text-ink">{data.package === null ? t.free : localized(data.package.name, locale)}</p>
           {data.package === null ? null : (
@@ -60,6 +67,9 @@ export default function MyDashboardPage({ params }: { params: { locale: Locale }
           )}
         </Card>
         <Card>
+          <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-soft text-accent-strong">
+            <Icon name="bell" className="h-5 w-5" />
+          </span>
           <p className="text-sm text-muted">{t.notifications}</p>
           <p className="font-display text-2xl font-bold text-ink">{data.unread_notifications}</p>
           <Link href={`/${locale}/my/notifications`} className="text-xs text-accent-strong">

@@ -79,12 +79,12 @@ export default function Header({ locale }: { locale: Locale }) {
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
           <Link href={`/${locale}`} className="flex items-center gap-2" aria-label={t.brand}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-dark.svg" alt={t.brand} className="h-9 w-auto" />
+            <img src="/brand/logo-dark.svg" alt={t.brand} className="h-8 w-auto" />
           </Link>
 
           <form
             action={`/${locale}/search`}
-            className="order-3 flex w-full flex-1 items-center overflow-hidden rounded-full bg-white shadow-lg ring-2 ring-transparent focus-within:ring-accent sm:order-none sm:w-auto"
+            className="order-3 flex w-full basis-full items-center sm:basis-0 sm:flex-1 overflow-hidden rounded-full bg-white shadow-lg ring-2 ring-transparent focus-within:ring-accent sm:order-none sm:w-auto"
           >
             <span aria-hidden="true" className="ps-4 text-muted">
               <Icon name="search" className="h-5 w-5" />

@@ -15,8 +15,10 @@ export default function Footer({ locale }: { locale: Locale }) {
     <footer className="mt-16 bg-ink-deep text-white/80 max-md:pb-20">
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="flex flex-col gap-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo-dark.svg" alt={t.brand} className="h-10 w-auto self-start" />
+          <span className="self-start">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo-dark.svg" alt={t.brand} className="h-9 w-auto" />
+          </span>
           <p className="max-w-sm text-sm leading-7">{t.footerNote}</p>
           <Link
             href={`/${locale}/my/ads/new`}
