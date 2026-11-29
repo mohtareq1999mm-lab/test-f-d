@@ -16,10 +16,10 @@ confirm() المتصفح: مش RTL ولا متصمم.
 
 ## Acceptance criteria
 
-- [ ] Pause and resume change the status the list shows
-- [ ] Delete asks for confirmation first
-- [ ] The ad leaves the list after delete
+- [x] Pause and resume change the status the list shows
+- [x] Delete asks for confirmation first
+- [x] The ad leaves the list after delete
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

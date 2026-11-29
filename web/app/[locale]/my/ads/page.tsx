@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import Confirm from '@/components/Confirm';
 import { Badge, Button, Card, EmptyState, SectionTitle, Spinner, StatusBadge } from '@/components/ui';
+import { ApiError } from '@/lib/api';
 import { apiJson } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { dictionary, localized, type Locale } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
-import type { MyAd, Paginated } from '@/lib/types';
+import type { Dashboard, MyAd, Paginated } from '@/lib/types';
 
 export default function MyAdsPage({ params }: { params: { locale: Locale } }) {
   const locale = params.locale;
@@ -16,11 +17,15 @@ export default function MyAdsPage({ params }: { params: { locale: Locale } }) {
   const { ready } = useSession();
   const [ads, setAds] = useState<MyAd[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [allowance, setAllowance] = useState<Dashboard['allowance'] | null>(null);
 
   const load = useCallback(async () => {
     try {
       const body = await apiJson<Paginated<MyAd>>('/my/ads');
       setAds(body.data);
+
+      const dashboard = await apiJson<{ data: Dashboard }>('/my/dashboard');
+      setAllowance(dashboard.data.allowance);
     } catch {
       setAds([]);
     }
@@ -36,8 +41,8 @@ export default function MyAdsPage({ params }: { params: { locale: Locale } }) {
     try {
       await apiJson(path, { method });
       await load();
-    } catch {
-      setMessage(t.error);
+    } catch (caught) {
+      setMessage(caught instanceof ApiError ? caught.message : t.error);
     }
   };
 
@@ -50,6 +55,12 @@ export default function MyAdsPage({ params }: { params: { locale: Locale } }) {
       <SectionTitle action={<Link href={`/${locale}/my/ads/new`} className="text-sm text-accent-strong">{t.createAd}</Link>}>
         {t.myAds}
       </SectionTitle>
+
+      {allowance === null ? null : (
+        <p data-testid="allowance" className="text-sm text-muted">
+          {t.allowance}: {t.remaining} {String(allowance.remaining ?? 0)} / {String(allowance.quota ?? allowance.ads_count ?? 0)}
+        </p>
+      )}
 
       {message === null ? null : <p className="text-sm text-red-600">{message}</p>}
 
@@ -64,7 +75,7 @@ export default function MyAdsPage({ params }: { params: { locale: Locale } }) {
               <Card className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="font-semibold text-ink">{localized(ad.title, locale) || `#${ad.id}`}</p>
+                    <p className="font-semibold text-ink">{localized(ad.title, locale) || (ad.draft ? localized(ad.draft.title, locale) : '') || `#${ad.id}`}</p>
                     <p className="text-xs text-muted">
                       {formatDate(ad.published_at, locale)}
                       {ad.has_pending_edit ? ` · ${t.waitingApproval}` : ''}
@@ -113,6 +124,7 @@ export default function MyAdsPage({ params }: { params: { locale: Locale } }) {
                     </Button>
                   ) : null}
 
+                  {ad.status === 'live' ? null : (
                   <Confirm
                     label={t.delete}
                     title={`${t.delete}؟`}
@@ -121,8 +133,9 @@ export default function MyAdsPage({ params }: { params: { locale: Locale } }) {
                     cancelLabel={t.cancel}
                     onConfirm={() => act(`/my/ads/${ad.id}`, 'DELETE')}
                   >
-                    {localized(ad.title, locale)}
+                    {localized(ad.title, locale) || (ad.draft ? localized(ad.draft.title, locale) : '')}
                   </Confirm>
+                  )}
 
                   <Link href={`/${locale}/ads/${ad.address}`} className="text-sm text-accent-strong">
                     {t.viewAd}
