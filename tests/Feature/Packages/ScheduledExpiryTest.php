@@ -2,8 +2,8 @@
 
 use App\Enums\AdStatus;
 use App\Enums\SubscriptionStatus;
-use App\Models\AuditLog;
-use App\Models\User;
+use App\Modules\Core\Models\AuditLog;
+use App\Modules\Core\Models\User;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

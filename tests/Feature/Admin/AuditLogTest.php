@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\AuditLog;
-use App\Models\User;
+use App\Modules\Core\Models\AuditLog;
+use App\Modules\Core\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 
 beforeEach(function () {

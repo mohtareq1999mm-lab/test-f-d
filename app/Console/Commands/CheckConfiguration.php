@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Support\Config\CriticalSettings;
+use App\Modules\Core\Support\CriticalSettings;
 use Illuminate\Console\Command;
 
 /**

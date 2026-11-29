@@ -2,13 +2,13 @@
 
 namespace App\Providers;
 
+use App\Modules\Core\Support\CircuitBreaker;
+use App\Modules\Core\Support\CriticalSettings;
+use App\Modules\Core\Support\FailoverRepository;
 use App\Services\Coupons\CouponService;
 use App\Services\Payments\Coupons\CouponGateway;
 use App\Support\Categories\AdUsage;
 use App\Support\Categories\NoAdsYet;
-use App\Support\Config\CriticalSettings;
-use App\Support\Resilience\CircuitBreaker;
-use App\Support\Resilience\FailoverRepository;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;

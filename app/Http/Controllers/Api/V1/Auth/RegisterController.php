@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers\Api\V1\Auth;
 
-use App\Enums\UserStatus;
-use App\Enums\VerificationPurpose;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\ResendVerificationCodeRequest;
 use App\Http\Requests\Auth\VerifyEmailRequest;
 use App\Http\Resources\UserResource;
 use App\Jobs\GrantFreeOnRegistration;
-use App\Models\User;
+use App\Modules\Core\Enums\UserStatus;
+use App\Modules\Core\Enums\VerificationPurpose;
+use App\Modules\Core\Models\User;
 use App\Services\Auth\VerificationCodeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;

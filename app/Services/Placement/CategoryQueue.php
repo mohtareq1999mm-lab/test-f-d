@@ -6,9 +6,9 @@ use App\Enums\AdFunding;
 use App\Enums\SubscriptionStatus;
 use App\Models\Ad;
 use App\Models\AdQueueEntry;
-use App\Models\User;
-use App\Services\Audit\AuditLogger;
-use App\Services\Settings\SettingService;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Services\AuditLogger;
+use App\Modules\Core\Services\SettingService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 

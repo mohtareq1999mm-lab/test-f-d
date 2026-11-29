@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AdResource;
 use App\Models\Ad;
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use App\Services\Analytics\AdVisitService;
 use App\Services\Search\AdSearchService;
 use Illuminate\Http\JsonResponse;

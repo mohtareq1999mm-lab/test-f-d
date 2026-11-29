@@ -5,7 +5,7 @@ use App\Enums\SubscriptionStatus;
 use App\Models\Category;
 use App\Models\Package;
 use App\Models\Subscription;
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

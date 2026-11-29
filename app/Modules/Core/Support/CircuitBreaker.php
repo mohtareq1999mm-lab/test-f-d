@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support\Resilience;
+namespace App\Modules\Core\Support;
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;

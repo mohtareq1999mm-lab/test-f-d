@@ -4,10 +4,10 @@ namespace App\Services\Payments;
 
 use App\Models\Invoice;
 use App\Models\PaymentRequest;
-use App\Models\User;
-use App\Services\Audit\AuditLogger;
-use App\Services\Settings\SettingService;
-use App\Support\Time\BusinessClock;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Services\AuditLogger;
+use App\Modules\Core\Services\SettingService;
+use App\Modules\Core\Support\BusinessClock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Mpdf\Mpdf;

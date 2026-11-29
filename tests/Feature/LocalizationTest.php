@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\User;
-use App\Support\Translation\HasTranslations;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Support\HasTranslations;
 use Illuminate\Database\Eloquent\Model;
 
 class TranslatedThing extends Model

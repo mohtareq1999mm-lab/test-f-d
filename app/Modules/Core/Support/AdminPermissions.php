@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support\Admin;
+namespace App\Modules\Core\Support;
 
 /**
  * One permission per admin area, so a role can be built from the areas a

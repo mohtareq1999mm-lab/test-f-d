@@ -4,7 +4,7 @@ namespace App\Services\Payments\Coupons;
 
 use App\Models\Package;
 use App\Models\PaymentRequest;
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use Illuminate\Validation\ValidationException;
 
 /**

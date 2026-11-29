@@ -2,9 +2,9 @@
 
 namespace App\Services\Auth;
 
-use App\Enums\UserStatus;
 use App\Exceptions\Auth\AccountNotActiveException;
-use App\Models\User;
+use App\Modules\Core\Enums\UserStatus;
+use App\Modules\Core\Models\User;
 use App\Support\Google\GoogleIdentity;
 use Illuminate\Support\Facades\DB;
 

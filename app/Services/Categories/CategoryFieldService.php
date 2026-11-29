@@ -5,8 +5,8 @@ namespace App\Services\Categories;
 use App\Models\Category;
 use App\Models\CategoryField;
 use App\Models\FieldType;
-use App\Models\User;
-use App\Services\Audit\AuditLogger;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 

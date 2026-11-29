@@ -2,7 +2,7 @@
 
 namespace App\Support\Media;
 
-use App\Services\Settings\SettingService;
+use App\Modules\Core\Services\SettingService;
 
 /**
  * How much media one ad may carry. The numbers belong to the ad's slot inside

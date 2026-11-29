@@ -5,9 +5,9 @@ namespace App\Services\Notifications;
 use App\Enums\SubscriptionStatus;
 use App\Models\Subscription;
 use App\Models\SubscriptionReminder;
+use App\Modules\Core\Support\BusinessClock;
 use App\Notifications\SubscriptionEnded;
 use App\Notifications\SubscriptionEndingSoon;
-use App\Support\Time\BusinessClock;
 
 /**
  * The milestone reminders: a week left, a day left, and the day it ended. The

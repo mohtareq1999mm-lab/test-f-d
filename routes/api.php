@@ -6,7 +6,6 @@ use App\Http\Controllers\Api\V1\Admin\AdController as AdminAdController;
 use App\Http\Controllers\Api\V1\Admin\AdminReportController;
 use App\Http\Controllers\Api\V1\Admin\AdminReportReasonController;
 use App\Http\Controllers\Api\V1\Admin\AdminReviewController;
-use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\V1\Admin\CategoryFieldController as AdminCategoryFieldController;
 use App\Http\Controllers\Api\V1\Admin\CouponBatchController as AdminCouponBatchController;
@@ -23,7 +22,6 @@ use App\Http\Controllers\Api\V1\Admin\PaymentMethodController as AdminPaymentMet
 use App\Http\Controllers\Api\V1\Admin\PaymentRequestController as AdminPaymentRequestController;
 use App\Http\Controllers\Api\V1\Admin\QueueController as AdminQueueController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
-use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Admin\SubscriptionController as AdminSubscriptionController;
 use App\Http\Controllers\Api\V1\Admin\UserController;
 use App\Http\Controllers\Api\V1\Auth\GoogleController;
@@ -49,7 +47,9 @@ use App\Http\Controllers\Api\V1\ReviewController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\SitemapController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
-use App\Support\Admin\AdminPermissions;
+use App\Modules\Core\Http\Controllers\AuditLogController;
+use App\Modules\Core\Http\Controllers\SettingController;
+use App\Modules\Core\Support\AdminPermissions;
 use Illuminate\Support\Facades\Route;
 
 /*

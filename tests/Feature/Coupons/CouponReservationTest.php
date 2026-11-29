@@ -7,7 +7,7 @@ use App\Models\Package;
 use App\Models\PaymentMethod;
 use App\Models\PaymentRequest;
 use App\Models\Subscription;
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use App\Services\Coupons\CouponReport;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;

@@ -3,9 +3,9 @@
 use App\Models\Category;
 use App\Models\CategoryField;
 use App\Models\FieldType;
-use App\Models\User;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Services\SettingService;
 use App\Services\Categories\CategoryMediaRules;
-use App\Services\Settings\SettingService;
 use App\Support\Media\MediaLimits;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;

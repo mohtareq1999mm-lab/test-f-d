@@ -4,8 +4,8 @@ namespace App\Services\Payments;
 
 use App\Enums\PaymentMethodType;
 use App\Models\PaymentMethod;
-use App\Models\User;
-use App\Services\Audit\AuditLogger;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 
 /**

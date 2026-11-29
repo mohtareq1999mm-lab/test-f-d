@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support\Config;
+namespace App\Modules\Core\Support;
 
 use RuntimeException;
 

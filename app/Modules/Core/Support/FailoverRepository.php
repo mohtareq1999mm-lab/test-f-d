@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support\Resilience;
+namespace App\Modules\Core\Support;
 
 use Closure;
 use Illuminate\Contracts\Cache\Repository;

@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\AuditLog;
-use App\Models\Setting;
-use App\Models\User;
-use App\Services\Settings\SettingService;
+use App\Modules\Core\Models\AuditLog;
+use App\Modules\Core\Models\Setting;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Services\SettingService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;
 

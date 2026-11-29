@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\Ad;
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;

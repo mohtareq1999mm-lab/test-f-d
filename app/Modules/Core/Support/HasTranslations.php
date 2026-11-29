@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support\Translation;
+namespace App\Modules\Core\Support;
 
 /**
  * Content models keep their Arabic and English text in one JSON column. Arabic

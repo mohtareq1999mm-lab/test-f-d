@@ -4,7 +4,7 @@ namespace App\Services\Analytics;
 
 use App\Models\Ad;
 use App\Models\AdVisit;
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 /**

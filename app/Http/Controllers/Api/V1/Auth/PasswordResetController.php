@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Api\V1\Auth;
 
-use App\Enums\VerificationPurpose;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
-use App\Models\User;
+use App\Modules\Core\Enums\VerificationPurpose;
+use App\Modules\Core\Models\User;
 use App\Services\Auth\TokenService;
 use App\Services\Auth\VerificationCodeService;
 use Illuminate\Http\JsonResponse;

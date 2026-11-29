@@ -1,7 +1,7 @@
 <?php
 
-use App\Support\Resilience\CircuitBreaker;
-use App\Support\Resilience\FailoverRepository;
+use App\Modules\Core\Support\CircuitBreaker;
+use App\Modules\Core\Support\FailoverRepository;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository;
 

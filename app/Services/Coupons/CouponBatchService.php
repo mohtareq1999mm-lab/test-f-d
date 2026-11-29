@@ -5,9 +5,9 @@ namespace App\Services\Coupons;
 use App\Enums\DiscountType;
 use App\Models\Coupon;
 use App\Models\CouponBatch;
-use App\Models\User;
-use App\Services\Audit\AuditLogger;
-use App\Support\Time\BusinessClock;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Services\AuditLogger;
+use App\Modules\Core\Support\BusinessClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 

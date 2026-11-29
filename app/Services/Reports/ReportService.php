@@ -5,9 +5,9 @@ namespace App\Services\Reports;
 use App\Enums\ReportStatus;
 use App\Models\Ad;
 use App\Models\Report;
-use App\Models\User;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Services\AuditLogger;
 use App\Services\Ads\AdService;
-use App\Services\Audit\AuditLogger;
 use Illuminate\Validation\ValidationException;
 
 /**

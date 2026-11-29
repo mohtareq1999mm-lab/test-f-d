@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources;
 
-use App\Models\AuditLog;
+use App\Modules\Core\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

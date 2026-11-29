@@ -3,9 +3,9 @@
 namespace App\Services\Free;
 
 use App\Models\FreePlace;
-use App\Models\User;
-use App\Services\Audit\AuditLogger;
-use App\Services\Settings\SettingService;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Services\AuditLogger;
+use App\Modules\Core\Services\SettingService;
 use App\Support\Media\MediaLimits;
 use Illuminate\Support\Facades\DB;
 
