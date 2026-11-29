@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\My;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\InvoiceResource;
+use App\Models\Invoice;
+use App\Support\Media\MediaResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * The invoices of one account: the frozen numbers and the PDF that was written
+ * when the payment was approved.
+ */
+class InvoiceController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $invoices = Invoice::query()
+            ->where('user_id', $request->user()->getKey())
+            ->orderByDesc('id')
+            ->get();
+
+        return response()->json(['data' => InvoiceResource::collection($invoices)]);
+    }
+
+    public function show(Request $request, Invoice $invoice): JsonResponse
+    {
+        $this->authorizeOwner($request, $invoice);
+
+        return response()->json(['data' => new InvoiceResource($invoice)]);
+    }
+
+    public function download(Request $request, Invoice $invoice): StreamedResponse
+    {
+        $this->authorizeOwner($request, $invoice);
+
+        $media = $invoice->getMedia(Invoice::COLLECTION_PDF)->first();
+
+        abort_if($media === null, 404, __('payments.invoice_not_found'));
+
+        return MediaResponse::file($media);
+    }
+
+    private function authorizeOwner(Request $request, Invoice $invoice): void
+    {
+        abort_unless($invoice->user_id === $request->user()->getKey(), 404, __('payments.invoice_not_found'));
+    }
+}
