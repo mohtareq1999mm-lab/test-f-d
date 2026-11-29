@@ -144,3 +144,14 @@ it('refuses an edit by someone who does not own the ad', function () {
         ->patchJson("/api/v1/my/ads/{$this->ad->getKey()}", adPayload($this->category))
         ->assertForbidden();
 });
+
+it('returns the saved values keyed by field id so the edit form can fill itself', function () {
+    $detail = withAuth($this->ownerHeaders)->getJson("/api/v1/my/ads/{$this->ad->getKey()}")->assertOk();
+
+    $values = $detail->json('data.values');
+    $fieldIds = $this->ad->refresh()->pendingContent->values()->pluck('category_field_id')->map(fn ($id) => (string) $id)->all();
+
+    expect($values)->toBeArray()
+        ->and(array_keys($values))->toEqualCanonicalizing($fieldIds)
+        ->and(array_is_list($values))->toBeFalse();
+});

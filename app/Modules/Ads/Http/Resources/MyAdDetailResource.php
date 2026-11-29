@@ -36,7 +36,8 @@ class MyAdDetailResource extends AdResource
             'category_id' => $this->category_id,
             'location_id' => $this->location_id,
             // The edit form posts `fields[<field id>] = value`.
-            'values' => $this->values($content),
+            // An object: the resource filter renumbers integer-keyed arrays into a list.
+            'values' => new \ArrayObject($this->values($content)),
         ]);
     }
 

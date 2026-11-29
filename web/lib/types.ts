@@ -31,6 +31,7 @@ export type AdFieldAnswer = {
   label: Translatable;
   type: string | null;
   value: unknown;
+  options?: Record<string, Translatable>;
 };
 
 export type AdMedia = {

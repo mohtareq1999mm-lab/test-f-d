@@ -146,6 +146,11 @@ export default function AdminCategoriesPage({ params }: { params: { locale: Loca
           label: { ar: data.get('label_ar'), en: data.get('label_en') },
           is_required: data.get('is_required') === 'on',
           is_filterable: data.get('is_filterable') === 'on',
+          options: String(data.get('options') ?? '')
+            .split(/[,،]/)
+            .map((item) => item.trim())
+            .filter(Boolean)
+            .map((name, index) => ({ value: `option-${index + 1}`, name: { ar: name, en: name } })),
         }),
       });
 
@@ -299,6 +304,9 @@ export default function AdminCategoriesPage({ params }: { params: { locale: Loca
             </Field>
             <Field label={`${t.name} (English)`} htmlFor="field-label-en">
               <Input id="field-label-en" name="label_en" className="w-40" />
+            </Field>
+            <Field label={locale === 'ar' ? 'الخيارات (للاختيار، افصل بفاصلة)' : 'Options (for choices, comma separated)'} htmlFor="field-options">
+              <Input id="field-options" name="options" className="w-56" />
             </Field>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="is_required" />
