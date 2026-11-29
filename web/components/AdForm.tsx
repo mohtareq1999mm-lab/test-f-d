@@ -258,7 +258,7 @@ export default function AdForm({
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form onSubmit={submit} className="mx-auto flex w-full max-w-3xl flex-col gap-5">
       {message === null ? null : <Alert tone="error">{message}</Alert>}
 
       <Card className="flex flex-col gap-3">
@@ -353,7 +353,7 @@ export default function AdForm({
                       {images.map((image, index) => (
                         <li key={`${image.name}-${index}`} className="flex w-24 flex-col items-center gap-1 text-xs">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={URL.createObjectURL(image)} alt={image.name} className="h-16 w-24 rounded-lg object-cover" />
+                          <img src={URL.createObjectURL(image)} alt={image.name} className="h-16 w-24 rounded-xl object-cover ring-2 ring-line" />
                           {index === 0 ? (
                             <span className="rounded-full bg-accent px-2 py-0.5 font-bold text-white">{t.cover}</span>
                           ) : (
@@ -413,7 +413,7 @@ export default function AdForm({
                 <Field key={field.id} label={localized(field.label, locale)} error={errors[key]} required={field.is_required}>
                   <div className="flex flex-wrap gap-2">
                     {field.options.map((option) => (
-                      <label key={option.value} className="flex items-center gap-2 rounded-full border border-line px-3 py-1 text-sm">
+                      <label key={option.value} className="flex cursor-pointer items-center gap-2 rounded-full border border-line px-4 py-2 text-sm transition hover:border-accent hover:bg-accent-soft">
                         <input
                           type="checkbox"
                           checked={selected.includes(option.value)}
@@ -442,7 +442,7 @@ export default function AdForm({
                       ['1', t.yesLabel],
                       ['0', t.noLabel],
                     ].map(([optionValue, label]) => (
-                      <label key={optionValue} className="flex items-center gap-2 rounded-full border border-line px-3 py-1 text-sm">
+                      <label key={optionValue} className="flex cursor-pointer items-center gap-2 rounded-full border border-line px-4 py-2 text-sm transition hover:border-accent hover:bg-accent-soft">
                         <input
                           type="radio"
                           name={`field-${field.id}`}
@@ -519,8 +519,8 @@ export default function AdForm({
         </Field>
       </Card>
 
-      <div className="flex gap-2">
-        <Button type="submit" disabled={busy}>
+      <div className="sticky bottom-20 z-10 flex gap-2 rounded-full border border-line/70 bg-card/95 p-2 shadow-(--shadow-lift) backdrop-blur md:bottom-4">
+        <Button type="submit" disabled={busy} className="w-full">
           {busy ? t.saving : ad === undefined ? t.submitForReview : t.save}
         </Button>
       </div>
