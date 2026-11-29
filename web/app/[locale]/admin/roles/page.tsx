@@ -5,6 +5,7 @@ import { Alert, Button, Card, EmptyState, Field, Input, SectionTitle, Spinner } 
 import { ApiError } from '@/lib/api';
 import { apiFetch, apiJson, jsonBody } from '@/lib/auth';
 import { dictionary, type Locale } from '@/lib/i18n';
+import { permissionLabel } from '@/lib/settings-labels';
 import type { Role } from '@/lib/types';
 
 export default function AdminRolesPage({ params }: { params: { locale: Locale } }) {
@@ -83,12 +84,12 @@ export default function AdminRolesPage({ params }: { params: { locale: Locale } 
       <Card>
         <form onSubmit={create} className="flex flex-col gap-3">
           <h2 className="font-bold text-ink">{t.create}</h2>
-          <Field label={t.name} htmlFor="role-name" required>
+          <Field label={t.name} htmlFor="role-name" required hint={t.roleNameHint}>
             <Input id="role-name" value={name} onChange={(event) => setName(event.target.value)} required />
           </Field>
 
           <div className="flex flex-wrap gap-2">
-            {Object.entries(permissions).map(([permission, description]) => (
+            {Object.entries(permissions).map(([permission]) => (
               <label key={permission} className="flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs">
                 <input
                   type="checkbox"
@@ -100,7 +101,7 @@ export default function AdminRolesPage({ params }: { params: { locale: Locale } 
                   }
                 />
                 {permission}
-                <span className="text-muted">{description}</span>
+                <span className="text-muted">{permissionLabel(permission, locale)}</span>
               </label>
             ))}
           </div>

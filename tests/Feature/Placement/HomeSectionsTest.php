@@ -139,3 +139,22 @@ it('requires the placement permission to change the home page', function () {
 
     expect(HomeSection::query()->count())->toBe(0);
 });
+
+it('hides, shows and deletes an existing section by id', function () {
+    $section = createSection($this->placementHeaders, [
+        'type' => 'text_block',
+        'title' => ['ar' => 'أهلاً', 'en' => 'Welcome'],
+        'body' => ['ar' => 'نص', 'en' => 'Text'],
+    ]);
+
+    withAuth($this->placementHeaders)->patchJson('/api/v1/admin/home-sections/'.$section['id'], ['is_visible' => false])
+        ->assertOk()
+        ->assertJsonPath('data.id', $section['id'])
+        ->assertJsonPath('data.is_visible', false);
+
+    expect(HomeSection::query()->count())->toBe(1);
+
+    withAuth($this->placementHeaders)->deleteJson('/api/v1/admin/home-sections/'.$section['id'])->assertSuccessful();
+
+    expect(HomeSection::query()->count())->toBe(0);
+});
