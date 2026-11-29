@@ -1,6 +1,6 @@
 <?php
 
-use App\Support\Resilience\CircuitBreaker;
+use App\Modules\Core\Support\CircuitBreaker;
 
 it('opens after repeated failures and closes again after the cooldown', function () {
     $breaker = new CircuitBreaker(threshold: 3, cooldownSeconds: 30);

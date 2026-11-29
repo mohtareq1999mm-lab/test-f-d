@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
-use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AssignRolesRequest;
 use App\Http\Resources\UserResource;
-use App\Models\User;
-use App\Services\Audit\AuditLogger;
+use App\Modules\Core\Enums\UserStatus;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Services\AuditLogger;
 use App\Services\Auth\TokenService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;

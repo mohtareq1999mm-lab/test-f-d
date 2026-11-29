@@ -1,7 +1,7 @@
 <?php
 
-use App\Enums\UserStatus;
-use App\Models\User;
+use App\Modules\Core\Enums\UserStatus;
+use App\Modules\Core\Models\User;
 use App\Notifications\VerifyEmailCode;
 use Illuminate\Support\Facades\Notification;
 

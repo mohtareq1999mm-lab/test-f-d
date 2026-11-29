@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Core\Models;
 
-use App\Enums\UserStatus;
+use App\Modules\Core\Enums\UserStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;

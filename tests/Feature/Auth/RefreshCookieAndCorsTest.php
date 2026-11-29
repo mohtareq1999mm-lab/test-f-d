@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use Symfony\Component\HttpFoundation\Cookie;
 
 function refreshCookie($response): Cookie

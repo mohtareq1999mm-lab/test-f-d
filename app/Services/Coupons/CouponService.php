@@ -8,7 +8,7 @@ use App\Models\CouponBatch;
 use App\Models\CouponUsage;
 use App\Models\Package;
 use App\Models\PaymentRequest;
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use App\Services\Payments\Coupons\CouponGateway;
 use App\Services\Payments\Coupons\CouponReservation;
 use Illuminate\Support\Facades\RateLimiter;

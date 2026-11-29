@@ -1,6 +1,6 @@
 <?php
 
-use App\Support\Config\CriticalSettings;
+use App\Modules\Core\Support\CriticalSettings;
 
 /*
 |--------------------------------------------------------------------------

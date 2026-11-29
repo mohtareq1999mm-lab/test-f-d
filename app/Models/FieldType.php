@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Support\Translation\HasTranslations;
+use App\Modules\Core\Support\HasTranslations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 

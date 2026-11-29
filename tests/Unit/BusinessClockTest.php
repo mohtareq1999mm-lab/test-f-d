@@ -1,6 +1,6 @@
 <?php
 
-use App\Support\Time\BusinessClock;
+use App\Modules\Core\Support\BusinessClock;
 use Carbon\CarbonImmutable;
 
 beforeEach(function () {

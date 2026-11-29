@@ -5,9 +5,9 @@ namespace App\Services\Free;
 use App\Enums\GrantStatus;
 use App\Jobs\RunFreeGrant;
 use App\Models\FreeGrant;
-use App\Models\User;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Services\AuditLogger;
 use App\Services\Ads\FreeAllowance;
-use App\Services\Audit\AuditLogger;
 use Illuminate\Validation\ValidationException;
 
 /**

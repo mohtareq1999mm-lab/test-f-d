@@ -6,7 +6,7 @@ use App\Models\Package;
 use App\Models\PaymentMethod;
 use App\Models\PaymentRequest;
 use App\Models\Subscription;
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use App\Services\Payments\Coupons\CouponGateway;
 use App\Services\Payments\Coupons\CouponReservation;
 use App\Services\Payments\PaymentRequestService;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support\Resilience;
+namespace App\Modules\Core\Support;
 
 /**
  * Which store leads, and which queue connections are tried in order. A platform

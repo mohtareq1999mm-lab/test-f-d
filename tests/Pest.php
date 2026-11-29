@@ -9,7 +9,7 @@ use App\Models\FieldType;
 use App\Models\Package;
 use App\Models\Partner;
 use App\Models\Subscription;
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use App\Services\Coupons\CouponBatchService;
 use App\Services\Coupons\PartnerService;
 use App\Services\Packages\PackageService;

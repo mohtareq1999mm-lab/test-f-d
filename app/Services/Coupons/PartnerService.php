@@ -3,8 +3,8 @@
 namespace App\Services\Coupons;
 
 use App\Models\Partner;
-use App\Models\User;
-use App\Services\Audit\AuditLogger;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 

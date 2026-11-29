@@ -1,6 +1,6 @@
 <?php
 
-use App\Support\Resilience\CachePlan;
+use App\Modules\Core\Support\CachePlan;
 
 return [
 

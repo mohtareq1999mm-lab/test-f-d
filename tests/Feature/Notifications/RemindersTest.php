@@ -3,7 +3,7 @@
 use App\Enums\SubscriptionSource;
 use App\Models\Subscription;
 use App\Models\SubscriptionReminder;
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use App\Services\Packages\SubscriptionService;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;

@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Admin;
+namespace App\Modules\Core\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateSettingRequest;
 use App\Http\Resources\SettingResource;
-use App\Models\Setting;
-use App\Services\Settings\SettingService;
+use App\Modules\Core\Models\Setting;
+use App\Modules\Core\Services\SettingService;
 use Illuminate\Http\JsonResponse;
 
 class SettingController extends Controller

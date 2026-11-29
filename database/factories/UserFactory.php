@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Enums\UserStatus;
-use App\Models\User;
+use App\Modules\Core\Enums\UserStatus;
+use App\Modules\Core\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -13,6 +13,8 @@ use Illuminate\Support\Str;
  */
 class UserFactory extends Factory
 {
+    protected $model = User::class;
+
     protected static ?string $password = null;
 
     /**

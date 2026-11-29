@@ -2,7 +2,7 @@
 
 use App\Models\AdContactEvent;
 use App\Models\AdVisit;
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use App\Services\Analytics\AdStatsService;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;

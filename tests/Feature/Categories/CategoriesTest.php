@@ -2,7 +2,7 @@
 
 use App\Models\Category;
 use App\Models\CategoryField;
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use App\Support\Categories\AdUsage;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;

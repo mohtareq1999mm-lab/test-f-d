@@ -1,6 +1,6 @@
 <?php
 
-use App\Support\Resilience\CachePlan;
+use App\Modules\Core\Support\CachePlan;
 
 it('leads with redis when a redis server is configured', function () {
     expect(CachePlan::primary('127.0.0.1'))->toBe('redis')

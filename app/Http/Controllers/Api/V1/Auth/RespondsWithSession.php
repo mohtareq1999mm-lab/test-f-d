@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Http\Resources\UserResource;
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use App\Support\Auth\SessionTokens;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Cookie;

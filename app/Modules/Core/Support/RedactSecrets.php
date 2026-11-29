@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support\Logging;
+namespace App\Modules\Core\Support;
 
 use Monolog\LogRecord;
 

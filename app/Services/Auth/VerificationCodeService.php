@@ -2,13 +2,13 @@
 
 namespace App\Services\Auth;
 
-use App\Enums\VerificationPurpose;
 use App\Exceptions\Auth\CodeLockedException;
 use App\Exceptions\Auth\ExpiredCodeException;
 use App\Exceptions\Auth\InvalidCodeException;
 use App\Exceptions\Auth\TooManyCodeRequestsException;
-use App\Models\User;
-use App\Models\VerificationCode;
+use App\Modules\Core\Enums\VerificationPurpose;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Models\VerificationCode;
 use App\Notifications\ResetPasswordCode;
 use App\Notifications\VerifyEmailCode;
 use Illuminate\Support\Facades\DB;

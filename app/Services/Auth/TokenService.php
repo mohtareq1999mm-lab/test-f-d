@@ -3,8 +3,8 @@
 namespace App\Services\Auth;
 
 use App\Exceptions\Auth\InvalidRefreshTokenException;
-use App\Models\RefreshToken;
-use App\Models\User;
+use App\Modules\Core\Models\RefreshToken;
+use App\Modules\Core\Models\User;
 use App\Support\Auth\SessionTokens;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;

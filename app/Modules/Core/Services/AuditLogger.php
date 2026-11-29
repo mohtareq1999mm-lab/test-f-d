@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Services\Audit;
+namespace App\Modules\Core\Services;
 
-use App\Models\AuditLog;
-use App\Models\User;
+use App\Modules\Core\Models\AuditLog;
+use App\Modules\Core\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 

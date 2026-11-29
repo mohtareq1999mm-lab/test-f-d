@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use App\Notifications\AdApproved;
 use App\Notifications\AdRejected;
 use Database\Seeders\FieldTypesSeeder;

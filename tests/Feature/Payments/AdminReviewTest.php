@@ -6,7 +6,7 @@ use App\Models\Invoice;
 use App\Models\PaymentMethod;
 use App\Models\PaymentRequest;
 use App\Models\Subscription;
-use App\Models\User;
+use App\Modules\Core\Models\User;
 use App\Notifications\PaymentApproved;
 use App\Notifications\PaymentRejected;
 use Database\Seeders\FieldTypesSeeder;

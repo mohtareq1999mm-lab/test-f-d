@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Services\Settings;
+namespace App\Modules\Core\Services;
 
-use App\Models\Setting;
-use App\Models\User;
-use App\Services\Audit\AuditLogger;
+use App\Modules\Core\Models\Setting;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 

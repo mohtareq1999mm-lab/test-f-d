@@ -6,8 +6,8 @@ use App\Enums\ReviewStatus;
 use App\Models\Ad;
 use App\Models\AdContactEvent;
 use App\Models\Review;
-use App\Models\User;
-use App\Services\Audit\AuditLogger;
+use App\Modules\Core\Models\User;
+use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 

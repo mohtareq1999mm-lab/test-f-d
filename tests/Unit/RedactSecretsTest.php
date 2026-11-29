@@ -1,6 +1,6 @@
 <?php
 
-use App\Support\Logging\RedactSecrets;
+use App\Modules\Core\Support\RedactSecrets;
 use Monolog\Level;
 use Monolog\LogRecord;
 
