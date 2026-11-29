@@ -21,7 +21,7 @@ describe('auth token store', () => {
       calls.push((init.headers as Record<string, string>).Authorization);
 
       if (url.endsWith('/auth/refresh')) {
-        return new Response(JSON.stringify({ data: { token: 'fresh', user: { id: 1, name: 'A', locale: 'ar' } } }), {
+        return new Response(JSON.stringify({ access_token: 'fresh', data: { id: 1, name: 'A', locale: 'ar' } }), {
           status: 200,
         });
       }
