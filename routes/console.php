@@ -22,4 +22,5 @@ Schedule::command('ads:expire')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('queue:sync')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('queue:rotate')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('ads:purge')->dailyAt('03:30')->withoutOverlapping();
+Schedule::command('subscriptions:remind')->dailyAt('09:00')->timezone(config('ads.timezone'))->withoutOverlapping();
 Schedule::command('subscriptions:expire')->dailyAt('00:05')->timezone(config('ads.timezone'))->withoutOverlapping();

@@ -29,6 +29,8 @@ it('describes the routes the api ships', function () {
         ->and($paths)->toContain('/admin/reviews')
         ->and($paths)->toContain('/admin/reports')
         ->and($paths)->toContain('/admin/report-reasons')
+        ->and($paths)->toContain('/my/dashboard')
+        ->and($paths)->toContain('/notifications')
         ->and($paths)->toContain('/packages')
         ->and($paths)->toContain('/my/subscriptions')
         ->and($paths)->toContain('/admin/packages')

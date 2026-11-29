@@ -39,6 +39,8 @@ use App\Http\Controllers\Api\V1\My\CouponPreviewController as MyCouponPreviewCon
 use App\Http\Controllers\Api\V1\My\InvoiceController as MyInvoiceController;
 use App\Http\Controllers\Api\V1\My\PaymentRequestController as MyPaymentRequestController;
 use App\Http\Controllers\Api\V1\MyAdController;
+use App\Http\Controllers\Api\V1\MyDashboardController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PackageController;
 use App\Http\Controllers\Api\V1\PageController;
 use App\Http\Controllers\Api\V1\PaymentMethodController;
@@ -100,6 +102,10 @@ Route::middleware(['auth:api', 'active', 'session.current', 'user.locale'])->gro
 
     // What a coupon does to a price, before the user pays.
     Route::post('my/coupons/preview', [MyCouponPreviewController::class, 'store']);
+    Route::get('my/dashboard', [MyDashboardController::class, 'show']);
+    Route::get('notifications', [NotificationController::class, 'index']);
+    Route::post('notifications/read-all', [NotificationController::class, 'readAll']);
+    Route::post('notifications/{notification}/read', [NotificationController::class, 'read']);
     Route::get('my/ads/allowance', [MyAdController::class, 'allowance']);
     Route::get('my/ads', [MyAdController::class, 'index']);
     Route::post('my/ads', [MyAdController::class, 'store']);

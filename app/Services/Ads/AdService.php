@@ -350,7 +350,11 @@ class AdService
             throw ValidationException::withMessages(['ad' => __('ads.nothing_to_review')]);
         }
 
-        return DB::transaction(function () use ($ad, $content, $admin) {
+        // An approval on an ad that already had a published version is an edit
+        // approval, and the message says so.
+        $wasEdit = $ad->approvedContent()->exists();
+
+        return DB::transaction(function () use ($ad, $content, $admin, $wasEdit) {
             $old = ['status' => $ad->status->value];
 
             $content->forceFill([
@@ -380,7 +384,7 @@ class AdService
             // runs from here, not from the payment.
             $this->subscriptions->startForAd($ad->refresh());
 
-            $ad->user->notify(new AdApproved($ad));
+            $ad->user->notify(new AdApproved($ad, $wasEdit));
 
             return $ad->refresh();
         });
