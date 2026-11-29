@@ -144,3 +144,15 @@ it('keeps an approved ad out of the queue', function () {
 
     withAuth($this->adminHeaders)->getJson('/api/v1/admin/ads')->assertOk()->assertJsonCount(0, 'data');
 });
+
+it('lists every ad when the status is all', function () {
+    withAuth($this->adminHeaders)
+        ->postJson("/api/v1/admin/ads/{$this->ad->getKey()}/approve")
+        ->assertOk();
+
+    $queue = withAuth($this->adminHeaders)->getJson('/api/v1/admin/ads')->assertOk();
+    $all = withAuth($this->adminHeaders)->getJson('/api/v1/admin/ads?status=all')->assertOk();
+
+    expect($queue->json('data'))->toBeEmpty()
+        ->and(collect($all->json('data'))->pluck('id')->all())->toContain($this->ad->getKey());
+});

@@ -45,6 +45,8 @@ class EloquentAdRepository implements AdRepository
             // The queue also carries ads whose owner sent an edit: the live ad
             // stays up while the new version waits here.
             $query->whereHas('pendingContent');
+        } elseif (($filters['status'] ?? null) === 'all') {
+            // No status filter: every ad, whatever its state.
         } elseif (isset($filters['status'])) {
             $query->where('status', $filters['status']);
         } else {

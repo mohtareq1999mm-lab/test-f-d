@@ -69,6 +69,35 @@ export default function AdminPackagesPage({ params }: { params: { locale: Locale
     }
   };
 
+  const [editingId, setEditingId] = useState<number | null>(null);
+
+  const saveEdit = async (event: React.FormEvent<HTMLFormElement>, item: Package) => {
+    event.preventDefault();
+    setError(null);
+    setMessage(null);
+    const data = new FormData(event.currentTarget);
+
+    try {
+      await apiJson(`/admin/packages/${item.id}`, {
+        method: 'PATCH',
+        ...jsonBody({
+          price: Number(data.get('price') ?? 0),
+          ads_count: Number(data.get('ads_count') ?? 1),
+          period_days: Number(data.get('period_days') ?? 30),
+          home_ads_count: Number(data.get('home_ads_count') ?? 0),
+          top_of_category: data.get('top_of_category') === 'on',
+          related_ads: data.get('related_ads') === 'on',
+          is_active: data.get('is_active') === 'on',
+        }),
+      });
+      setEditingId(null);
+      setMessage(t.saved);
+      await load();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : t.error);
+    }
+  };
+
   const saveAllowance = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
@@ -112,14 +141,48 @@ export default function AdminPackagesPage({ params }: { params: { locale: Locale
         <ul className="flex flex-col gap-2">
           {packages.map((item) => (
             <li key={item.id}>
-              <Card className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className="font-semibold text-ink">{localized(item.name, locale)}</p>
-                  <p className="text-xs text-muted">
-                    {formatPrice(item.price, locale)} · {item.ads_count} {t.adsCount} · {item.period_days} {t.days}
-                  </p>
+              <Card className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-ink">{localized(item.name, locale)}</p>
+                    <p className="text-xs text-muted">
+                      {formatPrice(item.price, locale)} · {item.ads_count} {t.adsCount} · {item.period_days} {t.days}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge tone={item.is_active ? 'green' : 'neutral'}>{item.is_active ? t.active : t.inactive}</Badge>
+                    <Button tone="secondary" onClick={() => setEditingId(editingId === item.id ? null : item.id)}>
+                      {t.edit}
+                    </Button>
+                  </div>
                 </div>
-                <Badge tone={item.is_active ? 'green' : 'neutral'}>{item.is_active ? t.active : t.inactive}</Badge>
+
+                {editingId !== item.id ? null : (
+                  <form onSubmit={(event) => void saveEdit(event, item)} className="flex flex-wrap items-end gap-2 border-t border-line pt-3">
+                    <Field label={t.price} htmlFor={`price-${item.id}`}>
+                      <Input id={`price-${item.id}`} name="price" type="number" min="0" defaultValue={item.price} className="w-28" />
+                    </Field>
+                    <Field label={t.adsCount} htmlFor={`ads-${item.id}`}>
+                      <Input id={`ads-${item.id}`} name="ads_count" type="number" min="1" defaultValue={item.ads_count} className="w-24" />
+                    </Field>
+                    <Field label={t.days} htmlFor={`days-${item.id}`}>
+                      <Input id={`days-${item.id}`} name="period_days" type="number" min="1" defaultValue={item.period_days} className="w-24" />
+                    </Field>
+                    <Field label={t.homeAds} htmlFor={`home-${item.id}`}>
+                      <Input id={`home-${item.id}`} name="home_ads_count" type="number" min="0" defaultValue={item.rights.home_ads_count} className="w-24" />
+                    </Field>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" name="top_of_category" defaultChecked={item.rights.top_of_category} /> {t.topOfCategory}
+                    </label>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" name="related_ads" defaultChecked={item.rights.related_ads} /> {t.relatedAdsRight}
+                    </label>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" name="is_active" defaultChecked={item.is_active} /> {t.active}
+                    </label>
+                    <Button type="submit">{t.save}</Button>
+                  </form>
+                )}
               </Card>
             </li>
           ))}

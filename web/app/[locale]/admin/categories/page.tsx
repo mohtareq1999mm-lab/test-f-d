@@ -7,13 +7,14 @@ import { apiFetch, apiJson, jsonBody } from '@/lib/auth';
 import { dictionary, localized, type Locale } from '@/lib/i18n';
 import type { Category, CategoryField } from '@/lib/types';
 
-type FlatCategory = { id: number; label: string; is_hidden: boolean; slug: string };
+type FlatCategory = { id: number; label: string; name: string; is_hidden: boolean; slug: string };
 
 function flatten(categories: Category[], depth = 0): FlatCategory[] {
   return categories.flatMap((category) => [
     {
       id: category.id,
       label: `${'— '.repeat(depth)}${category.name.ar ?? category.name.en ?? category.slug}`,
+      name: category.name.ar ?? category.name.en ?? category.slug,
       is_hidden: category.is_hidden,
       slug: category.slug,
     },
@@ -94,6 +95,26 @@ export default function AdminCategoriesPage({ params }: { params: { locale: Loca
     }
   };
 
+  const [renaming, setRenaming] = useState<number | null>(null);
+  const [renameValue, setRenameValue] = useState('');
+
+  const rename = async (category: FlatCategory) => {
+    setError(null);
+    setMessage(null);
+
+    try {
+      await apiJson(`/admin/categories/${category.id}`, {
+        method: 'PATCH',
+        ...jsonBody({ name: { ar: renameValue } }),
+      });
+      setRenaming(null);
+      setMessage(t.saved);
+      await load();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : t.error);
+    }
+  };
+
   const toggleHidden = async (category: FlatCategory) => {
     try {
       await apiJson(`/admin/categories/${category.id}`, {
@@ -167,10 +188,37 @@ export default function AdminCategoriesPage({ params }: { params: { locale: Loca
         <ul className="flex flex-col gap-1">
           {flat.map((category) => (
             <li key={category.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-card px-3 py-2 text-sm">
-              <button type="button" onClick={() => void loadFields(category.id)} className="text-start font-medium text-ink">
-                {category.label}
-              </button>
+              {renaming === category.id ? (
+                <div className="flex items-center gap-2">
+                  <Input
+                    id={`rename-${category.id}`}
+                    aria-label={t.name}
+                    value={renameValue}
+                    onChange={(event) => setRenameValue(event.target.value)}
+                    className="w-56"
+                  />
+                  <Button onClick={() => void rename(category)} disabled={renameValue.trim() === ''}>
+                    {t.save}
+                  </Button>
+                  <Button tone="secondary" onClick={() => setRenaming(null)}>
+                    {t.cancel}
+                  </Button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => void loadFields(category.id)} className="text-start font-medium text-ink">
+                  {category.label}
+                </button>
+              )}
               <div className="flex items-center gap-2">
+                <Button
+                  tone="secondary"
+                  onClick={() => {
+                    setRenaming(category.id);
+                    setRenameValue(category.name);
+                  }}
+                >
+                  {t.edit}
+                </Button>
                 {category.is_hidden ? <Badge>{t.hidden}</Badge> : null}
                 <Button tone="secondary" onClick={() => void toggleHidden(category)}>
                   {category.is_hidden ? t.show : t.hide}
@@ -222,7 +270,7 @@ export default function AdminCategoriesPage({ params }: { params: { locale: Loca
               {fields.map((field) => (
                 <li key={field.id} className="flex items-center justify-between gap-2 rounded-xl bg-surface px-3 py-2">
                   <span>
-                    {localized(field.label, locale)} <span className="text-xs text-muted">({field.type})</span>
+                    {localized(field.label, locale)} <span className="text-xs text-muted">({localized(fieldTypes.find((type) => type.key === field.type)?.name, locale) || field.type})</span>
                     {field.is_required ? ' *' : ''}
                   </span>
                   <Button tone="danger" onClick={() => void deleteField(field.id)}>

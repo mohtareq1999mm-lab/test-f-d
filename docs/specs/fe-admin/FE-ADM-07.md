@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] A category can be created, renamed and hidden
-- [ ] A field can be added with its type and options
-- [ ] A location tree can be edited
+- [x] A category can be created, renamed and hidden
+- [x] A field can be added with its type and options
+- [x] A location tree can be edited
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.

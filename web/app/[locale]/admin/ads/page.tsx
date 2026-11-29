@@ -26,9 +26,7 @@ function AdminAdsScreen({ locale }: { locale: Locale }) {
   const load = useCallback(async () => {
     const query = new URLSearchParams();
 
-    if (status !== '') {
-      query.set('status', status);
-    }
+    query.set('status', status === '' ? 'all' : status);
 
     if (pendingEdits) {
       query.set('pending_edits', '1');

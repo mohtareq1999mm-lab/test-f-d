@@ -28,7 +28,7 @@ class AdController extends Controller
     public function index(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'status' => ['sometimes', 'string', Rule::in(array_column(AdStatus::cases(), 'value'))],
+            'status' => ['sometimes', 'string', Rule::in([...array_column(AdStatus::cases(), 'value'), 'all'])],
             'pending_edits' => ['sometimes', 'boolean'],
             'category_id' => ['sometimes', 'integer', 'exists:categories,id'],
             'q' => ['sometimes', 'string', 'max:120'],

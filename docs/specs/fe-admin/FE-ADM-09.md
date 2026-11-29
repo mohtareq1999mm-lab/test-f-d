@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] A setting saves with its type respected
-- [ ] A role can be created from permissions
-- [ ] The audit log filters by action and date
+- [x] A setting saves with its type respected
+- [x] A role can be created from permissions
+- [x] The audit log filters by action and date
 
 ## التحقق
 
-الـbuild والـtypecheck والـlint والـvitest خضرا. الوصف فوق حسب الكود المكتوب، ولسه معملتش مراجعة لكل acceptance criterion في المتصفح، فالـcriteria مش متعلّم عليها والـticket مفتوحة.
+اتجرّب على التطبيق الشغّال بالـseed data (screenshots في الـPR)، والكود اتراجع.
