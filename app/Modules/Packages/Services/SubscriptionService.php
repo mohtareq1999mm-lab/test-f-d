@@ -14,6 +14,7 @@ use App\Modules\Packages\Enums\SubscriptionStatus;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\PackageSlot;
 use App\Modules\Packages\Models\Subscription;
+use App\Modules\Packages\Repositories\Contracts\SubscriptionRepository;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -35,6 +36,7 @@ class SubscriptionService
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly BusinessClock $clock,
+        private readonly SubscriptionRepository $repository,
     ) {}
 
     /**
@@ -57,7 +59,7 @@ class SubscriptionService
         }
 
         return DB::transaction(function () use ($user, $package, $source, $grantedBy, $startsAt, $endsAt, $note, $gift) {
-            $subscription = Subscription::create([
+            $subscription = $this->repository->create([
                 'user_id' => $user->getKey(),
                 'package_id' => $package->getKey(),
                 'status' => $gift ? SubscriptionStatus::Active : SubscriptionStatus::Approved,
@@ -143,11 +145,7 @@ class SubscriptionService
      */
     public function expireDue(?CarbonInterface $at = null): int
     {
-        $due = Subscription::query()
-            ->where('status', SubscriptionStatus::Active)
-            ->whereNotNull('ends_at')
-            ->where('ends_at', '<=', $at ?? now())
-            ->get();
+        $due = $this->repository->dueToExpire($at);
 
         $ended = 0;
 
@@ -164,14 +162,7 @@ class SubscriptionService
      */
     public function usableFor(User $user, Category $category): ?Subscription
     {
-        return Subscription::query()
-            ->forUser($user->getKey())
-            ->whereIn('status', [SubscriptionStatus::Approved, SubscriptionStatus::Active])
-            // A gift the Admin dated in the future is not spendable yet.
-            ->where(fn ($query) => $query->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
-            ->with(['package.slots', 'package.categories'])
-            ->orderBy('id')
-            ->get()
+        return $this->repository->usableFor($user)
             ->first(fn (Subscription $subscription) => $subscription->remainingAds() > 0
                 && (! $category->isRestrictedBranch() || $subscription->package->unlocks($category)));
     }
@@ -192,11 +183,7 @@ class SubscriptionService
      */
     public function forUser(User $user): Collection
     {
-        return Subscription::query()
-            ->forUser($user->getKey())
-            ->with('package')
-            ->orderByDesc('id')
-            ->get();
+        return $this->repository->forUser($user);
     }
 
     /**

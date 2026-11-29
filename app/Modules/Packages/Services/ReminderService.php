@@ -3,11 +3,10 @@
 namespace App\Modules\Packages\Services;
 
 use App\Modules\Core\Support\BusinessClock;
-use App\Modules\Packages\Enums\SubscriptionStatus;
-use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Models\SubscriptionReminder;
 use App\Modules\Packages\Notifications\SubscriptionEnded;
 use App\Modules\Packages\Notifications\SubscriptionEndingSoon;
+use App\Modules\Packages\Repositories\Contracts\SubscriptionRepository;
 
 /**
  * The milestone reminders: a week left, a day left, and the day it ended. The
@@ -16,18 +15,17 @@ use App\Modules\Packages\Notifications\SubscriptionEndingSoon;
  */
 class ReminderService
 {
-    public function __construct(private readonly BusinessClock $clock) {}
+    public function __construct(
+        private readonly BusinessClock $clock,
+        private readonly SubscriptionRepository $repository,
+    ) {}
 
     public function sendDue(): int
     {
         $timezone = config('ads.timezone');
         $today = $this->clock->now()->copy()->setTimezone($timezone)->startOfDay();
 
-        $subscriptions = Subscription::query()
-            ->whereNotNull('ends_at')
-            ->whereIn('status', [SubscriptionStatus::Active, SubscriptionStatus::Ended])
-            ->with(['package', 'user'])
-            ->get();
+        $subscriptions = $this->repository->remindable();
 
         $sent = 0;
 

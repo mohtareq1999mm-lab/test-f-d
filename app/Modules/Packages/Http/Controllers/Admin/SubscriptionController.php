@@ -10,6 +10,7 @@ use App\Modules\Packages\Http\Resources\SubscriptionResource;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Notifications\SubscriptionGifted;
+use App\Modules\Packages\Repositories\Contracts\SubscriptionRepository;
 use App\Modules\Packages\Services\SubscriptionService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -25,6 +26,7 @@ class SubscriptionController extends Controller
     public function __construct(
         private readonly SubscriptionService $subscriptions,
         private readonly BusinessClock $clock,
+        private readonly SubscriptionRepository $repository,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -33,11 +35,7 @@ class SubscriptionController extends Controller
             'user_id' => ['nullable', 'integer', 'exists:users,id'],
         ]);
 
-        $subscriptions = Subscription::query()
-            ->with('package')
-            ->when($data['user_id'] ?? null, fn ($query, $id) => $query->forUser((int) $id))
-            ->orderByDesc('id')
-            ->paginate(20);
+        $subscriptions = $this->repository->paginateForAdmin($data['user_id'] ?? null);
 
         return response()->json([
             'data' => SubscriptionResource::collection($subscriptions->items()),
