@@ -3,6 +3,7 @@
 use App\Modules\Accounts\Providers\AccountsServiceProvider;
 use App\Modules\Ads\Providers\AdsServiceProvider;
 use App\Modules\Catalog\Providers\CatalogServiceProvider;
+use App\Modules\Content\Providers\ContentServiceProvider;
 use App\Modules\Core\Providers\CoreServiceProvider;
 use App\Modules\Coupons\Providers\CouponsServiceProvider;
 use App\Modules\Packages\Providers\PackagesServiceProvider;
@@ -24,4 +25,5 @@ return [
     CouponsServiceProvider::class,
     SearchServiceProvider::class,
     PlacementServiceProvider::class,
+    ContentServiceProvider::class,
 ];

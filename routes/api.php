@@ -1,7 +1,5 @@
 <?php
 
-use App\Http\Controllers\Api\V1\Admin\PageController as AdminPageController;
-use App\Http\Controllers\Api\V1\PageController;
 use App\Modules\Accounts\Http\Controllers\Admin\FreeAllowanceController as AdminFreeAllowanceController;
 use App\Modules\Accounts\Http\Controllers\Admin\RoleController;
 use App\Modules\Accounts\Http\Controllers\Admin\UserController;
@@ -23,6 +21,8 @@ use App\Modules\Catalog\Http\Controllers\Admin\FieldTypeController as AdminField
 use App\Modules\Catalog\Http\Controllers\Admin\LocationController as AdminLocationController;
 use App\Modules\Catalog\Http\Controllers\CategoryController;
 use App\Modules\Catalog\Http\Controllers\LocationController;
+use App\Modules\Content\Http\Controllers\Admin\PageController as AdminPageController;
+use App\Modules\Content\Http\Controllers\PageController;
 use App\Modules\Core\Http\Controllers\AuditLogController;
 use App\Modules\Core\Http\Controllers\SettingController;
 use App\Modules\Core\Support\AdminPermissions;

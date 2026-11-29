@@ -2,7 +2,7 @@
 
 namespace App\Modules\Accounts\Http\Requests\Auth;
 
-use App\Services\Pages\PageService;
+use App\Modules\Content\Services\PageService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;

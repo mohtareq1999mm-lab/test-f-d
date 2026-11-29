@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1\Admin;
+namespace App\Modules\Content\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\PageResource;
-use App\Models\Page;
-use App\Services\Pages\PageService;
+use App\Modules\Content\Http\Resources\PageResource;
+use App\Modules\Content\Models\Page;
+use App\Modules\Content\Services\PageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
