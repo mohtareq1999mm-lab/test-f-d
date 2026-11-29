@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Modules\Ads\Console;
 
-use App\Services\Ads\AdService;
+use App\Modules\Ads\Services\AdService;
 use Illuminate\Console\Command;
 
 /**

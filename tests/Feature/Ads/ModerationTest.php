@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Ad;
+use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Core\Models\User;
 use Database\Seeders\FieldTypesSeeder;
@@ -58,7 +58,7 @@ it('tells the owner the ad was suspended', function () {
 
     $this->assertDatabaseHas('notifications', [
         'notifiable_id' => $this->owner->getKey(),
-        'type' => 'App\\Notifications\\AdSuspended',
+        'type' => 'App\\Modules\\Ads\\Notifications\\AdSuspended',
     ]);
 });
 
@@ -122,7 +122,7 @@ it('tells the owner the category changed', function () {
 
     $this->assertDatabaseHas('notifications', [
         'notifiable_id' => $this->owner->getKey(),
-        'type' => 'App\\Notifications\\AdCategoryMoved',
+        'type' => 'App\\Modules\\Ads\\Notifications\\AdCategoryMoved',
     ]);
 });
 

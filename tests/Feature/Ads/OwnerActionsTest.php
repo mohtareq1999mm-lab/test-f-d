@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Ad;
+use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;

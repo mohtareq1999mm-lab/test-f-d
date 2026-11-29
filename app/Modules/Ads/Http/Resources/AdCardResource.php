@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Resources;
+namespace App\Modules\Ads\Http\Resources;
 
 use App\Enums\AdFunding;
-use App\Models\Ad;
-use App\Models\AdContent;
+use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Models\AdContent;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

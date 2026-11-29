@@ -1,20 +1,20 @@
 <?php
 
-namespace App\Notifications;
+namespace App\Modules\Ads\Notifications;
 
-use App\Models\Ad;
+use App\Modules\Ads\Models\Ad;
+use App\Modules\Catalog\Models\Category;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class AdRejected extends Notification
+class AdCategoryMoved extends Notification
 {
     use Queueable;
 
     public function __construct(
         public readonly Ad $ad,
-        public readonly string $reason,
-        public readonly bool $wasEdit = false,
+        public readonly Category $category,
     ) {}
 
     /**
@@ -31,28 +31,23 @@ class AdRejected extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'type' => 'ad.rejected',
+            'type' => 'ad.category_moved',
             'ad_id' => $this->ad->getKey(),
-            'reason' => $this->reason,
-            'was_edit' => $this->wasEdit,
-            'message' => $this->wasEdit
-                ? __('ads.notification_edit_rejected')
-                : __('ads.notification_rejected'),
+            'category_id' => $this->category->getKey(),
+            'message' => __('ads.notification_category_moved'),
         ];
     }
 
     public function toMail(object $notifiable): MailMessage
     {
-        $title = $this->title();
+        $name = $this->category->name ?? [];
 
         return (new MailMessage)
-            ->subject($this->wasEdit
-                ? __('notifications.ad_edit_rejected_subject')
-                : __('notifications.ad_rejected_subject'))
-            ->line($this->wasEdit
-                ? __('notifications.ad_edit_rejected_line', ['title' => $title])
-                : __('notifications.ad_rejected_line', ['title' => $title]))
-            ->line(__('notifications.ad_reason', ['reason' => $this->reason]));
+            ->subject(__('notifications.ad_category_moved_subject'))
+            ->line(__('notifications.ad_category_moved_line', [
+                'title' => $this->title(),
+                'category' => (string) ($name[app()->getLocale()] ?? $name['ar'] ?? ''),
+            ]));
     }
 
     private function title(): string

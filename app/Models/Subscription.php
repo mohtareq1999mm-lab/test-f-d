@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\SubscriptionSource;
 use App\Enums\SubscriptionStatus;
+use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Support\BusinessClock;
 use Carbon\CarbonImmutable;

@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Ad;
+use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Location;
 use App\Modules\Core\Models\User;

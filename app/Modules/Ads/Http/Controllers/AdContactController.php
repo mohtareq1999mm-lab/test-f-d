@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Modules\Ads\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\Ad;
-use App\Models\AdContactEvent;
+use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Models\AdContactEvent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;

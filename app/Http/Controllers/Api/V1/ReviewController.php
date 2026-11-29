@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ReviewResource;
-use App\Models\Ad;
 use App\Models\Review;
+use App\Modules\Ads\Models\Ad;
 use App\Services\Reviews\ReviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

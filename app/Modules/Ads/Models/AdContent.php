@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Ads\Models;
 
 use App\Enums\AdContentStatus;
 use App\Modules\Core\Models\User;

@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Http\Resources;
+namespace App\Modules\Ads\Http\Resources;
 
-use App\Models\Ad;
+use App\Modules\Ads\Models\Ad;
 use Illuminate\Http\Request;
 
 /**

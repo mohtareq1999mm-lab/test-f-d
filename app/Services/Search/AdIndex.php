@@ -2,7 +2,7 @@
 
 namespace App\Services\Search;
 
-use App\Models\Ad;
+use App\Modules\Ads\Models\Ad;
 
 /**
  * The whole index from the database. Per-ad updates are Scout's: the Searchable

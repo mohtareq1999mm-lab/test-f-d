@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\AdContactEvent;
+use App\Modules\Ads\Models\AdContactEvent;
 use App\Modules\Core\Models\User;
 use Database\Seeders\FieldTypesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;

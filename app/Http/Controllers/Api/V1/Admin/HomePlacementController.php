@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\AdCardResource;
 use App\Http\Resources\HomePlacementResource;
-use App\Models\Ad;
 use App\Models\HomePlacement;
+use App\Modules\Ads\Http\Resources\AdCardResource;
+use App\Modules\Ads\Models\Ad;
 use App\Services\Placement\HomePlacements;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

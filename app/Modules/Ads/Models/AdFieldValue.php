@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Ads\Models;
 
 use App\Modules\Catalog\Models\CategoryField;
 use Illuminate\Database\Eloquent\Model;
