@@ -10,6 +10,8 @@ use App\Http\Controllers\Api\V1\Admin\FieldTypeController as AdminFieldTypeContr
 use App\Http\Controllers\Api\V1\Admin\FreeAllowanceController as AdminFreeAllowanceController;
 use App\Http\Controllers\Api\V1\Admin\LocationController as AdminLocationController;
 use App\Http\Controllers\Api\V1\Admin\PackageController as AdminPackageController;
+use App\Http\Controllers\Api\V1\Admin\PaymentMethodController as AdminPaymentMethodController;
+use App\Http\Controllers\Api\V1\Admin\PaymentRequestController as AdminPaymentRequestController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Admin\SubscriptionController as AdminSubscriptionController;
@@ -22,8 +24,11 @@ use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\LocationController;
+use App\Http\Controllers\Api\V1\My\InvoiceController as MyInvoiceController;
+use App\Http\Controllers\Api\V1\My\PaymentRequestController as MyPaymentRequestController;
 use App\Http\Controllers\Api\V1\MyAdController;
 use App\Http\Controllers\Api\V1\PackageController;
+use App\Http\Controllers\Api\V1\PaymentMethodController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
 use App\Support\Admin\AdminPermissions;
 use Illuminate\Support\Facades\Route;
@@ -62,6 +67,15 @@ Route::middleware(['auth:api', 'active', 'session.current', 'user.locale'])->gro
     Route::post('ads/{ad}/contact-events', [AdContactController::class, 'store']);
 
     Route::get('my/subscriptions', [SubscriptionController::class, 'index']);
+
+    // Buying a package: the request, its proof, and the invoices it produces.
+    Route::get('my/payment-requests', [MyPaymentRequestController::class, 'index']);
+    Route::post('my/payment-requests', [MyPaymentRequestController::class, 'store']);
+    Route::get('my/payment-requests/{paymentRequest}', [MyPaymentRequestController::class, 'show']);
+    Route::get('my/payment-requests/{paymentRequest}/proof', [MyPaymentRequestController::class, 'proof']);
+    Route::get('my/invoices', [MyInvoiceController::class, 'index']);
+    Route::get('my/invoices/{invoice}', [MyInvoiceController::class, 'show']);
+    Route::get('my/invoices/{invoice}/pdf', [MyInvoiceController::class, 'download']);
     Route::get('my/ads/allowance', [MyAdController::class, 'allowance']);
     Route::get('my/ads', [MyAdController::class, 'index']);
     Route::post('my/ads', [MyAdController::class, 'store']);
@@ -77,6 +91,7 @@ Route::get('categories', [CategoryController::class, 'index']);
 Route::get('categories/{category}/form', [CategoryController::class, 'form']);
 Route::get('locations', [LocationController::class, 'index']);
 Route::get('packages', [PackageController::class, 'index']);
+Route::get('payment-methods', [PaymentMethodController::class, 'index']);
 
 // Visitors browse without an account, and only ever see approved, live ads.
 Route::get('ads', [AdController::class, 'index']);
@@ -122,6 +137,13 @@ Route::prefix('admin')->middleware(['auth:api', 'active', 'session.current', 'us
     Route::get('free-allowance', [AdminFreeAllowanceController::class, 'show'])->middleware('permission:settings.manage');
     Route::patch('free-allowance', [AdminFreeAllowanceController::class, 'update'])->middleware('permission:settings.manage');
     Route::post('free-allowance/renew', [AdminFreeAllowanceController::class, 'renew'])->middleware('permission:settings.manage');
+    Route::get('payment-methods', [AdminPaymentMethodController::class, 'index'])->middleware('permission:payments.manage');
+    Route::post('payment-methods', [AdminPaymentMethodController::class, 'store'])->middleware('permission:payments.manage');
+    Route::patch('payment-methods/{paymentMethod}', [AdminPaymentMethodController::class, 'update'])->middleware('permission:payments.manage');
+    Route::get('payment-requests', [AdminPaymentRequestController::class, 'index'])->middleware('permission:payments.manage');
+    Route::get('payment-requests/{paymentRequest}/proof', [AdminPaymentRequestController::class, 'proof'])->middleware('permission:payments.manage');
+    Route::post('payment-requests/{paymentRequest}/approve', [AdminPaymentRequestController::class, 'approve'])->middleware('permission:payments.manage');
+    Route::post('payment-requests/{paymentRequest}/reject', [AdminPaymentRequestController::class, 'reject'])->middleware('permission:payments.manage');
     Route::get('subscriptions', [AdminSubscriptionController::class, 'index'])->middleware('permission:packages.manage');
     Route::post('subscriptions', [AdminSubscriptionController::class, 'store'])->middleware('permission:packages.manage');
 

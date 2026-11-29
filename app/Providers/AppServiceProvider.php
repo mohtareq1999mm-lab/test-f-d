@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\Payments\Coupons\CouponGateway;
+use App\Services\Payments\Coupons\NoCoupons;
 use App\Support\Categories\AdUsage;
 use App\Support\Categories\NoAdsYet;
 use App\Support\Resilience\CircuitBreaker;
@@ -15,6 +17,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AdUsage::class, NoAdsYet::class);
+
+        // Coupons are Epic 6; until then a code is refused rather than accepted
+        // without a discount.
+        $this->app->bind(CouponGateway::class, NoCoupons::class);
     }
 
     public function boot(): void
