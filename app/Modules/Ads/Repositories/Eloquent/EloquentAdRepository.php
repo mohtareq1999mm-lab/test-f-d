@@ -46,6 +46,11 @@ class EloquentAdRepository implements AdRepository
             ->get();
     }
 
+    public function findOrFail(int|string $id): Ad
+    {
+        return Ad::query()->findOrFail($id);
+    }
+
     public function paginateForAdmin(array $filters, int $perPage = 20): LengthAwarePaginator
     {
         $query = Ad::query()->with(['user', 'category', 'location', 'approvedContent', 'pendingContent']);
