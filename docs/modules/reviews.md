@@ -27,13 +27,16 @@
 - `ReportStatus`
 - `ReviewStatus`
 
-**الـActions** (8)
+**الـActions** (11)
 
 - `ApproveReview`
+- `ApproveReviews`
+- `BulkDecision`
 - `Eligible`
 - `HandleReport`
 - `RefreshCounts`
 - `RejectReview`
+- `RejectReviews`
 - `ReportAd`
 - `SubmitReview`
 - `UpdateReview`
@@ -98,4 +101,4 @@
 - `RefreshCounts` بيفصل عدّادات التقييم عن مسار المودريشن عشان يتنادى من أكتر من مكان.
 - البلاغات في نفس الوحدة لأنها بتخص التقييم: `HandleReport` بيقرر التعليق أو الرفض.
 
-المجموع: 44 ملف PHP.
+المجموع: 47 ملف PHP.
