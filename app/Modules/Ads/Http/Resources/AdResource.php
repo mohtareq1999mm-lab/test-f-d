@@ -114,7 +114,11 @@ class AdResource extends JsonResource
         $fields = app(CategoryFieldResolver::class)->forCategory($this->category)->keyBy('id');
         $answers = [];
 
-        foreach ($content->values()->with('field')->get() as $value) {
+        $values = $content->relationLoaded('values')
+            ? $content->values
+            : $content->values()->with('field')->get();
+
+        foreach ($values as $value) {
             $field = $fields->get($value->category_field_id);
 
             if ($field === null) {
