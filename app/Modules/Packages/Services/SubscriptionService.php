@@ -2,15 +2,15 @@
 
 namespace App\Modules\Packages\Services;
 
-use App\Modules\Ads\Enums\AdFunding;
-use App\Modules\Ads\Enums\AdStatus;
+use App\Modules\Ads\Domain\Enums\AdFunding;
+use App\Modules\Ads\Domain\Enums\AdStatus;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Support\BusinessClock;
-use App\Modules\Packages\Enums\SubscriptionSource;
-use App\Modules\Packages\Enums\SubscriptionStatus;
+use App\Modules\Packages\Domain\Enums\SubscriptionSource;
+use App\Modules\Packages\Domain\Enums\SubscriptionStatus;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\PackageSlot;
 use App\Modules\Packages\Models\Subscription;

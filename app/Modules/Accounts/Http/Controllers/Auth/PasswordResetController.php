@@ -7,7 +7,7 @@ use App\Modules\Accounts\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Modules\Accounts\Http\Requests\Auth\ResetPasswordRequest;
 use App\Modules\Accounts\Services\TokenService;
 use App\Modules\Accounts\Services\VerificationCodeService;
-use App\Modules\Core\Enums\VerificationPurpose;
+use App\Modules\Core\Domain\Enums\VerificationPurpose;
 use App\Modules\Core\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;

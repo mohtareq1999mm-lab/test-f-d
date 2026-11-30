@@ -6,7 +6,7 @@ use App\Modules\Core\Database\Seeders\SettingsSeeder;
 use App\Modules\Core\Models\User;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
-use App\Modules\Payments\Enums\PaymentRequestStatus;
+use App\Modules\Payments\Domain\Enums\PaymentRequestStatus;
 use App\Modules\Payments\Models\Invoice;
 use App\Modules\Payments\Models\PaymentMethod;
 use App\Modules\Payments\Models\PaymentRequest;

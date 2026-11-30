@@ -3,11 +3,11 @@
 namespace App\Modules\Accounts\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Accounts\Exceptions\Auth\AccountNotActiveException;
-use App\Modules\Accounts\Exceptions\Auth\InvalidCredentialsException;
+use App\Modules\Accounts\Domain\Exceptions\Auth\AccountNotActiveException;
+use App\Modules\Accounts\Domain\Exceptions\Auth\InvalidCredentialsException;
 use App\Modules\Accounts\Http\Requests\Auth\LoginRequest;
 use App\Modules\Accounts\Services\TokenService;
-use App\Modules\Core\Enums\UserStatus;
+use App\Modules\Core\Domain\Enums\UserStatus;
 use App\Modules\Core\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;

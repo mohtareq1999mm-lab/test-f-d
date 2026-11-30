@@ -3,9 +3,9 @@
 namespace App\Modules\Ads\Models;
 
 use App\Modules\Accounts\Models\FreePlace;
-use App\Modules\Ads\Enums\AdContentStatus;
-use App\Modules\Ads\Enums\AdFunding;
-use App\Modules\Ads\Enums\AdStatus;
+use App\Modules\Ads\Domain\Enums\AdContentStatus;
+use App\Modules\Ads\Domain\Enums\AdFunding;
+use App\Modules\Ads\Domain\Enums\AdStatus;
 use App\Modules\Ads\Services\FreeAllowance;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Location;

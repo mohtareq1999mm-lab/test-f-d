@@ -2,12 +2,12 @@
 
 namespace App\Modules\Placement\Services;
 
-use App\Modules\Ads\Enums\AdFunding;
+use App\Modules\Ads\Domain\Enums\AdFunding;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Services\SettingService;
-use App\Modules\Packages\Enums\SubscriptionStatus;
+use App\Modules\Packages\Domain\Enums\SubscriptionStatus;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Placement\Models\AdQueueEntry;
 use Illuminate\Database\Eloquent\Builder;

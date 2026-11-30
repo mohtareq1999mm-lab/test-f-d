@@ -2,7 +2,7 @@
 
 namespace App\Modules\Core\Database\Factories;
 
-use App\Modules\Core\Enums\UserStatus;
+use App\Modules\Core\Domain\Enums\UserStatus;
 use App\Modules\Core\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;

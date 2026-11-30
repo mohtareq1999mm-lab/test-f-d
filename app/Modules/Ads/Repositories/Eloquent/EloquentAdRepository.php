@@ -2,7 +2,7 @@
 
 namespace App\Modules\Ads\Repositories\Eloquent;
 
-use App\Modules\Ads\Enums\AdStatus;
+use App\Modules\Ads\Domain\Enums\AdStatus;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Repositories\Contracts\AdRepository;
 use DateTimeInterface;

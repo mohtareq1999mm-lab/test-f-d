@@ -3,7 +3,7 @@
 namespace App\Modules\Accounts\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Accounts\Exceptions\Auth\InvalidRefreshTokenException;
+use App\Modules\Accounts\Domain\Exceptions\Auth\InvalidRefreshTokenException;
 use App\Modules\Accounts\Services\TokenService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

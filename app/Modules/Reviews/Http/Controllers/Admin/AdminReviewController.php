@@ -3,7 +3,7 @@
 namespace App\Modules\Reviews\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Reviews\Enums\ReviewStatus;
+use App\Modules\Reviews\Domain\Enums\ReviewStatus;
 use App\Modules\Reviews\Http\Resources\ReviewResource;
 use App\Modules\Reviews\Models\Review;
 use App\Modules\Reviews\Services\ReviewService;

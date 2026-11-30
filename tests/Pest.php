@@ -9,7 +9,7 @@ use App\Modules\Coupons\Models\CouponBatch;
 use App\Modules\Coupons\Models\Partner;
 use App\Modules\Coupons\Services\CouponBatchService;
 use App\Modules\Coupons\Services\PartnerService;
-use App\Modules\Packages\Enums\SubscriptionSource;
+use App\Modules\Packages\Domain\Enums\SubscriptionSource;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Services\PackageService;

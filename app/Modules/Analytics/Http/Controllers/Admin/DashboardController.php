@@ -3,15 +3,15 @@
 namespace App\Modules\Analytics\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Ads\Enums\AdStatus;
+use App\Modules\Ads\Domain\Enums\AdStatus;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
-use App\Modules\Packages\Enums\SubscriptionStatus;
+use App\Modules\Packages\Domain\Enums\SubscriptionStatus;
 use App\Modules\Packages\Models\Subscription;
-use App\Modules\Payments\Enums\PaymentRequestStatus;
+use App\Modules\Payments\Domain\Enums\PaymentRequestStatus;
 use App\Modules\Payments\Models\PaymentRequest;
-use App\Modules\Reviews\Enums\ReportStatus;
-use App\Modules\Reviews\Enums\ReviewStatus;
+use App\Modules\Reviews\Domain\Enums\ReportStatus;
+use App\Modules\Reviews\Domain\Enums\ReviewStatus;
 use App\Modules\Reviews\Models\Report;
 use App\Modules\Reviews\Models\Review;
 use Illuminate\Http\JsonResponse;

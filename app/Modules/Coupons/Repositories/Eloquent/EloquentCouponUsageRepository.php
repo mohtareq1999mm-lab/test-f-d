@@ -2,7 +2,7 @@
 
 namespace App\Modules\Coupons\Repositories\Eloquent;
 
-use App\Modules\Coupons\Enums\CouponUsageStatus;
+use App\Modules\Coupons\Domain\Enums\CouponUsageStatus;
 use App\Modules\Coupons\Models\CouponBatch;
 use App\Modules\Coupons\Models\CouponUsage;
 use App\Modules\Coupons\Repositories\Contracts\CouponUsageRepository;

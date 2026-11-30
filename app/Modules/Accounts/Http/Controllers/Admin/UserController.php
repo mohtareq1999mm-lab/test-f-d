@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Accounts\Http\Requests\Admin\AssignRolesRequest;
 use App\Modules\Accounts\Http\Resources\UserResource;
 use App\Modules\Accounts\Services\TokenService;
-use App\Modules\Core\Enums\UserStatus;
+use App\Modules\Core\Domain\Enums\UserStatus;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;

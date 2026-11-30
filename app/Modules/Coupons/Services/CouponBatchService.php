@@ -5,7 +5,7 @@ namespace App\Modules\Coupons\Services;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Support\BusinessClock;
-use App\Modules\Coupons\Enums\DiscountType;
+use App\Modules\Coupons\Domain\Enums\DiscountType;
 use App\Modules\Coupons\Models\CouponBatch;
 use App\Modules\Coupons\Repositories\Contracts\CouponBatchRepository;
 use App\Modules\Coupons\Repositories\Contracts\CouponRepository;

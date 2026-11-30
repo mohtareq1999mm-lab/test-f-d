@@ -2,13 +2,13 @@
 
 namespace App\Modules\Accounts\Services;
 
-use App\Modules\Accounts\Exceptions\Auth\CodeLockedException;
-use App\Modules\Accounts\Exceptions\Auth\ExpiredCodeException;
-use App\Modules\Accounts\Exceptions\Auth\InvalidCodeException;
-use App\Modules\Accounts\Exceptions\Auth\TooManyCodeRequestsException;
+use App\Modules\Accounts\Domain\Exceptions\Auth\CodeLockedException;
+use App\Modules\Accounts\Domain\Exceptions\Auth\ExpiredCodeException;
+use App\Modules\Accounts\Domain\Exceptions\Auth\InvalidCodeException;
+use App\Modules\Accounts\Domain\Exceptions\Auth\TooManyCodeRequestsException;
 use App\Modules\Accounts\Notifications\ResetPasswordCode;
 use App\Modules\Accounts\Notifications\VerifyEmailCode;
-use App\Modules\Core\Enums\VerificationPurpose;
+use App\Modules\Core\Domain\Enums\VerificationPurpose;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Models\VerificationCode;
 use Illuminate\Support\Facades\DB;

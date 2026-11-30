@@ -1,7 +1,7 @@
 <?php
 
 use App\Modules\Accounts\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Accounts\Enums\GrantStatus;
+use App\Modules\Accounts\Domain\Enums\GrantStatus;
 use App\Modules\Accounts\Jobs\RenewFreeForChunk;
 use App\Modules\Accounts\Jobs\RunFreeGrant;
 use App\Modules\Accounts\Models\FreeGrant;
@@ -9,7 +9,7 @@ use App\Modules\Accounts\Models\FreePlace;
 use App\Modules\Accounts\Services\FreeGrantService;
 use App\Modules\Catalog\Database\Seeders\FieldTypesSeeder;
 use App\Modules\Core\Database\Seeders\SettingsSeeder;
-use App\Modules\Core\Enums\UserStatus;
+use App\Modules\Core\Domain\Enums\UserStatus;
 use App\Modules\Core\Models\User;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;

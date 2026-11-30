@@ -6,7 +6,7 @@ use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Models\AdContactEvent;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
-use App\Modules\Reviews\Enums\ReviewStatus;
+use App\Modules\Reviews\Domain\Enums\ReviewStatus;
 use App\Modules\Reviews\Models\Review;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

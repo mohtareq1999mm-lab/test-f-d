@@ -4,7 +4,7 @@ use App\Modules\Accounts\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Catalog\Database\Seeders\FieldTypesSeeder;
 use App\Modules\Core\Database\Seeders\SettingsSeeder;
 use App\Modules\Core\Models\User;
-use App\Modules\Payments\Enums\PaymentMethodType;
+use App\Modules\Payments\Domain\Enums\PaymentMethodType;
 use App\Modules\Payments\Models\PaymentMethod;
 
 /*
