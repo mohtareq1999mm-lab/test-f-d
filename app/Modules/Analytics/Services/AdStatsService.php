@@ -4,7 +4,7 @@ namespace App\Modules\Analytics\Services;
 
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Models\AdContactEvent;
-use App\Modules\Analytics\Models\AdVisit;
+use App\Modules\Analytics\Repositories\Contracts\AdVisitRepository;
 use Illuminate\Support\Collection;
 
 /**
@@ -14,6 +14,8 @@ use Illuminate\Support\Collection;
  */
 class AdStatsService
 {
+    public function __construct(private readonly AdVisitRepository $visits) {}
+
     /**
      * @return array{visitors:int, contact_reveals:int, whatsapp_clicks:int, call_clicks:int}
      */
@@ -30,18 +32,9 @@ class AdStatsService
     {
         $ids = $ads->pluck('id')->all();
 
-        $visitors = AdVisit::query()
-            ->whereIn('ad_id', $ids)
-            ->selectRaw('ad_id, count(*) as total')
-            ->groupBy('ad_id')
-            ->pluck('total', 'ad_id');
+        $visitors = $this->visits->visitorTotals($ids);
 
-        $events = AdContactEvent::query()
-            ->whereIn('ad_id', $ids)
-            ->selectRaw('ad_id, type, count(*) as total, count(distinct user_id) as people')
-            ->groupBy('ad_id', 'type')
-            ->get()
-            ->groupBy('ad_id');
+        $events = $this->visits->contactEventTotals($ids);
 
         $out = [];
 

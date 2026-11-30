@@ -4,6 +4,7 @@ namespace App\Modules\Analytics\Services;
 
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Analytics\Models\AdVisit;
+use App\Modules\Analytics\Repositories\Contracts\AdVisitRepository;
 use App\Modules\Core\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 
@@ -15,6 +16,8 @@ use Illuminate\Database\UniqueConstraintViolationException;
 class AdVisitService
 {
     private const BOT_PATTERN = '/bot|crawl|spider|slurp|bingpreview|facebookexternalhit|headless|phantom|curl|wget|python-requests|go-http-client|monitoring/i';
+
+    public function __construct(private readonly AdVisitRepository $visits) {}
 
     public function record(Ad $ad, ?User $user, ?string $token, ?string $userAgent): ?AdVisit
     {
@@ -32,10 +35,7 @@ class AdVisitService
             return null;
         }
 
-        $visit = AdVisit::query()
-            ->where('ad_id', $ad->getKey())
-            ->where('visitor_key', $key)
-            ->first();
+        $visit = $this->visits->find($ad->getKey(), $key);
 
         if ($visit !== null) {
             $visit->forceFill([
@@ -47,7 +47,7 @@ class AdVisitService
         }
 
         try {
-            return AdVisit::create([
+            return $this->visits->create([
                 'ad_id' => $ad->getKey(),
                 'user_id' => $user?->getKey(),
                 'visitor_key' => $key,
@@ -58,10 +58,7 @@ class AdVisitService
         } catch (UniqueConstraintViolationException) {
             // Two requests from the same new visitor at once: the other one
             // wrote the row, so this one only counts as a view.
-            return AdVisit::query()
-                ->where('ad_id', $ad->getKey())
-                ->where('visitor_key', $key)
-                ->first();
+            return $this->visits->find($ad->getKey(), $key);
         }
     }
 
