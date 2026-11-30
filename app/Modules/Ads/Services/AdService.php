@@ -3,24 +3,24 @@
 namespace App\Modules\Ads\Services;
 
 use App\Modules\Accounts\Models\FreePlace;
+use App\Modules\Ads\Actions\CreateAd;
 use App\Modules\Ads\Actions\DeleteAd;
 use App\Modules\Ads\Actions\MoveAdCategory;
 use App\Modules\Ads\Actions\PauseAd;
 use App\Modules\Ads\Actions\ReinstateAd;
 use App\Modules\Ads\Actions\RejectAd;
 use App\Modules\Ads\Actions\ResumeAd;
+use App\Modules\Ads\Actions\SubmitAdEdit;
 use App\Modules\Ads\Actions\SuspendAd;
+use App\Modules\Ads\Actions\WriteContent;
 use App\Modules\Ads\Domain\Enums\AdContentStatus;
 use App\Modules\Ads\Domain\Enums\AdFunding;
 use App\Modules\Ads\Domain\Enums\AdStatus;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Models\AdContent;
-use App\Modules\Ads\Models\AdFieldValue;
 use App\Modules\Ads\Notifications\AdApproved;
 use App\Modules\Ads\Repositories\Contracts\AdRepository;
-use App\Modules\Ads\Support\AdSlug;
 use App\Modules\Catalog\Models\Category;
-use App\Modules\Catalog\Support\CategoryFieldResolver;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Support\BusinessClock;
@@ -28,7 +28,6 @@ use App\Modules\Packages\Domain\Enums\SubscriptionStatus;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Services\SubscriptionService;
-use App\Modules\Search\Support\ArabicText;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -46,9 +45,6 @@ class AdService
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly FreeAllowance $allowance,
-        private readonly AdFieldValidator $validator,
-        private readonly CategoryFieldResolver $fields,
-        private readonly AdSlug $slugs,
         private readonly BusinessClock $clock,
         private readonly SubscriptionService $subscriptions,
         private readonly AdRepository $repository,
@@ -59,6 +55,9 @@ class AdService
         private readonly DeleteAd $deleteAd,
         private readonly ResumeAd $resumeAd,
         private readonly PauseAd $pauseAd,
+        private readonly CreateAd $createAd,
+        private readonly SubmitAdEdit $submitAdEdit,
+        private readonly WriteContent $writeContent,
     ) {}
 
     /**
@@ -67,122 +66,16 @@ class AdService
      */
     public function create(User $owner, array $data, array $files = []): Ad
     {
-        $category = Category::query()->findOrFail($data['category_id']);
-
-        $funding = AdFunding::tryFrom((string) ($data['funding'] ?? AdFunding::Free->value)) ?? AdFunding::Free;
-
-        $subscription = null;
-        $slot = null;
-
-        if ($funding === AdFunding::Package) {
-            // A paid ad takes a place under a subscription that still has ads
-            // and that opens this category.
-            $subscription = $this->subscriptions->usableFor($owner, $category);
-            $slot = $subscription === null ? null : $this->subscriptions->nextSlot($subscription);
-
-            if ($subscription === null || $slot === null) {
-                throw ValidationException::withMessages(['funding' => __('packages.no_subscription')]);
-            }
-        } elseif ($category->isRestrictedBranch()) {
-            // A restricted category is open to subscribers only.
-            throw ValidationException::withMessages(['category_id' => __('packages.restricted_category')]);
-        }
-
-        if ($funding === AdFunding::Free && ! $this->allowance->canTake($owner)) {
-            throw ValidationException::withMessages(['funding' => __('ads.no_free_allowance')]);
-        }
-
-        // A free ad is built on a free place, so the Admin edits its media
-        // limits on the free allowance screen.
-        $freePlace = $funding === AdFunding::Free ? $this->allowance->nextPlace($owner) : null;
-
-        return DB::transaction(function () use ($owner, $data, $files, $category, $funding, $subscription, $slot, $freePlace) {
-            $ad = $this->repository->create([
-                'user_id' => $owner->getKey(),
-                'subscription_id' => $subscription?->getKey(),
-                'package_slot_id' => $slot?->getKey(),
-                'free_place_id' => $freePlace?->getKey(),
-                'category_id' => $category->getKey(),
-                'location_id' => $data['location_id'] ?? null,
-                'status' => AdStatus::Pending,
-                'funding_source' => $funding,
-                'contact_whatsapp' => (bool) ($data['contact_whatsapp'] ?? false),
-                'contact_phone' => (bool) ($data['contact_phone'] ?? false),
-                'whatsapp_number' => $data['whatsapp_number'] ?? null,
-                'phone_number' => $data['phone_number'] ?? null,
-            ]);
-
-            if ($funding === AdFunding::Free) {
-                $this->allowance->take($ad);
-            }
-
-            $content = $this->writeContent($ad, $category, $data, $files);
-
-            $ad->forceFill(['slug' => $content->slug])->save();
-
-            $this->audit->record('ad.created', $ad, [], [
-                'status' => AdStatus::Pending->value,
-                'category_id' => $ad->category_id,
-                'funding' => $funding->value,
-            ], $owner);
-
-            return $ad->refresh();
-        });
+        return $this->createAd->execute($owner, $data, $files);
     }
 
     /**
-     * An owner sends an edit. On a live or paused ad the approved version keeps
-     * serving visitors; on a rejected or expired ad this is the resubmission and
-     * it takes the place that came back or reopened.
-     *
      * @param  array<string, mixed>  $data
      * @param  array<string, UploadedFile|array<int, UploadedFile>>  $files
      */
     public function submitEdit(Ad $ad, array $data, array $files = [], ?User $actor = null): Ad
     {
-        if ($ad->status === AdStatus::Suspended) {
-            throw ValidationException::withMessages(['ad' => __('ads.suspended_ad')]);
-        }
-
-        $resubmitting = in_array($ad->status, [AdStatus::Rejected, AdStatus::Expired], true);
-
-        if ($resubmitting && $ad->funding_source === AdFunding::Free && ! $this->allowance->canTake($ad->user)) {
-            throw ValidationException::withMessages(['funding' => __('ads.no_free_allowance')]);
-        }
-
-        return DB::transaction(function () use ($ad, $data, $files, $actor, $resubmitting) {
-            $category = $ad->category;
-
-            // A pending edit is replaced, not stacked: the owner is still working
-            // on the same change.
-            $pending = $ad->pendingContent;
-
-            if ($pending !== null) {
-                $this->clearMedia($pending);
-                $pending->values()->delete();
-                $pending->delete();
-            }
-
-            $content = $this->writeContent($ad, $category, $data, $files);
-
-            if ($resubmitting) {
-                if ($ad->funding_source === AdFunding::Free) {
-                    $this->allowance->take($ad);
-                }
-
-                $ad->forceFill([
-                    'status' => AdStatus::Pending,
-                    'rejection_reason' => null,
-                ])->save();
-            }
-
-            $this->audit->record('ad.edit_submitted', $ad, [], [
-                'version' => $content->version,
-                'resubmission' => $resubmitting,
-            ], $actor);
-
-            return $ad->refresh();
-        });
+        return $this->submitAdEdit->execute($ad, $data, $files, $actor);
     }
 
     /**
@@ -469,7 +362,7 @@ class AdService
 
         foreach ($ads as $ad) {
             foreach ($ad->contents()->with('media')->get() as $content) {
-                $this->clearMedia($content);
+                $this->writeContent->clear($content);
                 $content->values()->delete();
                 $content->delete();
             }
@@ -478,77 +371,6 @@ class AdService
         }
 
         return $ads->count();
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     * @param  array<string, UploadedFile|array<int, UploadedFile>>  $files
-     */
-    private function writeContent(Ad $ad, Category $category, array $data, array $files): AdContent
-    {
-        $version = (int) $ad->contents()->max('version') + 1;
-
-        $content = $ad->contents()->create([
-            'version' => $version,
-            'status' => AdContentStatus::Pending,
-            'title' => $data['title'],
-            'description' => $data['description'] ?? null,
-            'video_link' => $data['video_link'] ?? null,
-            'slug' => $this->slugs->from((string) ($data['title']['ar'] ?? $data['title']['en'] ?? '')),
-        ]);
-
-        $answers = $this->validator->valuesFrom($category, $data);
-
-        foreach ($answers as $fieldId => $value) {
-            AdFieldValue::create([
-                'ad_content_id' => $content->getKey(),
-                'category_field_id' => $fieldId,
-                'value' => $value,
-            ]);
-        }
-
-        $this->storeMedia($content, $category, $files);
-
-        // The text a keyword search reads: both languages of the title and the
-        // description and every answer, normalized once here so a visitor's
-        // spelling does not decide whether he finds the ad.
-        $content->forceFill([
-            'title_text' => ArabicText::join([$content->title['ar'] ?? '', $content->title['en'] ?? '']),
-            'search_text' => ArabicText::join(array_merge([
-                $content->title['ar'] ?? '',
-                $content->title['en'] ?? '',
-                $content->description['ar'] ?? '',
-                $content->description['en'] ?? '',
-            ], array_values($answers))),
-        ])->save();
-
-        return $content->refresh();
-    }
-
-    /**
-     * @param  array<string, UploadedFile|array<int, UploadedFile>>  $files
-     */
-    private function storeMedia(AdContent $content, Category $category, array $files): void
-    {
-        foreach ($this->fields->forCategory($category) as $field) {
-            $collection = match ($field->fieldType?->key) {
-                'images' => AdContent::COLLECTION_IMAGES,
-                'video' => AdContent::COLLECTION_VIDEO,
-                default => null,
-            };
-
-            if ($collection === null || ! array_key_exists($field->key, $files)) {
-                continue;
-            }
-
-            $uploads = is_array($files[$field->key]) ? $files[$field->key] : [$files[$field->key]];
-
-            foreach ($uploads as $upload) {
-                if ($upload instanceof UploadedFile) {
-                    $content->addMedia($upload)->toMediaCollection($collection);
-                }
-            }
-        }
     }
 
     /**
@@ -565,11 +387,5 @@ class AdService
         $number = is_array($decoded) ? reset($decoded) : $decoded;
 
         return is_numeric($number) ? number_format((float) $number, 2, '.', '') : null;
-    }
-
-    private function clearMedia(AdContent $content): void
-    {
-        $content->clearMediaCollection(AdContent::COLLECTION_IMAGES);
-        $content->clearMediaCollection(AdContent::COLLECTION_VIDEO);
     }
 }
