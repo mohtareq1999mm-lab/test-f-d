@@ -8,8 +8,10 @@ use App\Modules\Content\Actions\UpdatePage;
 use App\Modules\Content\Actions\WriteVersion;
 use App\Modules\Content\Models\Page;
 use App\Modules\Content\Models\PageVersion;
+use App\Modules\Content\Repositories\Contracts\PageRepository;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * The pages the Admin writes. Terms and Privacy keep a version for every
@@ -23,6 +25,7 @@ class PageService
         private readonly WriteVersion $writeVersion,
         private readonly CreatePage $createPage,
         private readonly UpdatePage $updatePage,
+        private readonly PageRepository $pages,
     ) {}
 
     /**
@@ -47,16 +50,25 @@ class PageService
     }
 
     /**
+     * @return Collection<int, Page>
+     */
+    public function allBySlug(): Collection
+    {
+        return $this->pages->allBySlug();
+    }
+
+    public function findPublishedBySlug(string $slug): Page
+    {
+        return $this->pages->findPublishedBySlug($slug);
+    }
+
+    /**
      * The version a new registration accepts: the published Terms page, or the
      * configured version while no page is published yet.
      */
     public function currentVersion(string $type): ?int
     {
-        return Page::query()
-            ->where('type', $type)
-            ->where('is_published', true)
-            ->latest('id')
-            ->value('current_version');
+        return $this->pages->currentVersion($type);
     }
 
     private function writeVersion(Page $page, ?User $admin = null): PageVersion

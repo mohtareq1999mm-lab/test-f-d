@@ -22,7 +22,7 @@ class PageController extends Controller
     public function index(): JsonResponse
     {
         return response()->json([
-            'data' => PageResource::collection(Page::query()->orderBy('slug')->get()),
+            'data' => PageResource::collection($this->pages->allBySlug()),
         ]);
     }
 

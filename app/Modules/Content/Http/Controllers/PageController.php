@@ -4,7 +4,7 @@ namespace App\Modules\Content\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Content\Http\Resources\PageResource;
-use App\Modules\Content\Models\Page;
+use App\Modules\Content\Services\PageService;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -13,9 +13,11 @@ use Illuminate\Http\JsonResponse;
  */
 class PageController extends Controller
 {
+    public function __construct(private readonly PageService $pages) {}
+
     public function show(string $slug): JsonResponse
     {
-        $page = Page::query()->where('slug', $slug)->where('is_published', true)->firstOrFail();
+        $page = $this->pages->findPublishedBySlug($slug);
 
         return response()->json(['data' => new PageResource($page)]);
     }

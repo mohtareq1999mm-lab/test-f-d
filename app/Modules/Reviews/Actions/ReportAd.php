@@ -9,9 +9,6 @@ use App\Modules\Reviews\Domain\Enums\ReportStatus;
 use App\Modules\Reviews\Models\Report;
 use Illuminate\Validation\ValidationException;
 
-/**
- * @param  array{report_reason_id?:int|null, note?:string|null}  $data
- */
 class ReportAd
 {
     public function __construct(

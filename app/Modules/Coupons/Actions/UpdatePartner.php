@@ -7,9 +7,6 @@ use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Coupons\Models\Partner;
 use Illuminate\Support\Facades\DB;
 
-/**
- * @param  array<string, mixed>  $data
- */
 class UpdatePartner
 {
     public function __construct(
