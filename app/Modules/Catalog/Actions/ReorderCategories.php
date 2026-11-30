@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Actions;
 
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Repositories\Contracts\CategoryRepository;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
@@ -12,16 +13,14 @@ class ReorderCategories
 {
     public function __construct(
         private readonly AuditLogger $audit,
+        private readonly CategoryRepository $categories,
     ) {}
 
     public function execute(?int $parentId, array $ids, ?User $actor = null): void
     {
-        $categories = Category::query()
-            ->where('parent_id', $parentId)
-            ->whereIn('id', $ids)
-            ->get();
+        $items = $this->categories->inLevel($parentId, $ids);
 
-        if ($categories->count() !== count($ids)) {
+        if ($items->count() !== count($ids)) {
             throw ValidationException::withMessages([
                 'ids' => __('admin.reorder_same_level'),
             ]);
@@ -31,7 +30,7 @@ class ReorderCategories
             // Positions are written here rather than through the package, so
             // the order stays inside one level of the tree.
             foreach (array_values($ids) as $index => $id) {
-                Category::query()->whereKey($id)->update(['position' => $index + 1]);
+                $this->categories->setPosition($id, $index + 1);
             }
 
             $this->audit->record('category.reordered', Category::class, [], [

@@ -2,6 +2,12 @@
 
 namespace App\Modules\Catalog\Providers;
 
+use App\Modules\Catalog\Repositories\Contracts\CategoryRepository;
+use App\Modules\Catalog\Repositories\Contracts\FieldTypeRepository;
+use App\Modules\Catalog\Repositories\Contracts\LocationRepository;
+use App\Modules\Catalog\Repositories\Eloquent\EloquentCategoryRepository;
+use App\Modules\Catalog\Repositories\Eloquent\EloquentFieldTypeRepository;
+use App\Modules\Catalog\Repositories\Eloquent\EloquentLocationRepository;
 use App\Modules\Core\Support\LoadsModuleRoutes;
 use Illuminate\Support\ServiceProvider;
 
@@ -16,7 +22,9 @@ class CatalogServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        //
+        $this->app->bind(CategoryRepository::class, EloquentCategoryRepository::class);
+        $this->app->bind(LocationRepository::class, EloquentLocationRepository::class);
+        $this->app->bind(FieldTypeRepository::class, EloquentFieldTypeRepository::class);
     }
 
     public function boot(): void

@@ -7,6 +7,7 @@ use App\Modules\Catalog\Http\Requests\Admin\LocationReorderRequest;
 use App\Modules\Catalog\Http\Requests\Admin\LocationStoreRequest;
 use App\Modules\Catalog\Http\Resources\LocationResource;
 use App\Modules\Catalog\Models\Location;
+use App\Modules\Catalog\Repositories\Contracts\LocationRepository;
 use App\Modules\Catalog\Services\LocationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,15 +15,14 @@ use Illuminate\Validation\Rule;
 
 class LocationController extends Controller
 {
-    public function __construct(private readonly LocationService $locations) {}
+    public function __construct(
+        private readonly LocationService $locations,
+        private readonly LocationRepository $repository,
+    ) {}
 
     public function index(): JsonResponse
     {
-        $locations = Location::query()
-            ->whereNull('parent_id')
-            ->with('childrenRecursive')
-            ->orderBy('position')
-            ->get();
+        $locations = $this->repository->adminTree();
 
         return response()->json(['data' => LocationResource::collection($locations)]);
     }

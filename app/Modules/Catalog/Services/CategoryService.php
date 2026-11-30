@@ -6,6 +6,7 @@ use App\Modules\Catalog\Actions\CreateCategory;
 use App\Modules\Catalog\Actions\DeleteCategory;
 use App\Modules\Catalog\Actions\ReorderCategories;
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Repositories\Contracts\CategoryRepository;
 use App\Modules\Catalog\Support\AdUsage;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
@@ -24,6 +25,7 @@ class CategoryService
         private readonly CreateCategory $createCategory,
         private readonly DeleteCategory $deleteCategory,
         private readonly ReorderCategories $reorderCategories,
+        private readonly CategoryRepository $categories,
     ) {}
 
     /**
@@ -58,9 +60,7 @@ class CategoryService
                 $attributes['parent_id'] = $parentId;
                 // A moved category goes to the end of its new level instead of
                 // keeping a position that belongs to the old one.
-                $attributes['position'] = (int) Category::query()
-                    ->where('parent_id', $parentId)
-                    ->max('position') + 1;
+                $attributes['position'] = $this->categories->nextPosition($parentId);
             }
         }
 
@@ -113,7 +113,7 @@ class CategoryService
             ]);
         }
 
-        Category::query()->findOrFail($parentId);
+        $this->categories->findOrFail($parentId);
 
         return $parentId;
     }
