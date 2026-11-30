@@ -2,12 +2,13 @@
 
 namespace App\Modules\Catalog\Services;
 
+use App\Modules\Catalog\Actions\CreateCategory;
+use App\Modules\Catalog\Actions\DeleteCategory;
+use App\Modules\Catalog\Actions\ReorderCategories;
 use App\Modules\Catalog\Models\Category;
-use App\Modules\Catalog\Models\FieldType;
 use App\Modules\Catalog\Support\AdUsage;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -20,6 +21,9 @@ class CategoryService
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly AdUsage $ads,
+        private readonly CreateCategory $createCategory,
+        private readonly DeleteCategory $deleteCategory,
+        private readonly ReorderCategories $reorderCategories,
     ) {}
 
     /**
@@ -27,41 +31,7 @@ class CategoryService
      */
     public function create(array $data, ?User $actor = null): Category
     {
-        $parentId = $data['parent_id'] ?? null;
-
-        if ($parentId !== null) {
-            Category::query()->findOrFail($parentId);
-        }
-
-        return DB::transaction(function () use ($data, $actor) {
-            $category = Category::create([
-                'parent_id' => $data['parent_id'] ?? null,
-                'name' => $data['name'],
-                'slug' => $data['slug'],
-                'is_hidden' => (bool) ($data['is_hidden'] ?? false),
-                'hidden_at' => ($data['is_hidden'] ?? false) ? now() : null,
-            ]);
-
-            // Every category has an image field (Product Owner decision), and a
-            // subcategory inherits its parent's, so only a top level category
-            // gets its own automatically.
-            if ($category->isRoot()) {
-                $category->fields()->create([
-                    'field_type_id' => FieldType::query()->where('key', 'images')->value('id'),
-                    'key' => 'images',
-                    'label' => ['ar' => 'الصور', 'en' => 'Images'],
-                    'is_required' => true,
-                    'position' => 1,
-                ]);
-            }
-
-            $this->audit->record('category.created', $category, [], [
-                'name' => $category->name,
-                'parent_id' => $category->parent_id,
-            ], $actor);
-
-            return $category->refresh();
-        });
+        return $this->createCategory->execute($data, $actor);
     }
 
     /**
@@ -116,25 +86,7 @@ class CategoryService
      */
     public function delete(Category $category, ?User $actor = null): void
     {
-        if ($this->ads->countForCategory($category->getKey()) > 0) {
-            throw ValidationException::withMessages([
-                'category' => __('admin.category_has_ads_hide_instead'),
-            ]);
-        }
-
-        if ($category->children()->exists()) {
-            throw ValidationException::withMessages([
-                'category' => __('admin.category_has_children'),
-            ]);
-        }
-
-        $old = ['name' => $category->name, 'parent_id' => $category->parent_id];
-
-        DB::transaction(function () use ($category, $old, $actor) {
-            $category->delete();
-
-            $this->audit->record('category.deleted', Category::class, $old, [], $actor);
-        });
+        $this->deleteCategory->execute($category, $actor);
     }
 
     /**
@@ -142,29 +94,7 @@ class CategoryService
      */
     public function reorder(?int $parentId, array $ids, ?User $actor = null): void
     {
-        $categories = Category::query()
-            ->where('parent_id', $parentId)
-            ->whereIn('id', $ids)
-            ->get();
-
-        if ($categories->count() !== count($ids)) {
-            throw ValidationException::withMessages([
-                'ids' => __('admin.reorder_same_level'),
-            ]);
-        }
-
-        DB::transaction(function () use ($ids, $actor, $parentId) {
-            // Positions are written here rather than through the package, so
-            // the order stays inside one level of the tree.
-            foreach (array_values($ids) as $index => $id) {
-                Category::query()->whereKey($id)->update(['position' => $index + 1]);
-            }
-
-            $this->audit->record('category.reordered', Category::class, [], [
-                'parent_id' => $parentId,
-                'ids' => $ids,
-            ], $actor);
-        });
+        $this->reorderCategories->execute($parentId, $ids, $actor);
     }
 
     /**
