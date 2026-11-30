@@ -2,14 +2,12 @@
 
 namespace App\Modules\Placement\Services;
 
-use App\Modules\Ads\Domain\Enums\AdFunding;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Services\SettingService;
-use App\Modules\Packages\Domain\Enums\SubscriptionStatus;
-use App\Modules\Packages\Models\Package;
 use App\Modules\Placement\Models\AdQueueEntry;
+use App\Modules\Placement\Repositories\Contracts\CategoryQueueRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -18,12 +16,16 @@ use Illuminate\Support\Collection;
  * package allows the top of the category and whose subscription still runs may
  * be in it; a new one enters right after the places the Admin arranged, and the
  * head of the queue holds the first place for the hours set for it.
+ *
+ * The two tables it spans are behind CategoryQueueRepository; the rules stay
+ * here.
  */
 class CategoryQueue
 {
     public function __construct(
         private readonly SettingService $settings,
         private readonly AuditLogger $audit,
+        private readonly CategoryQueueRepository $repository,
     ) {}
 
     /**
@@ -31,13 +33,7 @@ class CategoryQueue
      */
     public function eligible(): Builder
     {
-        return Ad::query()
-            ->visible()
-            ->whereNotNull('category_id')
-            ->whereNotNull('subscription_id')
-            ->where('funding_source', AdFunding::Package)
-            ->whereHas('subscription', fn (Builder $query) => $query->where('status', SubscriptionStatus::Active))
-            ->whereHas('subscription.package', fn (Builder $query) => $query->where('top_of_category', true));
+        return $this->repository->eligible();
     }
 
     /**
@@ -50,28 +46,16 @@ class CategoryQueue
     {
         $eligibleIds = $this->eligible()->pluck('id')->all();
 
-        $stale = AdQueueEntry::query()
-            ->when($eligibleIds === [], fn (Builder $query) => $query, fn (Builder $query) => $query->whereNotIn('ad_id', $eligibleIds))
-            ->get();
+        $stale = $this->repository->staleEntries($eligibleIds);
 
         $categories = $stale->pluck('category_id')->unique()->all();
 
         foreach ($stale as $entry) {
-            Ad::query()->whereKey($entry->ad_id)->update(['queue_rank' => null]);
+            $this->repository->setQueueRank((int) $entry->ad_id, null);
             $entry->delete();
         }
 
-        $queued = AdQueueEntry::query()->pluck('ad_id')->all();
-
-        $newcomers = Ad::query()
-            ->whereIn('id', $eligibleIds === [] ? [0] : $eligibleIds)
-            ->when($queued !== [], fn (Builder $query) => $query->whereNotIn('id', $queued))
-            ->with('subscription.package')
-            // Oldest first, so the newest of a batch ends up at the top of the
-            // automatic part: each new ad enters first.
-            ->orderBy('published_at')
-            ->orderBy('id')
-            ->get();
+        $newcomers = $this->repository->newcomers($eligibleIds, $this->repository->queuedAdIds());
 
         foreach ($newcomers as $ad) {
             $this->join($ad);
@@ -93,19 +77,11 @@ class CategoryQueue
     {
         $categoryId = (int) $ad->category_id;
 
-        $arranged = (int) AdQueueEntry::query()
-            ->where('category_id', $categoryId)
-            ->where('arranged', true)
-            ->max('position');
+        $position = $this->repository->arrangedMaxPosition($categoryId) + 1;
 
-        $position = $arranged + 1;
+        $this->repository->shiftFrom($categoryId, $position);
 
-        AdQueueEntry::query()
-            ->where('category_id', $categoryId)
-            ->where('position', '>=', $position)
-            ->increment('position');
-
-        $entry = AdQueueEntry::query()->create([
+        $entry = $this->repository->createEntry([
             'category_id' => $categoryId,
             'ad_id' => $ad->getKey(),
             'position' => $position,
@@ -130,10 +106,12 @@ class CategoryQueue
     {
         $rotated = 0;
 
-        foreach (AdQueueEntry::query()->distinct()->pluck('category_id') as $categoryId) {
-            $entries = AdQueueEntry::query()->where('category_id', $categoryId)->ordered()->get();
+        foreach ($this->repository->categoryIds() as $categoryId) {
+            $categoryId = (int) $categoryId;
 
-            $visible = Ad::query()->visible()->whereIn('id', $entries->pluck('ad_id'))->pluck('id')->all();
+            $entries = $this->repository->orderedForCategory($categoryId);
+
+            $visible = $this->repository->visibleIdsAmong($entries->pluck('ad_id')->all());
             $entries = $entries->filter(fn (AdQueueEntry $entry) => in_array($entry->ad_id, $visible, true))->values();
 
             $head = $entries->first();
@@ -154,13 +132,13 @@ class CategoryQueue
                 continue;
             }
 
-            $end = (int) AdQueueEntry::query()->where('category_id', $categoryId)->max('position');
+            $end = $this->repository->maxPosition($categoryId);
 
             $head->forceFill(['position' => $end + 1, 'holds_until' => null])->save();
 
-            $this->renumber((int) $categoryId);
+            $this->renumber($categoryId);
 
-            $next = AdQueueEntry::query()->where('category_id', $categoryId)->ordered()->first();
+            $next = $this->repository->head($categoryId);
 
             if ($next !== null) {
                 $next->forceFill(['holds_until' => now()->addHours($this->hoursFor($next))])->save();
@@ -169,7 +147,7 @@ class CategoryQueue
             $rotated++;
 
             $this->audit->record('queue.rotated', $head, ['position' => $head->position], [
-                'category_id' => (int) $categoryId,
+                'category_id' => $categoryId,
                 'ad_id' => $head->ad_id,
                 'next_ad_id' => $next?->ad_id,
             ]);
@@ -186,7 +164,7 @@ class CategoryQueue
     {
         $categoryId = (int) $entry->category_id;
 
-        $entries = AdQueueEntry::query()->where('category_id', $categoryId)->ordered()->get()->values();
+        $entries = $this->repository->orderedForCategory($categoryId)->values();
         $entries = $entries->reject(fn (AdQueueEntry $other) => $other->getKey() === $entry->getKey())->values();
 
         $position = max(1, min($position, $entries->count() + 1));
@@ -244,7 +222,7 @@ class CategoryQueue
      */
     private function renumber(int $categoryId): void
     {
-        $entries = AdQueueEntry::query()->where('category_id', $categoryId)->ordered()->get();
+        $entries = $this->repository->orderedForCategory($categoryId);
 
         foreach ($entries as $index => $entry) {
             $position = $index + 1;
@@ -253,28 +231,19 @@ class CategoryQueue
                 $entry->forceFill(['position' => $position])->save();
             }
 
-            Ad::query()->whereKey($entry->ad_id)->update(['queue_rank' => $position]);
+            $this->repository->setQueueRank((int) $entry->ad_id, $position);
         }
 
-        $kept = $entries->pluck('ad_id')->all();
-
-        Ad::query()
-            ->where('category_id', $categoryId)
-            ->when($kept !== [], fn (Builder $query) => $query->whereNotIn('id', $kept))
-            ->update(['queue_rank' => null]);
+        $this->repository->clearQueueRanksExcept($categoryId, $entries->pluck('ad_id')->all());
     }
 
     public function headFor(int $categoryId): ?AdQueueEntry
     {
-        return AdQueueEntry::query()->where('category_id', $categoryId)->ordered()->first();
+        return $this->repository->head($categoryId);
     }
 
     public function entriesFor(int $categoryId): Collection
     {
-        return AdQueueEntry::query()
-            ->where('category_id', $categoryId)
-            ->ordered()
-            ->with(['ad.approvedContent'])
-            ->get();
+        return $this->repository->entriesWithAd($categoryId);
     }
 }
