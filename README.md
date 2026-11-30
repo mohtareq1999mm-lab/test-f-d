@@ -4,7 +4,6 @@
 والأدمن بيراجع الإعلانات والمدفوعات ويدير المنصة.
 
 - **الـAPI:** Laravel 13 (PHP 8.4)، JWT، Scout للبحث، تقسيم لـmodules داخل `app/Modules`.
-- **الواجهة:** Next.js 15 + TypeScript + Tailwind v4 في فولدر `web/` (عربي RTL وإنجليزي).
 - **الوثائق:** `docs/specs/` (لكل ticket ملف: إيه اللي اتعمل وليه والبدائل).
 
 ## تشغيل سريع على جهازك (SQLite، من غير MySQL ولا Meilisearch)
@@ -43,13 +42,6 @@ php artisan storage:link
 php artisan serve                        # http://localhost:8000
 ```
 
-```bash
-# 2) الواجهة (في terminal تاني)
-cd web
-npm install
-npm run dev                              # http://localhost:3000/ar
-```
-
 ### حسابات التجربة
 
 كل الحسابات كلمة السر فيها `password`.
@@ -64,8 +56,7 @@ npm run dev                              # http://localhost:3000/ar
 
 ## الإنتاج
 
-الواجهة على Vercel والـAPI على cPanel تحت نفس الـdomain الأساسي (الـrefresh token في cookie من نوع HttpOnly).
-اضبط `FRONTEND_URL` في الـAPI على عنوان الواجهة، و`NEXT_PUBLIC_API_BASE_URL` في الواجهة على عنوان الـAPI.
+الـAPI على cPanel. الواجهة اتشالت من الـrepo (موجودة في تاريخ git قبل PR الحذف). `FRONTEND_URL` لسه إعداد في الـAPI لو واجهة خارجية استخدمته.
 الـcache والـqueue بيتحولوا لـRedis كأساسي مع failover (راجع `docs/`).
 
 ## الاختبارات
