@@ -7,12 +7,14 @@ use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Reviews\Domain\Enums\ReportStatus;
 use App\Modules\Reviews\Models\Report;
+use App\Modules\Reviews\Repositories\Contracts\ReportRepository;
 use Illuminate\Validation\ValidationException;
 
 class ReportAd
 {
     public function __construct(
         private readonly AuditLogger $audit,
+        private readonly ReportRepository $reports,
     ) {}
 
     public function execute(Ad $ad, User $user, array $data): Report
@@ -21,17 +23,13 @@ class ReportAd
             throw ValidationException::withMessages(['ad' => __('reports.own_ad')]);
         }
 
-        $open = Report::query()
-            ->where('ad_id', $ad->getKey())
-            ->where('user_id', $user->getKey())
-            ->where('status', ReportStatus::Open)
-            ->exists();
+        $open = $this->reports->hasOpen($ad->getKey(), $user->getKey());
 
         if ($open) {
             throw ValidationException::withMessages(['ad' => __('reports.already_reported')]);
         }
 
-        $report = Report::create([
+        $report = $this->reports->create([
             'ad_id' => $ad->getKey(),
             'user_id' => $user->getKey(),
             'report_reason_id' => $data['report_reason_id'] ?? null,

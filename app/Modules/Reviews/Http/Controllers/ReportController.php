@@ -7,7 +7,7 @@ use App\Modules\Ads\Models\Ad;
 use App\Modules\Reviews\Http\Requests\ReportStoreRequest;
 use App\Modules\Reviews\Http\Resources\ReportReasonResource;
 use App\Modules\Reviews\Http\Resources\ReportResource;
-use App\Modules\Reviews\Models\ReportReason;
+use App\Modules\Reviews\Repositories\Contracts\ReportReasonRepository;
 use App\Modules\Reviews\Services\ReportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -18,7 +18,10 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  */
 class ReportController extends Controller
 {
-    public function __construct(private readonly ReportService $reports) {}
+    public function __construct(
+        private readonly ReportService $reports,
+        private readonly ReportReasonRepository $reasons,
+    ) {}
 
     /**
      * The reasons the form offers: active ones only, in the Admin's order.
@@ -26,7 +29,7 @@ class ReportController extends Controller
     public function reasons(): AnonymousResourceCollection
     {
         return ReportReasonResource::collection(
-            ReportReason::query()->where('is_active', true)->orderBy('position')->orderBy('id')->get()
+            $this->reasons->activeOrdered()
         );
     }
 
