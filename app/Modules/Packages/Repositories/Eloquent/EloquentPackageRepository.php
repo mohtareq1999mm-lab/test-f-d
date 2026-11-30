@@ -24,6 +24,11 @@ class EloquentPackageRepository implements PackageRepository
             ->get();
     }
 
+    public function findOrFail(int|string $id): Package
+    {
+        return Package::query()->findOrFail($id);
+    }
+
     public function nextPosition(): int
     {
         return (int) Package::query()->max('position') + 1;

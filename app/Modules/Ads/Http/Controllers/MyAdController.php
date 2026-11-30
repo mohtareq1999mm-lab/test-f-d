@@ -14,11 +14,12 @@ use App\Modules\Ads\Services\AdService;
 use App\Modules\Ads\Services\FreeAllowance;
 use App\Modules\Ads\Support\MediaLimits;
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Repositories\Contracts\CategoryRepository;
 use App\Modules\Catalog\Support\CategoryFieldResolver;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\SettingService;
 use App\Modules\Packages\Models\Package;
-use App\Modules\Packages\Models\Subscription;
+use App\Modules\Packages\Repositories\Contracts\SubscriptionRepository;
 use App\Modules\Packages\Services\SubscriptionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,6 +38,8 @@ class MyAdController extends Controller
         private readonly CategoryFieldResolver $fields,
         private readonly SubscriptionService $subscriptions,
         private readonly AdRepository $repository,
+        private readonly CategoryRepository $categories,
+        private readonly SubscriptionRepository $subscriptionRepository,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -62,7 +65,7 @@ class MyAdController extends Controller
     {
         $data = $request->validated();
 
-        $category = Category::query()->findOrFail($data['category_id']);
+        $category = $this->categories->findOrFail($data['category_id']);
         $limits = $this->limitsFor($request->user(), $category, $data['funding'] ?? null);
 
         return response()->json(['data' => [
@@ -92,7 +95,7 @@ class MyAdController extends Controller
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('is_hidden', false)],
         ]);
 
-        $category = Category::query()->findOrFail($chosen['category_id']);
+        $category = $this->categories->findOrFail($chosen['category_id']);
 
         $data = $request->validate($this->validator->rules(
             $category,
@@ -169,7 +172,7 @@ class MyAdController extends Controller
         ]);
 
         $subscription = isset($data['subscription_id'])
-            ? Subscription::query()->forUser($request->user()->getKey())->findOrFail($data['subscription_id'])
+            ? $this->subscriptionRepository->findForUserOrFail($request->user(), $data['subscription_id'])
             : null;
 
         $moved = $this->ads->moveToPackage($ad, $subscription, $request->user());

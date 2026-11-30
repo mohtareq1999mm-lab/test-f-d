@@ -21,6 +21,8 @@ interface PackageRepository
      */
     public function allOrdered(): Collection;
 
+    public function findOrFail(int|string $id): Package;
+
     public function nextPosition(): int;
 
     public function slugExists(string $slug): bool;

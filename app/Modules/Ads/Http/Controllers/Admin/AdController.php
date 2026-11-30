@@ -10,7 +10,7 @@ use App\Modules\Ads\Http\Resources\AdminAdResource;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Repositories\Contracts\AdRepository;
 use App\Modules\Ads\Services\AdService;
-use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Repositories\Contracts\CategoryRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,6 +25,7 @@ class AdController extends Controller
     public function __construct(
         private readonly AdService $ads,
         private readonly AdRepository $repository,
+        private readonly CategoryRepository $categories,
     ) {}
 
     public function index(AdIndexRequest $request): JsonResponse
@@ -34,7 +35,7 @@ class AdController extends Controller
         $categoryIds = null;
 
         if (isset($data['category_id'])) {
-            $category = Category::query()->findOrFail($data['category_id']);
+            $category = $this->categories->findOrFail($data['category_id']);
             $categoryIds = array_merge([$category->getKey()], $category->descendantIds());
         }
 
@@ -87,7 +88,7 @@ class AdController extends Controller
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('is_hidden', false)],
         ]);
 
-        $moved = $this->ads->moveCategory($ad, Category::query()->findOrFail($data['category_id']), $request->user());
+        $moved = $this->ads->moveCategory($ad, $this->categories->findOrFail($data['category_id']), $request->user());
 
         return response()->json([
             'data' => new AdminAdResource($moved->load(['user', 'category', 'location', 'approvedContent', 'pendingContent'])),

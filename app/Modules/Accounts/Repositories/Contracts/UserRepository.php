@@ -7,6 +7,8 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 interface UserRepository
 {
+    public function findOrFail(int|string $id): User;
+
     public function findByEmail(string $email): ?User;
 
     /**

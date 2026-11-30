@@ -42,6 +42,12 @@ interface SubscriptionRepository
      */
     public function remindable(): Collection;
 
+    /**
+     * One of this account's subscriptions, by id. A subscription of someone
+     * else is not found, not forbidden.
+     */
+    public function findForUserOrFail(User $user, int|string $id): Subscription;
+
     public function paginateForAdmin(?int $userId, int $perPage = 20): LengthAwarePaginator;
 
     /**
