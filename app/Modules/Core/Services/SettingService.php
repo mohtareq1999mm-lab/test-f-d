@@ -4,6 +4,7 @@ namespace App\Modules\Core\Services;
 
 use App\Modules\Core\Models\Setting;
 use App\Modules\Core\Models\User;
+use App\Modules\Core\Repositories\Contracts\SettingRepository;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -16,7 +17,10 @@ class SettingService
 {
     private const CACHE_KEY = 'settings.rows';
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly SettingRepository $settings,
+    ) {}
 
     /**
      * @return Collection<string, Setting>
@@ -28,7 +32,7 @@ class SettingService
         // rebuilt from the rows on every read.
         $rows = Cache::rememberForever(
             self::CACHE_KEY,
-            fn () => Setting::query()->get()->map(fn (Setting $setting) => $setting->getAttributes())->all(),
+            fn () => $this->settings->allRows(),
         );
 
         return Setting::hydrate($rows)->keyBy('key');
@@ -43,7 +47,7 @@ class SettingService
 
     public function set(string $key, mixed $value, ?User $actor = null): Setting
     {
-        $setting = Setting::query()->where('key', $key)->firstOrFail();
+        $setting = $this->settings->findByKey($key);
 
         $old = $setting->typedValue();
 

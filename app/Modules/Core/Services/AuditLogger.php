@@ -4,11 +4,14 @@ namespace App\Modules\Core\Services;
 
 use App\Modules\Core\Models\AuditLog;
 use App\Modules\Core\Models\User;
+use App\Modules\Core\Repositories\Contracts\AuditLogRepository;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class AuditLogger
 {
+    public function __construct(private readonly AuditLogRepository $logs) {}
+
     /**
      * @param  Model|class-string  $target
      * @param  array<string, mixed>  $oldValues
@@ -16,7 +19,7 @@ class AuditLogger
      */
     public function record(string $action, Model|string $target, array $oldValues = [], array $newValues = [], ?User $actor = null): AuditLog
     {
-        return AuditLog::create([
+        return $this->logs->create([
             'actor_id' => $actor?->getKey() ?? auth('api')->id(),
             'action' => $action,
             'target_type' => $target instanceof Model ? $target::class : $target,
