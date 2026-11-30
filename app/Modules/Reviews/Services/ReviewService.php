@@ -4,16 +4,15 @@ namespace App\Modules\Reviews\Services;
 
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
-use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Reviews\Actions\ApproveReview;
+use App\Modules\Reviews\Actions\ApproveReviews;
 use App\Modules\Reviews\Actions\Eligible;
 use App\Modules\Reviews\Actions\RefreshCounts;
 use App\Modules\Reviews\Actions\RejectReview;
+use App\Modules\Reviews\Actions\RejectReviews;
 use App\Modules\Reviews\Actions\SubmitReview;
 use App\Modules\Reviews\Actions\UpdateReview;
-use App\Modules\Reviews\Domain\Enums\ReviewStatus;
 use App\Modules\Reviews\Models\Review;
-use App\Modules\Reviews\Repositories\Contracts\ReviewRepository;
 
 /**
  * Reviews are earned: a visitor may review an ad only after they showed real
@@ -23,14 +22,14 @@ use App\Modules\Reviews\Repositories\Contracts\ReviewRepository;
 class ReviewService
 {
     public function __construct(
-        private readonly AuditLogger $audit,
         private readonly RefreshCounts $refreshCounts,
         private readonly Eligible $eligible,
         private readonly SubmitReview $submitReview,
         private readonly UpdateReview $updateReview,
         private readonly ApproveReview $approveReview,
         private readonly RejectReview $rejectReview,
-        private readonly ReviewRepository $reviewRepository,
+        private readonly ApproveReviews $approveReviews,
+        private readonly RejectReviews $rejectReviews,
     ) {}
 
     public function eligible(Ad $ad, User $user): bool
@@ -72,7 +71,7 @@ class ReviewService
      */
     public function bulkApprove(array $ids, User $admin): int
     {
-        return $this->bulk($ids, $admin, ReviewStatus::Approved, null);
+        return $this->approveReviews->execute($ids, $admin);
     }
 
     /**
@@ -80,47 +79,7 @@ class ReviewService
      */
     public function bulkReject(array $ids, User $admin, ?string $reason = null): int
     {
-        return $this->bulk($ids, $admin, ReviewStatus::Rejected, $reason);
-    }
-
-    /**
-     * Each review gets its own audit entry, even in a bulk decision, so the log
-     * can answer "who decided this one" without reading a batch record.
-     *
-     * @param  array<int, int|string>  $ids
-     */
-    private function bulk(array $ids, User $admin, ReviewStatus $to, ?string $reason): int
-    {
-        $reviews = $this->reviewRepository->pendingByIds($ids);
-        $count = 0;
-
-        foreach ($reviews as $review) {
-            $review->forceFill([
-                'status' => $to,
-                'rejection_reason' => $to === ReviewStatus::Rejected ? $reason : null,
-                'reviewed_by' => $admin->getKey(),
-                'reviewed_at' => now(),
-            ])->save();
-
-            $this->audit->record(
-                $to === ReviewStatus::Approved ? 'review.approved' : 'review.rejected',
-                $review,
-                ['status' => ReviewStatus::Pending->value],
-                ['status' => $to->value, 'reason' => $reason, 'bulk' => true],
-                $admin,
-            );
-
-            $count++;
-        }
-
-        foreach ($reviews->pluck('ad_id')->unique() as $adId) {
-            $ad = Ad::find($adId);
-            if ($ad !== null) {
-                $this->refreshCounts($ad);
-            }
-        }
-
-        return $count;
+        return $this->rejectReviews->execute($ids, $admin, $reason);
     }
 
     /**
