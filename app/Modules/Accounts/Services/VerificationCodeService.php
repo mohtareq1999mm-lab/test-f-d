@@ -8,6 +8,7 @@ use App\Modules\Accounts\Domain\Exceptions\Auth\InvalidCodeException;
 use App\Modules\Accounts\Domain\Exceptions\Auth\TooManyCodeRequestsException;
 use App\Modules\Accounts\Notifications\ResetPasswordCode;
 use App\Modules\Accounts\Notifications\VerifyEmailCode;
+use App\Modules\Accounts\Repositories\Contracts\VerificationCodeRepository;
 use App\Modules\Core\Domain\Enums\VerificationPurpose;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Models\VerificationCode;
@@ -22,6 +23,8 @@ use Illuminate\Support\Facades\Hash;
  */
 class VerificationCodeService
 {
+    public function __construct(private readonly VerificationCodeRepository $codes) {}
+
     public function issue(User $user, VerificationPurpose $purpose, ?string $ip = null): VerificationCode
     {
         $this->ensureResendAllowed($user, $purpose);
@@ -30,13 +33,9 @@ class VerificationCodeService
 
         $record = DB::transaction(function () use ($user, $purpose, $code, $ip) {
             // A new code replaces any code that is still waiting to be used.
-            VerificationCode::query()
-                ->where('user_id', $user->id)
-                ->where('purpose', $purpose)
-                ->whereNull('consumed_at')
-                ->update(['consumed_at' => now()]);
+            $this->codes->consumePending($user->id, $purpose);
 
-            return VerificationCode::create([
+            return $this->codes->create([
                 'user_id' => $user->id,
                 'purpose' => $purpose,
                 'code_hash' => Hash::make($code),
@@ -53,12 +52,7 @@ class VerificationCodeService
 
     public function verify(User $user, VerificationPurpose $purpose, string $code): VerificationCode
     {
-        $record = VerificationCode::query()
-            ->where('user_id', $user->id)
-            ->where('purpose', $purpose)
-            ->whereNull('consumed_at')
-            ->latest('id')
-            ->first();
+        $record = $this->codes->latestPending($user->id, $purpose);
 
         if ($record === null) {
             throw new InvalidCodeException;
@@ -85,17 +79,13 @@ class VerificationCodeService
 
     private function ensureResendAllowed(User $user, VerificationPurpose $purpose): void
     {
-        $sent = VerificationCode::query()
-            ->where('user_id', $user->id)
-            ->where('purpose', $purpose);
-
-        $lastMinute = (clone $sent)->where('sent_at', '>=', now()->subMinute())->count();
+        $lastMinute = $this->codes->sentSince($user->id, $purpose, now()->subMinute());
 
         if ($lastMinute >= (int) config('accounts.codes.resend_per_minute')) {
             throw new TooManyCodeRequestsException;
         }
 
-        $lastHour = (clone $sent)->where('sent_at', '>=', now()->subHour())->count();
+        $lastHour = $this->codes->sentSince($user->id, $purpose, now()->subHour());
 
         if ($lastHour >= (int) config('accounts.codes.resend_per_hour')) {
             throw new TooManyCodeRequestsException;
