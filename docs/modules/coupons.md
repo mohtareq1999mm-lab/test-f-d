@@ -45,17 +45,19 @@
 - `CouponService`
 - `PartnerService`
 
-**عقود الـRepositories** (3)
+**عقود الـRepositories** (4)
 
 - `CouponBatchRepository`
 - `CouponRepository`
 - `CouponUsageRepository`
+- `PartnerRepository`
 
-**تنفيذ الـRepositories** (3)
+**تنفيذ الـRepositories** (4)
 
 - `EloquentCouponBatchRepository`
 - `EloquentCouponRepository`
 - `EloquentCouponUsageRepository`
+- `EloquentPartnerRepository`
 
 **Controllers** (4)
 
@@ -100,4 +102,4 @@
 - الخصم بيتحسب في `CouponService::preview` وبيتحجز في `reserve`، والاستهلاك النهائي `confirm` بعد الموافقة على الدفع.
 - حدود الدفعة (إجمالي الاستخدام) بتتحسب على مستوى `CouponBatch` مش الكوبون.
 
-المجموع: 46 ملف PHP.
+المجموع: 48 ملف PHP.

@@ -62,19 +62,21 @@
 - `GoogleIdentity`
 - `SessionTokens`
 
-**عقود الـRepositories** (5)
+**عقود الـRepositories** (6)
 
 - `FreeGrantRepository`
 - `FreePlaceRepository`
 - `RefreshTokenRepository`
+- `RoleRepository`
 - `UserRepository`
 - `VerificationCodeRepository`
 
-**تنفيذ الـRepositories** (5)
+**تنفيذ الـRepositories** (6)
 
 - `EloquentFreeGrantRepository`
 - `EloquentFreePlaceRepository`
 - `EloquentRefreshTokenRepository`
+- `EloquentRoleRepository`
 - `EloquentUserRepository`
 - `EloquentVerificationCodeRepository`
 
@@ -165,4 +167,4 @@
 - `FreeGrantService` و`FreeAllowanceService`: الأول بيقرر المنح، والتاني بيقرأ العداد. الإعلانات المجانية بتتاخد من هنا وبتتستهلك في Ads.
 - `RolesAndPermissionsSeeder` و`permission_tables` هنا لأن Spatie جدوله بتاع الحسابات.
 
-المجموع: 89 ملف PHP.
+المجموع: 91 ملف PHP.

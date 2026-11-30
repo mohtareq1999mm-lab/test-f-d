@@ -27,9 +27,13 @@
 - `PaymentMethodType`
 - `PaymentRequestStatus`
 
-**الـActions** (1)
+**الـActions** (5)
 
+- `ApprovePaymentRequest`
 - `CreatePaymentMethod`
+- `LockPendingRequest`
+- `RejectPaymentRequest`
+- `SubmitPaymentRequest`
 
 **الخدمات** (5)
 
@@ -39,14 +43,16 @@
 - `PaymentMethodService`
 - `PaymentRequestService`
 
-**عقود الـRepositories** (2)
+**عقود الـRepositories** (3)
 
 - `InvoiceRepository`
+- `PaymentMethodRepository`
 - `PaymentRequestRepository`
 
-**تنفيذ الـRepositories** (2)
+**تنفيذ الـRepositories** (3)
 
 - `EloquentInvoiceRepository`
+- `EloquentPaymentMethodRepository`
 - `EloquentPaymentRequestRepository`
 
 **Controllers** (5)
@@ -95,4 +101,4 @@
 - `InvoiceService` بيرسم الـPDF العربي والتوقيع من الإعدادات، وأرقام الفواتير متسلسلة ومجمّدة على الفاتورة.
 - `CreatePaymentMethod` هو الـAction الوحيد هنا؛ `update` و`submit` و`approve` و`reject` لسه في خدماتهم.
 
-المجموع: 38 ملف PHP.
+المجموع: 44 ملف PHP.

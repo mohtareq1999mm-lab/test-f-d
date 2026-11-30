@@ -30,15 +30,21 @@
 - `AdFunding`
 - `AdStatus`
 
-**الـActions** (7)
+**الـActions** (13)
 
+- `ApproveAd`
+- `CreateAd`
 - `DeleteAd`
 - `MoveAdCategory`
+- `MoveAdToFreeAllowance`
+- `MoveAdToPackage`
 - `PauseAd`
 - `ReinstateAd`
 - `RejectAd`
 - `ResumeAd`
+- `SubmitAdEdit`
 - `SuspendAd`
+- `WriteContent`
 
 **الخدمات** (3)
 
@@ -128,4 +134,4 @@
 - `MediaLimits` و`MediaResponse` بيفصلوا حدود الصور عن الـcontroller.
 - الإصدارات: كل تعديل بيعمل `AdContent` جديد بحالته، والمعروض دايمًا أحدث إصدار `approved`.
 
-المجموع: 63 ملف PHP.
+المجموع: 69 ملف PHP.

@@ -22,12 +22,38 @@
 - `HomePlacement`
 - `HomeSection`
 
+**الـActions** (9)
+
+- `JoinCategoryQueue`
+- `MoveQueueEntry`
+- `PinAd`
+- `PlaceHomePlacement`
+- `RemoveHomePlacement`
+- `RenumberQueue`
+- `RotateCategoryQueues`
+- `SetQueueHoldHours`
+- `UpdateHomePlacement`
+
 **الخدمات** (4)
 
 - `CategoryQueue`
 - `HomePage`
 - `HomePlacements`
 - `RelatedAds`
+
+**عقود الـRepositories** (4)
+
+- `CategoryQueueRepository`
+- `HomePlacementRepository`
+- `HomeSectionRepository`
+- `PlacementAdRepository`
+
+**تنفيذ الـRepositories** (4)
+
+- `EloquentCategoryQueueRepository`
+- `EloquentHomePlacementRepository`
+- `EloquentHomeSectionRepository`
+- `EloquentPlacementAdRepository`
 
 **Controllers** (4)
 
@@ -75,4 +101,4 @@
 - `RelatedAds` بيجاوب على «إعلانات مشابهة» من نفس القسم.
 - أوامر `placement:sync-queue` و`placement:rotate-queue` بتشغّل الطابور.
 
-المجموع: 29 ملف PHP.
+المجموع: 46 ملف PHP.
