@@ -16,7 +16,7 @@ class CriticalSettings
         'app.url',
         'database.default',
         'jwt.secret',
-        'ads.timezone',
+        'core.timezone',
     ];
 
     /**

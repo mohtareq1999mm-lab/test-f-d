@@ -77,7 +77,7 @@ it('refuses a language the platform does not ship', function () {
 });
 
 it('shows the Arabic text when the English one is missing', function () {
-    config()->set('ads.fallback_locale', 'ar');
+    config()->set('core.fallback_locale', 'ar');
 
     $thing = new TranslatedThing(['title' => ['ar' => 'إعلان', 'en' => null]]);
 

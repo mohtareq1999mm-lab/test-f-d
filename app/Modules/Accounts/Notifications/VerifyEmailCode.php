@@ -25,6 +25,6 @@ class VerifyEmailCode extends Notification
         return (new MailMessage)
             ->subject(__('auth.verification_code_subject'))
             ->line(__('auth.verification_code_line', ['code' => $this->code]))
-            ->line(__('auth.verification_code_expiry', ['minutes' => config('ads.codes.ttl_minutes')]));
+            ->line(__('auth.verification_code_expiry', ['minutes' => config('accounts.codes.ttl_minutes')]));
     }
 }

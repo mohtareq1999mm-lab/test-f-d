@@ -22,7 +22,7 @@ class ReminderService
 
     public function sendDue(): int
     {
-        $timezone = config('ads.timezone');
+        $timezone = config('core.timezone');
         $today = $this->clock->now()->copy()->setTimezone($timezone)->startOfDay();
 
         $subscriptions = $this->repository->remindable();
@@ -57,7 +57,7 @@ class ReminderService
                 ? new SubscriptionEnded($subscription)
                 : new SubscriptionEndingSoon($subscription, max($daysLeft, 0));
 
-            $subscription->user->notify($notification->locale($subscription->user->locale ?? config('ads.default_locale')));
+            $subscription->user->notify($notification->locale($subscription->user->locale ?? config('core.default_locale')));
 
             $sent++;
         }

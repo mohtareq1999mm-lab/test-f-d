@@ -96,7 +96,7 @@ class User extends Authenticatable implements JWTSubject
     public function direction(): string
     {
         return config(
-            'ads.directions.'.($this->locale ?? config('ads.default_locale')),
+            'core.directions.'.($this->locale ?? config('core.default_locale')),
             'ltr',
         );
     }

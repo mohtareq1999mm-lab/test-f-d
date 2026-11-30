@@ -16,7 +16,7 @@ class SessionController extends Controller
 
     public function refresh(Request $request): JsonResponse
     {
-        $refresh = $request->cookie(config('ads.auth.refresh_cookie'));
+        $refresh = $request->cookie(config('accounts.auth.refresh_cookie'));
 
         if (! is_string($refresh) || $refresh === '') {
             throw new InvalidRefreshTokenException;
@@ -29,7 +29,7 @@ class SessionController extends Controller
 
     public function destroy(Request $request): JsonResponse
     {
-        $refresh = $request->cookie(config('ads.auth.refresh_cookie'));
+        $refresh = $request->cookie(config('accounts.auth.refresh_cookie'));
 
         if (is_string($refresh) && $refresh !== '') {
             $this->tokens->endSession($refresh);

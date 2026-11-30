@@ -31,7 +31,7 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'status' => UserStatus::Active,
             'locale' => 'ar',
-            'terms_version' => config('ads.terms.current_version'),
+            'terms_version' => config('accounts.terms.current_version'),
             'terms_accepted_at' => now(),
             'remember_token' => Str::random(10),
             // A test user starts with the free places granted, the way the

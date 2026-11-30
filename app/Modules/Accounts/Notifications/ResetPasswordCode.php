@@ -25,6 +25,6 @@ class ResetPasswordCode extends Notification
         return (new MailMessage)
             ->subject(__('auth.reset_code_subject'))
             ->line(__('auth.reset_code_line', ['code' => $this->code]))
-            ->line(__('auth.reset_code_expiry', ['minutes' => config('ads.codes.ttl_minutes')]));
+            ->line(__('auth.reset_code_expiry', ['minutes' => config('accounts.codes.ttl_minutes')]));
     }
 }

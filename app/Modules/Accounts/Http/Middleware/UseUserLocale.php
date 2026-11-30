@@ -16,7 +16,7 @@ class UseUserLocale
     {
         $locale = $request->user()?->locale;
 
-        if (is_string($locale) && in_array($locale, config('ads.locales'), true)) {
+        if (is_string($locale) && in_array($locale, config('core.locales'), true)) {
             app()->setLocale($locale);
         }
 

@@ -17,7 +17,7 @@ class BusinessClock
 {
     public function timezone(): DateTimeZone
     {
-        return new DateTimeZone(config('ads.timezone'));
+        return new DateTimeZone(config('core.timezone'));
     }
 
     public function now(): CarbonImmutable

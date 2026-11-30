@@ -16,7 +16,7 @@ class AccountsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        //
+        $this->mergeConfigFrom(__DIR__.'/../Config/accounts.php', 'accounts');
     }
 
     public function boot(): void

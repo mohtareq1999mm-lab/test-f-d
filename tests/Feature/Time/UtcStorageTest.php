@@ -6,7 +6,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 it('stores timestamps in UTC whatever the business timezone is', function () {
-    config()->set('ads.timezone', 'Africa/Cairo');
+    config()->set('core.timezone', 'Africa/Cairo');
     config()->set('app.timezone', 'UTC');
 
     // 02:30 in Cairo on the day the clocks go forward.

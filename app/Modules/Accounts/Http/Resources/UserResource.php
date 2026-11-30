@@ -26,7 +26,7 @@ class UserResource extends JsonResource
             'status' => $this->status->value,
             'locale' => $this->locale,
             'direction' => config(
-                'ads.directions.'.($this->locale ?? config('ads.default_locale')),
+                'core.directions.'.($this->locale ?? config('core.default_locale')),
                 'ltr',
             ),
             'email_verified_at' => $this->email_verified_at?->toIso8601String(),
