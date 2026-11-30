@@ -2,11 +2,8 @@
 
 namespace App\Modules\Placement\Services;
 
-use App\Modules\Ads\Domain\Enums\AdFunding;
 use App\Modules\Ads\Models\Ad;
-use App\Modules\Packages\Domain\Enums\SubscriptionStatus;
-use App\Modules\Packages\Models\Package;
-use Illuminate\Database\Eloquent\Builder;
+use App\Modules\Placement\Repositories\Contracts\PlacementAdRepository;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -21,6 +18,8 @@ class RelatedAds
     public const SHOWN = 6;
 
     public const WINDOW_MINUTES = 10;
+
+    public function __construct(private readonly PlacementAdRepository $repository) {}
 
     /**
      * @return Collection<int, Ad>
@@ -49,12 +48,7 @@ class RelatedAds
 
         $slice = $this->window($ids, $window);
 
-        $ads = Ad::query()
-            ->visible()
-            ->with(['category', 'location', 'approvedContent'])
-            ->whereIn('id', $slice)
-            ->get()
-            ->keyBy('id');
+        $ads = $this->repository->visibleWithContent($slice)->keyBy('id');
 
         return collect($slice)
             ->map(fn (int $id) => $ads->get($id))
@@ -69,17 +63,7 @@ class RelatedAds
      */
     private function candidateIds(int $categoryId): array
     {
-        return Ad::query()
-            ->visible()
-            ->where('category_id', $categoryId)
-            ->where('funding_source', AdFunding::Package)
-            ->whereHas('subscription', fn (Builder $query) => $query->where('status', SubscriptionStatus::Active))
-            ->whereHas('subscription.package', fn (Builder $query) => $query->where('related_ads', true))
-            ->orderByDesc('published_at')
-            ->orderByDesc('id')
-            ->pluck('id')
-            ->map(fn ($id) => (int) $id)
-            ->all();
+        return $this->repository->relatedCandidates($categoryId);
     }
 
     /**
