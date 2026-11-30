@@ -2,12 +2,14 @@
 
 namespace App\Modules\Content\Services;
 
+use App\Modules\Content\Actions\CreatePage;
 use App\Modules\Content\Actions\PublishPage;
+use App\Modules\Content\Actions\UpdatePage;
+use App\Modules\Content\Actions\WriteVersion;
 use App\Modules\Content\Models\Page;
 use App\Modules\Content\Models\PageVersion;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
-use Illuminate\Support\Facades\DB;
 
 /**
  * The pages the Admin writes. Terms and Privacy keep a version for every
@@ -18,6 +20,9 @@ class PageService
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly PublishPage $publishPage,
+        private readonly WriteVersion $writeVersion,
+        private readonly CreatePage $createPage,
+        private readonly UpdatePage $updatePage,
     ) {}
 
     /**
@@ -25,26 +30,7 @@ class PageService
      */
     public function create(array $data, User $admin): Page
     {
-        return DB::transaction(function () use ($data, $admin) {
-            $page = Page::query()->create([
-                'slug' => $data['slug'],
-                'type' => $data['type'] ?? 'page',
-                'title' => $data['title'],
-                'body' => $data['body'],
-                'is_published' => (bool) ($data['is_published'] ?? false),
-                'current_version' => 1,
-            ]);
-
-            $this->writeVersion($page, $admin);
-
-            $this->audit->record('page.created', $page, [], [
-                'slug' => $page->slug,
-                'type' => $page->type,
-                'version' => $page->current_version,
-            ], $admin);
-
-            return $page->refresh();
-        });
+        return $this->createPage->execute($data, $admin);
     }
 
     /**
@@ -52,30 +38,7 @@ class PageService
      */
     public function update(Page $page, array $data, User $admin): Page
     {
-        return DB::transaction(function () use ($page, $data, $admin) {
-            $old = ['title' => $page->title, 'body' => $page->body, 'version' => $page->current_version];
-
-            $page->fill(array_intersect_key($data, array_flip(['title', 'body'])));
-
-            $changed = $page->isDirty(['title', 'body']);
-
-            if ($changed && $page->isVersioned() && $page->is_published) {
-                $page->current_version = $page->current_version + 1;
-            }
-
-            $page->save();
-
-            if ($changed && $page->isVersioned()) {
-                $this->writeVersion($page, $admin);
-            }
-
-            $this->audit->record('page.updated', $page, $old, [
-                'version' => $page->current_version,
-                'content_changed' => $changed,
-            ], $admin);
-
-            return $page->refresh();
-        });
+        return $this->updatePage->execute($page, $data, $admin);
     }
 
     public function publish(Page $page, bool $published, User $admin): Page
@@ -98,9 +61,6 @@ class PageService
 
     private function writeVersion(Page $page, ?User $admin = null): PageVersion
     {
-        return PageVersion::query()->updateOrCreate(
-            ['page_id' => $page->getKey(), 'version' => $page->current_version],
-            ['title' => $page->title, 'body' => $page->body, 'created_by' => $admin?->getKey()],
-        );
+        return $this->writeVersion->execute($page, $admin);
     }
 }
