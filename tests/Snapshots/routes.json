@@ -1,0 +1,1829 @@
+[
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/ads",
+        "name": null,
+        "action": "AdController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/ads/{ad}/approve",
+        "name": null,
+        "action": "AdController@approve",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/ads/{ad}/category",
+        "name": null,
+        "action": "AdController@moveCategory",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/ads/{ad}/pin",
+        "name": null,
+        "action": "QueueController@pin",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:placement.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/ads/{ad}/reinstate",
+        "name": null,
+        "action": "AdController@reinstate",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/ads/{ad}/reject",
+        "name": null,
+        "action": "AdController@reject",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/ads/{ad}/suspend",
+        "name": null,
+        "action": "AdController@suspend",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/audit-logs",
+        "name": null,
+        "action": "AuditLogController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:audit.view"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/categories",
+        "name": null,
+        "action": "CategoryController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/categories",
+        "name": null,
+        "action": "CategoryController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/categories/reorder",
+        "name": null,
+        "action": "CategoryController@reorder",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "DELETE",
+        "uri": "api/v1/admin/categories/{category}",
+        "name": null,
+        "action": "CategoryController@destroy",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/categories/{category}",
+        "name": null,
+        "action": "CategoryController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/categories/{category}/fields",
+        "name": null,
+        "action": "CategoryFieldController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/categories/{category}/queue",
+        "name": null,
+        "action": "QueueController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:placement.manage"
+        ]
+    },
+    {
+        "methods": "DELETE",
+        "uri": "api/v1/admin/category-fields/{field}",
+        "name": null,
+        "action": "CategoryFieldController@destroy",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/category-fields/{field}",
+        "name": null,
+        "action": "CategoryFieldController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/coupon-batches",
+        "name": null,
+        "action": "CouponBatchController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:coupons.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/coupon-batches",
+        "name": null,
+        "action": "CouponBatchController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:coupons.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/coupon-batches/{couponBatch}",
+        "name": null,
+        "action": "CouponBatchController@show",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:coupons.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/coupons",
+        "name": null,
+        "action": "CouponController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:coupons.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/coupons/{coupon}",
+        "name": null,
+        "action": "CouponController@show",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:coupons.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/dashboard",
+        "name": null,
+        "action": "DashboardController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/field-types",
+        "name": null,
+        "action": "FieldTypeController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/free-allowance",
+        "name": null,
+        "action": "FreeAllowanceController@show",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:settings.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/free-allowance",
+        "name": null,
+        "action": "FreeAllowanceController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:settings.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/free-allowance/renew",
+        "name": null,
+        "action": "FreeAllowanceController@renew",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:settings.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/home-placements",
+        "name": null,
+        "action": "HomePlacementController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:placement.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/home-placements",
+        "name": null,
+        "action": "HomePlacementController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:placement.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/home-placements/eligible",
+        "name": null,
+        "action": "HomePlacementController@eligible",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:placement.manage"
+        ]
+    },
+    {
+        "methods": "DELETE",
+        "uri": "api/v1/admin/home-placements/{placement}",
+        "name": null,
+        "action": "HomePlacementController@destroy",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:placement.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/home-placements/{placement}",
+        "name": null,
+        "action": "HomePlacementController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:placement.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/home-sections",
+        "name": null,
+        "action": "HomeSectionController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:placement.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/home-sections",
+        "name": null,
+        "action": "HomeSectionController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:placement.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/home-sections/reorder",
+        "name": null,
+        "action": "HomeSectionController@reorder",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:placement.manage"
+        ]
+    },
+    {
+        "methods": "DELETE",
+        "uri": "api/v1/admin/home-sections/{section}",
+        "name": null,
+        "action": "HomeSectionController@destroy",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:placement.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/home-sections/{section}",
+        "name": null,
+        "action": "HomeSectionController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:placement.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/locations",
+        "name": null,
+        "action": "LocationController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/locations",
+        "name": null,
+        "action": "LocationController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/locations/reorder",
+        "name": null,
+        "action": "LocationController@reorder",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "DELETE",
+        "uri": "api/v1/admin/locations/{location}",
+        "name": null,
+        "action": "LocationController@destroy",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/locations/{location}",
+        "name": null,
+        "action": "LocationController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/packages",
+        "name": null,
+        "action": "PackageController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:packages.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/packages",
+        "name": null,
+        "action": "PackageController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:packages.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/packages/{package}",
+        "name": null,
+        "action": "PackageController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:packages.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/pages",
+        "name": null,
+        "action": "PageController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/pages",
+        "name": null,
+        "action": "PageController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/pages/{page}",
+        "name": null,
+        "action": "PageController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/pages/{page}/publish",
+        "name": null,
+        "action": "PageController@publish",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/partners",
+        "name": null,
+        "action": "PartnerController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:coupons.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/partners",
+        "name": null,
+        "action": "PartnerController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:coupons.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/partners/{partner}",
+        "name": null,
+        "action": "PartnerController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:coupons.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/payment-methods",
+        "name": null,
+        "action": "PaymentMethodController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:payments.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/payment-methods",
+        "name": null,
+        "action": "PaymentMethodController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:payments.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/payment-methods/{paymentMethod}",
+        "name": null,
+        "action": "PaymentMethodController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:payments.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/payment-requests",
+        "name": null,
+        "action": "PaymentRequestController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:payments.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/payment-requests/{paymentRequest}/approve",
+        "name": null,
+        "action": "PaymentRequestController@approve",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:payments.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/payment-requests/{paymentRequest}/proof",
+        "name": null,
+        "action": "PaymentRequestController@proof",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:payments.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/payment-requests/{paymentRequest}/reject",
+        "name": null,
+        "action": "PaymentRequestController@reject",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:payments.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/permissions",
+        "name": null,
+        "action": "Closure",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:roles.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/queue/{entry}",
+        "name": null,
+        "action": "QueueController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:placement.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/report-reasons",
+        "name": null,
+        "action": "AdminReportReasonController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/report-reasons",
+        "name": null,
+        "action": "AdminReportReasonController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "DELETE",
+        "uri": "api/v1/admin/report-reasons/{reportReason}",
+        "name": null,
+        "action": "AdminReportReasonController@destroy",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/report-reasons/{reportReason}",
+        "name": null,
+        "action": "AdminReportReasonController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:content.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/reports",
+        "name": null,
+        "action": "AdminReportController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/reports/{report}/handle",
+        "name": null,
+        "action": "AdminReportController@handle",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/reports/{report}/suspend",
+        "name": null,
+        "action": "AdminReportController@suspend",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/reviews",
+        "name": null,
+        "action": "AdminReviewController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/reviews/bulk-approve",
+        "name": null,
+        "action": "AdminReviewController@bulkApprove",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/reviews/bulk-reject",
+        "name": null,
+        "action": "AdminReviewController@bulkReject",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/reviews/{review}/approve",
+        "name": null,
+        "action": "AdminReviewController@approve",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/reviews/{review}/reject",
+        "name": null,
+        "action": "AdminReviewController@reject",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:ads.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/roles",
+        "name": null,
+        "action": "RoleController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:roles.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/roles",
+        "name": null,
+        "action": "RoleController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:roles.manage"
+        ]
+    },
+    {
+        "methods": "DELETE",
+        "uri": "api/v1/admin/roles/{role}",
+        "name": null,
+        "action": "RoleController@destroy",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:roles.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/roles/{role}",
+        "name": null,
+        "action": "RoleController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:roles.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/settings",
+        "name": null,
+        "action": "SettingController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:settings.manage"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/admin/settings/{setting}",
+        "name": null,
+        "action": "SettingController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:settings.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/subscriptions",
+        "name": null,
+        "action": "SubscriptionController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:packages.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/subscriptions",
+        "name": null,
+        "action": "SubscriptionController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:packages.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/admin/users",
+        "name": null,
+        "action": "UserController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:users.manage"
+        ]
+    },
+    {
+        "methods": "PUT",
+        "uri": "api/v1/admin/users/{user}/roles",
+        "name": null,
+        "action": "UserController@assignRoles",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:users.manage"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/admin/users/{user}/suspend",
+        "name": null,
+        "action": "UserController@suspend",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "permission:users.manage"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/ads",
+        "name": null,
+        "action": "AdController@index",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/ads/{address}",
+        "name": null,
+        "action": "AdController@show",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/ads/{ad}/contact",
+        "name": null,
+        "action": "AdContactController@show",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/ads/{ad}/contact-events",
+        "name": null,
+        "action": "AdContactController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/ads/{ad}/reports",
+        "name": null,
+        "action": "ReportController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/ads/{ad}/reviews",
+        "name": null,
+        "action": "ReviewController@index",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/ads/{ad}/reviews",
+        "name": null,
+        "action": "ReviewController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/auth/google",
+        "name": null,
+        "action": "GoogleController@store",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/auth/login",
+        "name": null,
+        "action": "LoginController@store",
+        "middleware": [
+            "api",
+            "throttle:login"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/auth/logout",
+        "name": null,
+        "action": "SessionController@destroy",
+        "middleware": [
+            "api",
+            "auth:api"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/auth/password/forgot",
+        "name": null,
+        "action": "PasswordResetController@forgot",
+        "middleware": [
+            "api",
+            "throttle:verification"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/auth/password/reset",
+        "name": null,
+        "action": "PasswordResetController@reset",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/auth/refresh",
+        "name": null,
+        "action": "SessionController@refresh",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/auth/register",
+        "name": null,
+        "action": "RegisterController@store",
+        "middleware": [
+            "api",
+            "throttle:verification"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/auth/register/resend",
+        "name": null,
+        "action": "RegisterController@resend",
+        "middleware": [
+            "api",
+            "throttle:verification"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/auth/register/verify",
+        "name": null,
+        "action": "RegisterController@verify",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/categories",
+        "name": null,
+        "action": "CategoryController@index",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/categories/{category}/form",
+        "name": null,
+        "action": "CategoryController@form",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/config",
+        "name": null,
+        "action": "ConfigController@show",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/home",
+        "name": null,
+        "action": "HomeController@index",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/locations",
+        "name": null,
+        "action": "LocationController@index",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/me",
+        "name": null,
+        "action": "MeController@show",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/me/locale",
+        "name": null,
+        "action": "MeController@updateLocale",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/me/password",
+        "name": null,
+        "action": "MeController@changePassword",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/me/profile",
+        "name": null,
+        "action": "MeController@updateProfile",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/my/ads",
+        "name": null,
+        "action": "MyAdController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/my/ads",
+        "name": null,
+        "action": "MyAdController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/my/ads/allowance",
+        "name": null,
+        "action": "MyAdController@allowance",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "DELETE",
+        "uri": "api/v1/my/ads/{ad}",
+        "name": null,
+        "action": "MyAdController@destroy",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/my/ads/{ad}",
+        "name": null,
+        "action": "MyAdController@show",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/my/ads/{ad}",
+        "name": null,
+        "action": "MyAdController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/my/ads/{ad}/free",
+        "name": null,
+        "action": "MyAdController@moveToFreeAllowance",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/my/ads/{ad}/package",
+        "name": null,
+        "action": "MyAdController@moveToPackage",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/my/ads/{ad}/pause",
+        "name": null,
+        "action": "MyAdController@pause",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/my/ads/{ad}/resume",
+        "name": null,
+        "action": "MyAdController@resume",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/my/coupons/preview",
+        "name": null,
+        "action": "CouponPreviewController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale",
+            "throttle:coupon"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/my/dashboard",
+        "name": null,
+        "action": "MyDashboardController@show",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/my/invoices",
+        "name": null,
+        "action": "InvoiceController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/my/invoices/{invoice}",
+        "name": null,
+        "action": "InvoiceController@show",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/my/invoices/{invoice}/pdf",
+        "name": null,
+        "action": "InvoiceController@download",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/my/media-limits",
+        "name": null,
+        "action": "MyAdController@mediaLimits",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/my/payment-requests",
+        "name": null,
+        "action": "PaymentRequestController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/my/payment-requests",
+        "name": null,
+        "action": "PaymentRequestController@store",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/my/payment-requests/{paymentRequest}",
+        "name": null,
+        "action": "PaymentRequestController@show",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/my/payment-requests/{paymentRequest}/proof",
+        "name": null,
+        "action": "PaymentRequestController@proof",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/my/subscriptions",
+        "name": null,
+        "action": "SubscriptionController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/notifications",
+        "name": null,
+        "action": "NotificationController@index",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/notifications/read-all",
+        "name": null,
+        "action": "NotificationController@readAll",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "POST",
+        "uri": "api/v1/notifications/{notification}/read",
+        "name": null,
+        "action": "NotificationController@read",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/packages",
+        "name": null,
+        "action": "PackageController@index",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/pages/{slug}",
+        "name": null,
+        "action": "PageController@show",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/payment-methods",
+        "name": null,
+        "action": "PaymentMethodController@index",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/report-reasons",
+        "name": null,
+        "action": "ReportController@reasons",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "PATCH",
+        "uri": "api/v1/reviews/{review}",
+        "name": null,
+        "action": "ReviewController@update",
+        "middleware": [
+            "api",
+            "auth:api",
+            "active",
+            "session.current",
+            "user.locale"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/search",
+        "name": null,
+        "action": "SearchController@index",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/search/filters",
+        "name": null,
+        "action": "SearchController@filters",
+        "middleware": [
+            "api"
+        ]
+    },
+    {
+        "methods": "GET",
+        "uri": "api/v1/sitemap",
+        "name": null,
+        "action": "SitemapController@index",
+        "middleware": [
+            "api"
+        ]
+    }
+]
