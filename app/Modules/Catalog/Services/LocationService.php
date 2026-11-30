@@ -2,10 +2,12 @@
 
 namespace App\Modules\Catalog\Services;
 
+use App\Modules\Catalog\Actions\CreateLocation;
+use App\Modules\Catalog\Actions\DeleteLocation;
+use App\Modules\Catalog\Actions\ReorderLocations;
 use App\Modules\Catalog\Models\Location;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -14,32 +16,19 @@ use Illuminate\Validation\ValidationException;
  */
 class LocationService
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly CreateLocation $createLocation,
+        private readonly DeleteLocation $deleteLocation,
+        private readonly ReorderLocations $reorderLocations,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data
      */
     public function create(array $data, ?User $actor = null): Location
     {
-        if (($data['parent_id'] ?? null) !== null) {
-            Location::query()->findOrFail($data['parent_id']);
-        }
-
-        return DB::transaction(function () use ($data, $actor) {
-            $location = Location::create([
-                'parent_id' => $data['parent_id'] ?? null,
-                'name' => $data['name'],
-                'slug' => $data['slug'],
-                'is_hidden' => (bool) ($data['is_hidden'] ?? false),
-            ]);
-
-            $this->audit->record('location.created', $location, [], [
-                'name' => $location->name,
-                'parent_id' => $location->parent_id,
-            ], $actor);
-
-            return $location->refresh();
-        });
+        return $this->createLocation->execute($data, $actor);
     }
 
     /**
@@ -86,19 +75,7 @@ class LocationService
 
     public function delete(Location $location, ?User $actor = null): void
     {
-        if ($location->children()->exists()) {
-            throw ValidationException::withMessages([
-                'location' => __('admin.location_has_children'),
-            ]);
-        }
-
-        $old = ['name' => $location->name, 'parent_id' => $location->parent_id];
-
-        DB::transaction(function () use ($location, $old, $actor) {
-            $location->delete();
-
-            $this->audit->record('location.deleted', Location::class, $old, [], $actor);
-        });
+        $this->deleteLocation->execute($location, $actor);
     }
 
     /**
@@ -106,27 +83,7 @@ class LocationService
      */
     public function reorder(?int $parentId, array $ids, ?User $actor = null): void
     {
-        $locations = Location::query()
-            ->where('parent_id', $parentId)
-            ->whereIn('id', $ids)
-            ->get();
-
-        if ($locations->count() !== count($ids)) {
-            throw ValidationException::withMessages([
-                'ids' => __('admin.reorder_same_level'),
-            ]);
-        }
-
-        DB::transaction(function () use ($ids, $actor, $parentId) {
-            foreach (array_values($ids) as $index => $id) {
-                Location::query()->whereKey($id)->update(['position' => $index + 1]);
-            }
-
-            $this->audit->record('location.reordered', Location::class, [], [
-                'parent_id' => $parentId,
-                'ids' => $ids,
-            ], $actor);
-        });
+        $this->reorderLocations->execute($parentId, $ids, $actor);
     }
 
     private function resolveParent(Location $location, ?int $parentId): ?int
