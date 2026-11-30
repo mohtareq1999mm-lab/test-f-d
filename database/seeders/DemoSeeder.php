@@ -2,15 +2,18 @@
 
 namespace Database\Seeders;
 
+use App\Modules\Accounts\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Models\AdContactEvent;
 use App\Modules\Ads\Notifications\AdApproved;
 use App\Modules\Ads\Services\AdService;
+use App\Modules\Catalog\Database\Seeders\FieldTypesSeeder;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\FieldType;
 use App\Modules\Catalog\Models\Location;
 use App\Modules\Catalog\Services\CategoryService;
 use App\Modules\Content\Services\PageService;
+use App\Modules\Core\Database\Seeders\SettingsSeeder;
 use App\Modules\Core\Enums\UserStatus;
 use App\Modules\Core\Models\User;
 use App\Modules\Coupons\Services\CouponBatchService;

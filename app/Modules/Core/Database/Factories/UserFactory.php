@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Modules\Core\Database\Factories;
 
 use App\Modules\Core\Enums\UserStatus;
 use App\Modules\Core\Models\User;

@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders;
+namespace App\Modules\Catalog\Database\Seeders;
 
 use App\Modules\Catalog\Models\FieldType;
 use Illuminate\Database\Seeder;

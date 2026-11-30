@@ -1,11 +1,11 @@
 <?php
 
+use App\Modules\Accounts\Database\Seeders\RolesAndPermissionsSeeder;
+use App\Modules\Core\Database\Seeders\SettingsSeeder;
 use App\Modules\Core\Models\AuditLog;
 use App\Modules\Core\Models\Setting;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\SettingService;
-use Database\Seeders\RolesAndPermissionsSeeder;
-use Database\Seeders\SettingsSeeder;
 
 beforeEach(function () {
     $this->seed([RolesAndPermissionsSeeder::class, SettingsSeeder::class]);

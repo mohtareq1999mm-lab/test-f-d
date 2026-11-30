@@ -1,12 +1,12 @@
 <?php
 
+use App\Modules\Accounts\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Ads\Enums\AdStatus;
+use App\Modules\Catalog\Database\Seeders\FieldTypesSeeder;
+use App\Modules\Core\Database\Seeders\SettingsSeeder;
 use App\Modules\Core\Models\AuditLog;
 use App\Modules\Core\Models\User;
 use App\Modules\Packages\Enums\SubscriptionStatus;
-use Database\Seeders\FieldTypesSeeder;
-use Database\Seeders\RolesAndPermissionsSeeder;
-use Database\Seeders\SettingsSeeder;
 use Illuminate\Support\Facades\Storage;
 
 /*

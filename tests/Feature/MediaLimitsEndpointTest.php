@@ -1,9 +1,9 @@
 <?php
 
+use App\Modules\Accounts\Database\Seeders\RolesAndPermissionsSeeder;
+use App\Modules\Catalog\Database\Seeders\FieldTypesSeeder;
+use App\Modules\Core\Database\Seeders\SettingsSeeder;
 use App\Modules\Core\Models\User;
-use Database\Seeders\FieldTypesSeeder;
-use Database\Seeders\RolesAndPermissionsSeeder;
-use Database\Seeders\SettingsSeeder;
 
 /*
 | The advertiser form asks the API for the limits a new ad is checked against,

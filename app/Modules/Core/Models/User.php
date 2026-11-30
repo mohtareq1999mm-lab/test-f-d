@@ -2,8 +2,8 @@
 
 namespace App\Modules\Core\Models;
 
+use App\Modules\Core\Database\Factories\UserFactory;
 use App\Modules\Core\Enums\UserStatus;
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;

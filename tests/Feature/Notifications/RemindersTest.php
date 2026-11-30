@@ -1,13 +1,13 @@
 <?php
 
+use App\Modules\Accounts\Database\Seeders\RolesAndPermissionsSeeder;
+use App\Modules\Catalog\Database\Seeders\FieldTypesSeeder;
+use App\Modules\Core\Database\Seeders\SettingsSeeder;
 use App\Modules\Core\Models\User;
 use App\Modules\Packages\Enums\SubscriptionSource;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Models\SubscriptionReminder;
 use App\Modules\Packages\Services\SubscriptionService;
-use Database\Seeders\FieldTypesSeeder;
-use Database\Seeders\RolesAndPermissionsSeeder;
-use Database\Seeders\SettingsSeeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
