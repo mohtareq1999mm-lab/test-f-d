@@ -16,6 +16,15 @@ class EloquentInvoiceRepository implements InvoiceRepository
             ->get();
     }
 
+    public function recentForUser(int $userId, int $limit = 5): Collection
+    {
+        return Invoice::query()
+            ->where('user_id', $userId)
+            ->latest()
+            ->limit($limit)
+            ->get();
+    }
+
     public function create(array $attributes): Invoice
     {
         return Invoice::create($attributes);

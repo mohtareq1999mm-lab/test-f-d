@@ -17,6 +17,13 @@ interface InvoiceRepository
     public function forUser(int $userId): Collection;
 
     /**
+     * The newest invoices of one advertiser, for the dashboard summary.
+     *
+     * @return Collection<int, Invoice>
+     */
+    public function recentForUser(int $userId, int $limit = 5): Collection;
+
+    /**
      * @param  array<string, mixed>  $attributes
      */
     public function create(array $attributes): Invoice;

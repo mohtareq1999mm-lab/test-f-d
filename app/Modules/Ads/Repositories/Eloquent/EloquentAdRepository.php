@@ -37,6 +37,15 @@ class EloquentAdRepository implements AdRepository
             ->paginate($perPage);
     }
 
+    public function ownedWithContent(int $userId): Collection
+    {
+        return Ad::query()
+            ->ownedBy($userId)
+            ->with(['approvedContent', 'pendingContent', 'category'])
+            ->latest()
+            ->get();
+    }
+
     public function paginateForAdmin(array $filters, int $perPage = 20): LengthAwarePaginator
     {
         $query = Ad::query()->with(['user', 'category', 'location', 'approvedContent', 'pendingContent']);

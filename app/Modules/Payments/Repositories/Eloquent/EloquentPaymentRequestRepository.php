@@ -19,6 +19,15 @@ class EloquentPaymentRequestRepository implements PaymentRequestRepository
             ->get();
     }
 
+    public function recentForUser(int $userId, int $limit = 5): Collection
+    {
+        return PaymentRequest::query()
+            ->where('user_id', $userId)
+            ->latest()
+            ->limit($limit)
+            ->get();
+    }
+
     public function paginateForAdmin(array $filters, int $perPage = 20): LengthAwarePaginator
     {
         $status = $filters['status'] ?? PaymentRequestStatus::Pending->value;
