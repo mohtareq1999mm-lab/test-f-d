@@ -3,6 +3,13 @@
 namespace App\Modules\Ads\Services;
 
 use App\Modules\Accounts\Models\FreePlace;
+use App\Modules\Ads\Actions\DeleteAd;
+use App\Modules\Ads\Actions\MoveAdCategory;
+use App\Modules\Ads\Actions\PauseAd;
+use App\Modules\Ads\Actions\ReinstateAd;
+use App\Modules\Ads\Actions\RejectAd;
+use App\Modules\Ads\Actions\ResumeAd;
+use App\Modules\Ads\Actions\SuspendAd;
 use App\Modules\Ads\Domain\Enums\AdContentStatus;
 use App\Modules\Ads\Domain\Enums\AdFunding;
 use App\Modules\Ads\Domain\Enums\AdStatus;
@@ -10,10 +17,6 @@ use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Models\AdContent;
 use App\Modules\Ads\Models\AdFieldValue;
 use App\Modules\Ads\Notifications\AdApproved;
-use App\Modules\Ads\Notifications\AdCategoryMoved;
-use App\Modules\Ads\Notifications\AdReinstated;
-use App\Modules\Ads\Notifications\AdRejected;
-use App\Modules\Ads\Notifications\AdSuspended;
 use App\Modules\Ads\Repositories\Contracts\AdRepository;
 use App\Modules\Ads\Support\AdSlug;
 use App\Modules\Catalog\Models\Category;
@@ -49,6 +52,13 @@ class AdService
         private readonly BusinessClock $clock,
         private readonly SubscriptionService $subscriptions,
         private readonly AdRepository $repository,
+        private readonly RejectAd $rejectAd,
+        private readonly ReinstateAd $reinstateAd,
+        private readonly SuspendAd $suspendAd,
+        private readonly MoveAdCategory $moveAdCategory,
+        private readonly DeleteAd $deleteAd,
+        private readonly ResumeAd $resumeAd,
+        private readonly PauseAd $pauseAd,
     ) {}
 
     /**
@@ -395,76 +405,17 @@ class AdService
 
     public function reject(Ad $ad, User $admin, string $reason): Ad
     {
-        $content = $ad->pendingContent;
-
-        if ($content === null) {
-            throw ValidationException::withMessages(['ad' => __('ads.nothing_to_review')]);
-        }
-
-        return DB::transaction(function () use ($ad, $content, $admin, $reason) {
-            $hadApproved = $ad->approvedContent()->exists();
-            $old = ['status' => $ad->status->value];
-
-            $content->forceFill([
-                'status' => AdContentStatus::Rejected,
-                'rejection_reason' => $reason,
-                'reviewed_by' => $admin->getKey(),
-                'reviewed_at' => now(),
-            ])->save();
-
-            if ($hadApproved) {
-                // A rejected edit keeps the approved version live.
-                $ad->forceFill(['rejection_reason' => $reason])->save();
-            } else {
-                $ad->forceFill([
-                    'status' => AdStatus::Rejected,
-                    'rejection_reason' => $reason,
-                    'free_cycle_started_on' => null,
-                ])->save();
-            }
-
-            $this->audit->record('ad.rejected', $ad, $old, [
-                'status' => $ad->status->value,
-                'reason' => $reason,
-                'edit_rejected' => $hadApproved,
-            ], $admin);
-
-            $ad->user->notify(new AdRejected($ad, $reason, $hadApproved));
-
-            return $ad->refresh();
-        });
+        return $this->rejectAd->execute($ad, $admin, $reason);
     }
 
     public function pause(Ad $ad, ?User $actor = null): Ad
     {
-        if ($ad->status !== AdStatus::Live) {
-            throw ValidationException::withMessages(['ad' => __('ads.only_live_can_pause')]);
-        }
-
-        $ad->forceFill(['status' => AdStatus::Paused])->save();
-
-        $this->audit->record('ad.paused', $ad, ['status' => AdStatus::Live->value], ['status' => AdStatus::Paused->value], $actor);
-
-        return $ad->refresh();
+        return $this->pauseAd->execute($ad, $actor);
     }
 
     public function resume(Ad $ad, ?User $actor = null): Ad
     {
-        if ($ad->status !== AdStatus::Paused) {
-            throw ValidationException::withMessages(['ad' => __('ads.only_paused_can_resume')]);
-        }
-
-        if ($ad->expires_at !== null && $ad->expires_at->isPast()) {
-            $ad->forceFill(['status' => AdStatus::Expired])->save();
-
-            throw ValidationException::withMessages(['ad' => __('ads.ad_expired')]);
-        }
-
-        $ad->forceFill(['status' => AdStatus::Live])->save();
-
-        $this->audit->record('ad.resumed', $ad, ['status' => AdStatus::Paused->value], ['status' => AdStatus::Live->value], $actor);
-
-        return $ad->refresh();
+        return $this->resumeAd->execute($ad, $actor);
     }
 
     /**
@@ -474,71 +425,22 @@ class AdService
      */
     public function delete(Ad $ad, ?User $actor = null): void
     {
-        // A live ad cannot be removed from under the visitors; pause it first,
-        // and a paused one can be deleted.
-        if ($ad->status === AdStatus::Live) {
-            throw ValidationException::withMessages(['ad' => __('ads.live_cannot_be_deleted')]);
-        }
-
-        DB::transaction(function () use ($ad, $actor) {
-            $ad->delete();
-
-            $this->audit->record('ad.deleted', $ad, ['status' => $ad->status->value], ['deleted' => true], $actor);
-        });
+        $this->deleteAd->execute($ad, $actor);
     }
 
     public function moveCategory(Ad $ad, Category $category, User $admin): Ad
     {
-        $old = ['category_id' => $ad->category_id];
-
-        $ad->forceFill(['category_id' => $category->getKey()])->save();
-
-        $this->audit->record('ad.category_moved', $ad, $old, ['category_id' => $category->getKey()], $admin);
-
-        $ad->user->notify(new AdCategoryMoved($ad, $category));
-
-        return $ad->refresh();
+        return $this->moveAdCategory->execute($ad, $category, $admin);
     }
 
     public function suspend(Ad $ad, string $reason, User $admin): Ad
     {
-        $old = ['status' => $ad->status->value];
-
-        $ad->forceFill([
-            'status' => AdStatus::Suspended,
-            'suspension_reason' => $reason,
-        ])->save();
-
-        $this->audit->record('ad.suspended', $ad, $old, [
-            'status' => AdStatus::Suspended->value,
-            'reason' => $reason,
-        ], $admin);
-
-        $ad->user->notify(new AdSuspended($ad, $reason));
-
-        return $ad->refresh();
+        return $this->suspendAd->execute($ad, $reason, $admin);
     }
 
     public function reinstate(Ad $ad, User $admin): Ad
     {
-        if ($ad->status !== AdStatus::Suspended) {
-            throw ValidationException::withMessages(['ad' => __('ads.not_suspended')]);
-        }
-
-        $expired = $ad->expires_at !== null && $ad->expires_at->isPast();
-
-        $ad->forceFill([
-            'status' => $expired ? AdStatus::Expired : AdStatus::Live,
-            'suspension_reason' => null,
-        ])->save();
-
-        $this->audit->record('ad.reinstated', $ad, ['status' => AdStatus::Suspended->value], [
-            'status' => $ad->status->value,
-        ], $admin);
-
-        $ad->user->notify(new AdReinstated($ad));
-
-        return $ad->refresh();
+        return $this->reinstateAd->execute($ad, $admin);
     }
 
     /**
