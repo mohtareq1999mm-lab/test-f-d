@@ -5,6 +5,10 @@ namespace App\Modules\Coupons\Services;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Support\BusinessClock;
+use App\Modules\Coupons\Actions\Draw;
+use App\Modules\Coupons\Actions\EndOfDay;
+use App\Modules\Coupons\Actions\GenerateCoupons;
+use App\Modules\Coupons\Actions\StartOfDay;
 use App\Modules\Coupons\Domain\Enums\DiscountType;
 use App\Modules\Coupons\Models\CouponBatch;
 use App\Modules\Coupons\Repositories\Contracts\CouponBatchRepository;
@@ -19,13 +23,15 @@ use Illuminate\Support\Facades\DB;
 class CouponBatchService
 {
     /** Codes are inserted in chunks so a thousand of them stay one quick query. */
-    private const CHUNK = 500;
-
     public function __construct(
         private readonly CouponBatchRepository $batches,
         private readonly CouponRepository $coupons,
         private readonly AuditLogger $audit,
         private readonly BusinessClock $clock,
+        private readonly Draw $draw,
+        private readonly StartOfDay $startOfDay,
+        private readonly EndOfDay $endOfDay,
+        private readonly GenerateCoupons $generateCoupons,
     ) {}
 
     /**
@@ -76,27 +82,7 @@ class CouponBatchService
      */
     public function generate(CouponBatch $batch): int
     {
-        $needed = $batch->quantity;
-        $made = 0;
-        $guard = 0;
-
-        while ($made < $needed && $guard++ < 100) {
-            $size = min(self::CHUNK, $needed - $made);
-            $codes = $this->draw($batch, $size);
-
-            $taken = $this->coupons->existingCodes($codes);
-            $codes = array_values(array_diff($codes, $taken));
-
-            if ($codes === []) {
-                continue;
-            }
-
-            $this->coupons->insertCodes($batch->getKey(), $codes);
-
-            $made += count($codes);
-        }
-
-        return $made;
+        return $this->generateCoupons->execute($batch);
     }
 
     /**
@@ -104,15 +90,7 @@ class CouponBatchService
      */
     private function draw(CouponBatch $batch, int $size): array
     {
-        $ceiling = (10 ** $batch->digits) - 1;
-        $codes = [];
-
-        while (count($codes) < $size) {
-            $digits = str_pad((string) random_int(0, $ceiling), $batch->digits, '0', STR_PAD_LEFT);
-            $codes[$batch->prefix.$digits] = true;
-        }
-
-        return array_keys($codes);
+        return $this->draw->execute($batch, $size);
     }
 
     /**
@@ -121,11 +99,11 @@ class CouponBatchService
      */
     private function startOfDay(string $date): CarbonImmutable
     {
-        return $this->clock->toUtc(CarbonImmutable::parse($date)->toDateString().' 00:00:00');
+        return $this->startOfDay->execute($date);
     }
 
     private function endOfDay(string $date): CarbonImmutable
     {
-        return $this->clock->toUtc(CarbonImmutable::parse($date)->toDateString().' 23:59:59');
+        return $this->endOfDay->execute($date);
     }
 }
