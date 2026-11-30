@@ -2,6 +2,7 @@
 
 namespace App\Modules\Coupons\Providers;
 
+use App\Modules\Core\Support\LoadsModuleRoutes;
 use App\Modules\Coupons\Repositories\Contracts;
 use App\Modules\Coupons\Repositories\Eloquent;
 use Illuminate\Support\ServiceProvider;
@@ -13,6 +14,8 @@ use Illuminate\Support\ServiceProvider;
  */
 class CouponsServiceProvider extends ServiceProvider
 {
+    use LoadsModuleRoutes;
+
     public function register(): void
     {
         $this->app->bind(Contracts\CouponRepository::class, Eloquent\EloquentCouponRepository::class);
@@ -22,6 +25,6 @@ class CouponsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        $this->loadModuleRoutes(__DIR__.'/../Routes/api.php');
     }
 }

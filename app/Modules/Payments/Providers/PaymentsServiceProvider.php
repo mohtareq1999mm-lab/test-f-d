@@ -2,6 +2,7 @@
 
 namespace App\Modules\Payments\Providers;
 
+use App\Modules\Core\Support\LoadsModuleRoutes;
 use App\Modules\Payments\Repositories\Contracts\InvoiceRepository;
 use App\Modules\Payments\Repositories\Contracts\PaymentRequestRepository;
 use App\Modules\Payments\Repositories\Eloquent\EloquentInvoiceRepository;
@@ -15,6 +16,8 @@ use Illuminate\Support\ServiceProvider;
  */
 class PaymentsServiceProvider extends ServiceProvider
 {
+    use LoadsModuleRoutes;
+
     public function register(): void
     {
         $this->app->bind(PaymentRequestRepository::class, EloquentPaymentRequestRepository::class);
@@ -23,6 +26,6 @@ class PaymentsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        $this->loadModuleRoutes(__DIR__.'/../Routes/api.php');
     }
 }

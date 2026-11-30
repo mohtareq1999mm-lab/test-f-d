@@ -2,6 +2,7 @@
 
 namespace App\Modules\Search\Providers;
 
+use App\Modules\Core\Support\LoadsModuleRoutes;
 use App\Modules\Search\Console\RebuildSearchIndex;
 use Illuminate\Support\ServiceProvider;
 
@@ -12,6 +13,8 @@ use Illuminate\Support\ServiceProvider;
  */
 class SearchServiceProvider extends ServiceProvider
 {
+    use LoadsModuleRoutes;
+
     public function register(): void
     {
         //
@@ -19,6 +22,7 @@ class SearchServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadModuleRoutes(__DIR__.'/../Routes/api.php');
         if ($this->app->runningInConsole()) {
             $this->commands([
                 RebuildSearchIndex::class,

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Packages\Providers;
 
+use App\Modules\Core\Support\LoadsModuleRoutes;
 use App\Modules\Packages\Console\ExpireSubscriptions;
 use App\Modules\Packages\Console\SendSubscriptionReminders;
 use App\Modules\Packages\Repositories\Contracts\PackageRepository;
@@ -17,6 +18,8 @@ use Illuminate\Support\ServiceProvider;
  */
 class PackagesServiceProvider extends ServiceProvider
 {
+    use LoadsModuleRoutes;
+
     public function register(): void
     {
         $this->app->bind(PackageRepository::class, EloquentPackageRepository::class);
@@ -25,6 +28,7 @@ class PackagesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadModuleRoutes(__DIR__.'/../Routes/api.php');
         if ($this->app->runningInConsole()) {
             $this->commands([
                 ExpireSubscriptions::class,

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -65,4 +66,20 @@ it('keeps every API route (method, uri, name, action, middleware) unchanged', fu
 
 it('keeps the database schema unchanged after all migrations run', function () {
     assertSnapshot('schema.sql', snapshotSchema());
+});
+
+it('resolves every API route to itself, so no route hides another', function () {
+    $routes = Route::getRoutes();
+
+    foreach ($routes->getRoutes() as $route) {
+        if (! str_starts_with($route->uri(), 'api/')) {
+            continue;
+        }
+
+        $url = '/'.preg_replace_callback('/\{(\w+)\??\}/', fn ($m) => $m[1] === 'address' ? '1-sample' : '1', $route->uri());
+        $method = array_values(array_diff($route->methods(), ['HEAD']))[0];
+        $matched = $routes->match(Request::create($url, $method));
+
+        expect($matched->uri())->toBe($route->uri(), "{$method} {$url} is answered by another route");
+    }
 });
