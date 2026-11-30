@@ -7,9 +7,6 @@ use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Packages\Models\Package;
 use Illuminate\Support\Facades\DB;
 
-/**
- * @param  array<string, mixed>  $data
- */
 class UpdatePackage
 {
     public function __construct(

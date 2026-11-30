@@ -8,9 +8,6 @@ use App\Modules\Payments\Domain\Enums\PaymentMethodType;
 use App\Modules\Payments\Models\PaymentMethod;
 use Illuminate\Support\Facades\DB;
 
-/**
- * @param  array<string, mixed>  $data
- */
 class CreatePaymentMethod
 {
     public function __construct(

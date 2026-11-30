@@ -9,9 +9,6 @@ use App\Modules\Reviews\Domain\Enums\ReviewStatus;
 use App\Modules\Reviews\Models\Review;
 use Illuminate\Validation\ValidationException;
 
-/**
- * @param  array{ad_rating:int, advertiser_rating?:int|null, comment?:string|null}  $data
- */
 class SubmitReview
 {
     public function __construct(

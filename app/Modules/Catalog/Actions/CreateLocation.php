@@ -7,9 +7,6 @@ use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 
-/**
- * @param  array<string, mixed>  $data
- */
 class CreateLocation
 {
     public function __construct(

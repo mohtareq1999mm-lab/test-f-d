@@ -8,9 +8,6 @@ use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/**
- * @param  array<int, int>  $ids
- */
 class ReorderCategories
 {
     public function __construct(

@@ -2,6 +2,8 @@
 
 namespace App\Modules\Content\Providers;
 
+use App\Modules\Content\Repositories\Contracts\PageRepository;
+use App\Modules\Content\Repositories\Eloquent\EloquentPageRepository;
 use App\Modules\Core\Support\LoadsModuleRoutes;
 use Illuminate\Support\ServiceProvider;
 
@@ -15,7 +17,7 @@ class ContentServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        //
+        $this->app->bind(PageRepository::class, EloquentPageRepository::class);
     }
 
     public function boot(): void
