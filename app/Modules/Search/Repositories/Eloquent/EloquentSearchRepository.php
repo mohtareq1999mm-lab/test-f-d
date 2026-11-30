@@ -15,7 +15,15 @@ class EloquentSearchRepository implements SearchRepository
     {
         return Ad::query()
             ->visible()
-            ->with(['category', 'location', 'approvedContent']);
+            ->with([
+                'category.fields.options',
+                'category.fields.fieldType',
+                'category.parent.fields.options',
+                'category.parent.fields.fieldType',
+                'location',
+                'approvedContent.media',
+                'approvedContent.values.field',
+            ]);
     }
 
     public function findCategory(int|string $id): Category

@@ -90,8 +90,14 @@ class AdSearchService
      */
     private function candidates(string $term): array
     {
-        return Ad::search($term)
-            ->query(fn (Builder $query) => $query->with('approvedContent'))
+        // The approved copy is read for every candidate below, so it comes
+        // with the candidates in one query instead of one query per ad. The
+        // eager load goes on both callbacks: the engine reads the models
+        // through one of them, and which one depends on the driver.
+        $withContent = fn (Builder $query) => $query->with('approvedContent');
+
+        return Ad::search($term, $withContent)
+            ->query($withContent)
             ->take(self::CANDIDATE_LIMIT)
             ->get()
             // The engine matches a piece of a word; a visitor searching علي
