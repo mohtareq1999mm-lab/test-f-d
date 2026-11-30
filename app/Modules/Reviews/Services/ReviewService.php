@@ -13,6 +13,7 @@ use App\Modules\Reviews\Actions\SubmitReview;
 use App\Modules\Reviews\Actions\UpdateReview;
 use App\Modules\Reviews\Domain\Enums\ReviewStatus;
 use App\Modules\Reviews\Models\Review;
+use App\Modules\Reviews\Repositories\Contracts\ReviewRepository;
 
 /**
  * Reviews are earned: a visitor may review an ad only after they showed real
@@ -29,6 +30,7 @@ class ReviewService
         private readonly UpdateReview $updateReview,
         private readonly ApproveReview $approveReview,
         private readonly RejectReview $rejectReview,
+        private readonly ReviewRepository $reviewRepository,
     ) {}
 
     public function eligible(Ad $ad, User $user): bool
@@ -89,7 +91,7 @@ class ReviewService
      */
     private function bulk(array $ids, User $admin, ReviewStatus $to, ?string $reason): int
     {
-        $reviews = Review::query()->whereIn('id', $ids)->where('status', ReviewStatus::Pending)->get();
+        $reviews = $this->reviewRepository->pendingByIds($ids);
         $count = 0;
 
         foreach ($reviews as $review) {

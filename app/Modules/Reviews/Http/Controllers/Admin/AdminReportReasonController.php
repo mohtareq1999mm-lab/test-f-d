@@ -5,6 +5,7 @@ namespace App\Modules\Reviews\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Modules\Reviews\Http\Resources\ReportReasonResource;
 use App\Modules\Reviews\Models\ReportReason;
+use App\Modules\Reviews\Repositories\Contracts\ReportReasonRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -15,10 +16,12 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  */
 class AdminReportReasonController extends Controller
 {
+    public function __construct(private readonly ReportReasonRepository $reasons) {}
+
     public function index(): AnonymousResourceCollection
     {
         return ReportReasonResource::collection(
-            ReportReason::query()->orderBy('position')->orderBy('id')->get()
+            $this->reasons->ordered()
         );
     }
 
@@ -26,7 +29,7 @@ class AdminReportReasonController extends Controller
     {
         $data = $this->validated($request);
 
-        $reason = ReportReason::create($data);
+        $reason = $this->reasons->create($data);
 
         return (new ReportReasonResource($reason))->response()->setStatusCode(201);
     }

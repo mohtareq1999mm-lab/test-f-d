@@ -9,6 +9,7 @@ use App\Modules\Reviews\Http\Requests\Admin\AdminReviewIndexRequest;
 use App\Modules\Reviews\Http\Requests\Admin\AdminReviewRejectRequest;
 use App\Modules\Reviews\Http\Resources\ReviewResource;
 use App\Modules\Reviews\Models\Review;
+use App\Modules\Reviews\Repositories\Contracts\ReviewRepository;
 use App\Modules\Reviews\Services\ReviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,18 +20,16 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  */
 class AdminReviewController extends Controller
 {
-    public function __construct(private readonly ReviewService $reviews) {}
+    public function __construct(
+        private readonly ReviewService $reviews,
+        private readonly ReviewRepository $repository,
+    ) {}
 
     public function index(AdminReviewIndexRequest $request): AnonymousResourceCollection
     {
         $data = $request->validated();
 
-        $reviews = Review::query()
-            ->with('user')
-            ->when($data['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
-            ->when($data['ad_id'] ?? null, fn ($q, $adId) => $q->where('ad_id', $adId))
-            ->latest()
-            ->paginate(20);
+        $reviews = $this->repository->paginateForAdmin($data, 20);
 
         return ReviewResource::collection($reviews);
     }

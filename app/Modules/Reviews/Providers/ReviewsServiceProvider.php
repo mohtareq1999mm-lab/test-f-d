@@ -3,6 +3,12 @@
 namespace App\Modules\Reviews\Providers;
 
 use App\Modules\Core\Support\LoadsModuleRoutes;
+use App\Modules\Reviews\Repositories\Contracts\ReportReasonRepository;
+use App\Modules\Reviews\Repositories\Contracts\ReportRepository;
+use App\Modules\Reviews\Repositories\Contracts\ReviewRepository;
+use App\Modules\Reviews\Repositories\Eloquent\EloquentReportReasonRepository;
+use App\Modules\Reviews\Repositories\Eloquent\EloquentReportRepository;
+use App\Modules\Reviews\Repositories\Eloquent\EloquentReviewRepository;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -15,7 +21,9 @@ class ReviewsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        //
+        $this->app->bind(ReviewRepository::class, EloquentReviewRepository::class);
+        $this->app->bind(ReportRepository::class, EloquentReportRepository::class);
+        $this->app->bind(ReportReasonRepository::class, EloquentReportReasonRepository::class);
     }
 
     public function boot(): void

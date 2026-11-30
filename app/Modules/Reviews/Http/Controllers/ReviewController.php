@@ -8,6 +8,7 @@ use App\Modules\Reviews\Http\Requests\ReviewStoreRequest;
 use App\Modules\Reviews\Http\Requests\ReviewUpdateRequest;
 use App\Modules\Reviews\Http\Resources\ReviewResource;
 use App\Modules\Reviews\Models\Review;
+use App\Modules\Reviews\Repositories\Contracts\ReviewRepository;
 use App\Modules\Reviews\Services\ReviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -18,18 +19,16 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  */
 class ReviewController extends Controller
 {
-    public function __construct(private readonly ReviewService $reviews) {}
+    public function __construct(
+        private readonly ReviewService $reviews,
+        private readonly ReviewRepository $repository,
+    ) {}
 
     public function index(Ad $ad): AnonymousResourceCollection
     {
         abort_unless($ad->isVisible(), 404);
 
-        $reviews = Review::query()
-            ->with('user')
-            ->where('ad_id', $ad->getKey())
-            ->where('status', 'approved')
-            ->latest()
-            ->paginate(15);
+        $reviews = $this->repository->approvedForAd($ad->getKey(), 15);
 
         return ReviewResource::collection($reviews);
     }

@@ -7,6 +7,7 @@ use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Reviews\Domain\Enums\ReviewStatus;
 use App\Modules\Reviews\Models\Review;
+use App\Modules\Reviews\Repositories\Contracts\ReviewRepository;
 use Illuminate\Validation\ValidationException;
 
 class SubmitReview
@@ -14,6 +15,7 @@ class SubmitReview
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly Eligible $eligible,
+        private readonly ReviewRepository $reviews,
     ) {}
 
     public function execute(Ad $ad, User $user, array $data): Review
@@ -22,16 +24,13 @@ class SubmitReview
             throw ValidationException::withMessages(['ad' => __('reviews.not_eligible')]);
         }
 
-        $exists = Review::query()
-            ->where('ad_id', $ad->getKey())
-            ->where('user_id', $user->getKey())
-            ->exists();
+        $exists = $this->reviews->exists($ad->getKey(), $user->getKey());
 
         if ($exists) {
             throw ValidationException::withMessages(['ad' => __('reviews.already_reviewed')]);
         }
 
-        $review = Review::create([
+        $review = $this->reviews->create([
             'ad_id' => $ad->getKey(),
             'user_id' => $user->getKey(),
             'ad_rating' => (int) $data['ad_rating'],

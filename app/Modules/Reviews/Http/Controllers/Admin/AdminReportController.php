@@ -8,6 +8,7 @@ use App\Modules\Reviews\Http\Requests\Admin\AdminReportIndexRequest;
 use App\Modules\Reviews\Http\Requests\Admin\AdminReportSuspendRequest;
 use App\Modules\Reviews\Http\Resources\ReportResource;
 use App\Modules\Reviews\Models\Report;
+use App\Modules\Reviews\Repositories\Contracts\ReportRepository;
 use App\Modules\Reviews\Services\ReportService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -17,18 +18,16 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  */
 class AdminReportController extends Controller
 {
-    public function __construct(private readonly ReportService $reports) {}
+    public function __construct(
+        private readonly ReportService $reports,
+        private readonly ReportRepository $repository,
+    ) {}
 
     public function index(AdminReportIndexRequest $request): AnonymousResourceCollection
     {
         $data = $request->validated();
 
-        $reports = Report::query()
-            ->with(['reason', 'ad'])
-            ->when($data['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
-            ->when($data['ad_id'] ?? null, fn ($q, $adId) => $q->where('ad_id', $adId))
-            ->latest()
-            ->paginate(20);
+        $reports = $this->repository->paginateForAdmin($data, 20);
 
         return ReportResource::collection($reports);
     }
