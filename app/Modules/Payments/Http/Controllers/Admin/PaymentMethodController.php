@@ -5,6 +5,7 @@ namespace App\Modules\Payments\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Modules\Payments\Http\Resources\PaymentMethodResource;
 use App\Modules\Payments\Models\PaymentMethod;
+use App\Modules\Payments\Repositories\Contracts\PaymentMethodRepository;
 use App\Modules\Payments\Services\PaymentMethodService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,13 +15,14 @@ use Illuminate\Http\Request;
  */
 class PaymentMethodController extends Controller
 {
-    public function __construct(private readonly PaymentMethodService $methods) {}
+    public function __construct(
+        private readonly PaymentMethodService $methods,
+        private readonly PaymentMethodRepository $repository,
+    ) {}
 
     public function index(): JsonResponse
     {
-        $methods = PaymentMethod::query()->orderBy('position')->get();
-
-        return response()->json(['data' => PaymentMethodResource::collection($methods)]);
+        return response()->json(['data' => PaymentMethodResource::collection($this->repository->ordered())]);
     }
 
     public function store(Request $request): JsonResponse

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Coupons\Http\Requests\Admin\PartnerIndexRequest;
 use App\Modules\Coupons\Http\Resources\PartnerResource;
 use App\Modules\Coupons\Models\Partner;
+use App\Modules\Coupons\Repositories\Contracts\PartnerRepository;
 use App\Modules\Coupons\Services\CouponReport;
 use App\Modules\Coupons\Services\PartnerService;
 use Illuminate\Http\JsonResponse;
@@ -20,17 +21,16 @@ class PartnerController extends Controller
     public function __construct(
         private readonly PartnerService $partners,
         private readonly CouponReport $report,
+        private readonly PartnerRepository $repository,
     ) {}
 
     public function index(PartnerIndexRequest $request): JsonResponse
     {
         $data = $request->validated();
 
-        $partners = Partner::query()
-            ->withCount('batches')
-            ->when(array_key_exists('is_active', $data), fn ($query) => $query->where('is_active', (bool) $data['is_active']))
-            ->orderBy('id')
-            ->get();
+        $partners = $this->repository->index(
+            array_key_exists('is_active', $data) ? (bool) $data['is_active'] : null,
+        );
 
         $partners->each(function (Partner $partner): void {
             $partner->coupons_count = $this->report->counts($partner->getKey());
