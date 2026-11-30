@@ -29,9 +29,9 @@ use Tests\TestCase;
 |
 */
 
-uses(TestCase::class, RefreshDatabase::class)->in('Feature');
+uses(TestCase::class, RefreshDatabase::class)->in('Feature', ...glob(__DIR__.'/../app/Modules/*/Tests/Feature', GLOB_ONLYDIR));
 
-uses(TestCase::class)->in('Unit');
+uses(TestCase::class)->in('Unit', ...glob(__DIR__.'/../app/Modules/*/Tests/Unit', GLOB_ONLYDIR));
 
 /*
 |--------------------------------------------------------------------------
