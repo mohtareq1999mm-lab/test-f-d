@@ -2,12 +2,12 @@
 
 namespace App\Modules\Packages\Services;
 
-use App\Modules\Ads\Support\MediaLimits;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Services\SettingService;
+use App\Modules\Packages\Actions\SyncSlots;
+use App\Modules\Packages\Actions\UpdatePackage;
 use App\Modules\Packages\Models\Package;
-use App\Modules\Packages\Models\PackageSlot;
 use App\Modules\Packages\Repositories\Contracts\PackageRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -22,6 +22,8 @@ class PackageService
         private readonly AuditLogger $audit,
         private readonly SettingService $settings,
         private readonly PackageRepository $repository,
+        private readonly SyncSlots $syncSlots,
+        private readonly UpdatePackage $updatePackage,
     ) {}
 
     /**
@@ -64,38 +66,7 @@ class PackageService
      */
     public function update(Package $package, array $data, User $admin): Package
     {
-        $old = [
-            'price' => (string) $package->price,
-            'ads_count' => $package->ads_count,
-            'period_days' => $package->period_days,
-            'is_active' => $package->is_active,
-        ];
-
-        return DB::transaction(function () use ($package, $data, $admin, $old) {
-            $package->fill(collect($data)->only([
-                'name', 'slug', 'price', 'ads_count', 'period_days', 'home_ads_count',
-                'top_of_category', 'related_ads', 'is_active', 'position',
-            ])->all());
-
-            $package->save();
-
-            if (array_key_exists('ads_count', $data)) {
-                $this->syncSlots($package, (int) $data['ads_count']);
-            }
-
-            if (array_key_exists('category_ids', $data)) {
-                $package->categories()->sync($data['category_ids'] ?? []);
-            }
-
-            $this->audit->record('package.updated', $package, $old, [
-                'price' => (string) $package->price,
-                'ads_count' => $package->ads_count,
-                'period_days' => $package->period_days,
-                'is_active' => $package->is_active,
-            ], $admin);
-
-            return $package->refresh()->load(['slots', 'categories']);
-        });
+        return $this->updatePackage->execute($package, $data, $admin);
     }
 
     /**
@@ -112,26 +83,7 @@ class PackageService
      */
     public function syncSlots(Package $package, int $count): void
     {
-        $existing = $package->slots()->get()->keyBy('position');
-
-        foreach (range(1, $count) as $position) {
-            if ($existing->has($position)) {
-                continue;
-            }
-
-            $limits = MediaLimits::fromSettings($this->settings);
-
-            PackageSlot::create([
-                'package_id' => $package->getKey(),
-                'position' => $position,
-                'max_images' => $limits->maxImages,
-                'max_image_kb' => $limits->maxImageKb,
-                'max_video_files' => $limits->maxVideoFiles,
-                'max_video_kb' => $limits->maxVideoKb,
-            ]);
-        }
-
-        $package->slots()->where('position', '>', $count)->delete();
+        $this->syncSlots->execute($package, $count);
     }
 
     /**
