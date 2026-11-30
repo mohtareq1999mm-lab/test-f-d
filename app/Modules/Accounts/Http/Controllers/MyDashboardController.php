@@ -4,12 +4,15 @@ namespace App\Modules\Accounts\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Ads\Models\Ad;
+use App\Modules\Ads\Repositories\Contracts\AdRepository;
 use App\Modules\Ads\Services\FreeAllowance;
 use App\Modules\Analytics\Services\AdStatsService;
 use App\Modules\Packages\Domain\Enums\SubscriptionStatus;
 use App\Modules\Packages\Services\SubscriptionService;
 use App\Modules\Payments\Models\Invoice;
 use App\Modules\Payments\Models\PaymentRequest;
+use App\Modules\Payments\Repositories\Contracts\InvoiceRepository;
+use App\Modules\Payments\Repositories\Contracts\PaymentRequestRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -24,17 +27,16 @@ class MyDashboardController extends Controller
         private readonly AdStatsService $stats,
         private readonly SubscriptionService $subscriptions,
         private readonly FreeAllowance $allowance,
+        private readonly AdRepository $ads,
+        private readonly PaymentRequestRepository $requests,
+        private readonly InvoiceRepository $invoices,
     ) {}
 
     public function show(Request $request): JsonResponse
     {
         $user = $request->user();
 
-        $ads = Ad::query()
-            ->ownedBy($user->getKey())
-            ->with(['approvedContent', 'pendingContent', 'category'])
-            ->latest()
-            ->get();
+        $ads = $this->ads->ownedWithContent((int) $user->getKey());
 
         $stats = $this->stats->forMany($ads);
 
@@ -62,11 +64,7 @@ class MyDashboardController extends Controller
                     'name' => $active->package?->name,
                     'ends_at' => $active->ends_at?->toIso8601String(),
                 ],
-                'payment_requests' => PaymentRequest::query()
-                    ->where('user_id', $user->getKey())
-                    ->latest()
-                    ->limit(5)
-                    ->get()
+                'payment_requests' => $this->requests->recentForUser((int) $user->getKey())
                     ->map(fn (PaymentRequest $paymentRequest) => [
                         'id' => $paymentRequest->getKey(),
                         'package_name' => $paymentRequest->package_name,
@@ -74,11 +72,7 @@ class MyDashboardController extends Controller
                         'status' => $paymentRequest->status->value,
                         'created_at' => $paymentRequest->created_at?->toIso8601String(),
                     ])->values(),
-                'invoices' => Invoice::query()
-                    ->where('user_id', $user->getKey())
-                    ->latest()
-                    ->limit(5)
-                    ->get()
+                'invoices' => $this->invoices->recentForUser((int) $user->getKey())
                     ->map(fn (Invoice $invoice) => [
                         'id' => $invoice->getKey(),
                         'number' => $invoice->number,

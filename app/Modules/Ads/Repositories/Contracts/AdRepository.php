@@ -32,6 +32,14 @@ interface AdRepository
     public function paginateOwned(int $userId, int $perPage = 20): LengthAwarePaginator;
 
     /**
+     * Every ad an owner has, newest first, with the versions the dashboard
+     * reads. Not paginated: the dashboard shows them all.
+     *
+     * @return Collection<int, Ad>
+     */
+    public function ownedWithContent(int $userId): Collection;
+
+    /**
      * @param  array{status?: string, pending_edits?: bool, category_ids?: array<int, int>, q?: string}  $filters
      */
     public function paginateForAdmin(array $filters, int $perPage = 20): LengthAwarePaginator;

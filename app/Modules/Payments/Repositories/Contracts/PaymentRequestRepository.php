@@ -19,6 +19,13 @@ interface PaymentRequestRepository
     public function forUser(int $userId): Collection;
 
     /**
+     * The newest requests of one advertiser, for the dashboard summary.
+     *
+     * @return Collection<int, PaymentRequest>
+     */
+    public function recentForUser(int $userId, int $limit = 5): Collection;
+
+    /**
      * @param  array{status?: string, package_id?: int, payment_method_id?: int, user_id?: int, from?: string, to?: string}  $filters
      */
     public function paginateForAdmin(array $filters, int $perPage = 20): LengthAwarePaginator;
