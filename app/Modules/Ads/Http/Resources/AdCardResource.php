@@ -2,7 +2,7 @@
 
 namespace App\Modules\Ads\Http\Resources;
 
-use App\Modules\Ads\Enums\AdFunding;
+use App\Modules\Ads\Domain\Enums\AdFunding;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Models\AdContent;
 use Illuminate\Http\Request;

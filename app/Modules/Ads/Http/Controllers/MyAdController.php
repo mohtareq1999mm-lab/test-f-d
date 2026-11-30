@@ -3,7 +3,7 @@
 namespace App\Modules\Ads\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Ads\Enums\AdFunding;
+use App\Modules\Ads\Domain\Enums\AdFunding;
 use App\Modules\Ads\Http\Resources\MyAdDetailResource;
 use App\Modules\Ads\Http\Resources\MyAdResource;
 use App\Modules\Ads\Models\Ad;

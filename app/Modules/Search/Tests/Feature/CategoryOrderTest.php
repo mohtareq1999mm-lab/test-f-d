@@ -1,7 +1,7 @@
 <?php
 
 use App\Modules\Accounts\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Ads\Enums\AdFunding;
+use App\Modules\Ads\Domain\Enums\AdFunding;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Database\Seeders\FieldTypesSeeder;
 use App\Modules\Catalog\Models\Category;

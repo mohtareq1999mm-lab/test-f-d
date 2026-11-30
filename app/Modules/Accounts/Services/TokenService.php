@@ -2,7 +2,7 @@
 
 namespace App\Modules\Accounts\Services;
 
-use App\Modules\Accounts\Exceptions\Auth\InvalidRefreshTokenException;
+use App\Modules\Accounts\Domain\Exceptions\Auth\InvalidRefreshTokenException;
 use App\Modules\Accounts\Support\SessionTokens;
 use App\Modules\Core\Models\RefreshToken;
 use App\Modules\Core\Models\User;

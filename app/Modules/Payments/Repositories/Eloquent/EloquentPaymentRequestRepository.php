@@ -2,7 +2,7 @@
 
 namespace App\Modules\Payments\Repositories\Eloquent;
 
-use App\Modules\Payments\Enums\PaymentRequestStatus;
+use App\Modules\Payments\Domain\Enums\PaymentRequestStatus;
 use App\Modules\Payments\Models\PaymentRequest;
 use App\Modules\Payments\Repositories\Contracts\PaymentRequestRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;

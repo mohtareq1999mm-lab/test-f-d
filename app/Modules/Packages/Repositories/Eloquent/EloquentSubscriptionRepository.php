@@ -3,7 +3,7 @@
 namespace App\Modules\Packages\Repositories\Eloquent;
 
 use App\Modules\Core\Models\User;
-use App\Modules\Packages\Enums\SubscriptionStatus;
+use App\Modules\Packages\Domain\Enums\SubscriptionStatus;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Repositories\Contracts\SubscriptionRepository;
 use Carbon\CarbonInterface;

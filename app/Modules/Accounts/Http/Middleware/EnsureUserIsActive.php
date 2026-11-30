@@ -2,7 +2,7 @@
 
 namespace App\Modules\Accounts\Http\Middleware;
 
-use App\Modules\Core\Enums\UserStatus;
+use App\Modules\Core\Domain\Enums\UserStatus;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;

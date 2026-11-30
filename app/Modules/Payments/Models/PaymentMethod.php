@@ -2,7 +2,7 @@
 
 namespace App\Modules\Payments\Models;
 
-use App\Modules\Payments\Enums\PaymentMethodType;
+use App\Modules\Payments\Domain\Enums\PaymentMethodType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 

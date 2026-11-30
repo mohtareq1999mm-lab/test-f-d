@@ -1,7 +1,7 @@
 <?php
 
 use App\Modules\Accounts\Database\Seeders\RolesAndPermissionsSeeder;
-use App\Modules\Ads\Enums\AdStatus;
+use App\Modules\Ads\Domain\Enums\AdStatus;
 use App\Modules\Ads\Notifications\AdApproved;
 use App\Modules\Catalog\Database\Seeders\FieldTypesSeeder;
 use App\Modules\Core\Database\Seeders\SettingsSeeder;

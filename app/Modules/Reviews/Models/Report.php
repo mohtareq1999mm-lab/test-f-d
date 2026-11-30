@@ -4,7 +4,7 @@ namespace App\Modules\Reviews\Models;
 
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
-use App\Modules\Reviews\Enums\ReportStatus;
+use App\Modules\Reviews\Domain\Enums\ReportStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 

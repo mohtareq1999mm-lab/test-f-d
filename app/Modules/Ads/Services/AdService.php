@@ -3,9 +3,9 @@
 namespace App\Modules\Ads\Services;
 
 use App\Modules\Accounts\Models\FreePlace;
-use App\Modules\Ads\Enums\AdContentStatus;
-use App\Modules\Ads\Enums\AdFunding;
-use App\Modules\Ads\Enums\AdStatus;
+use App\Modules\Ads\Domain\Enums\AdContentStatus;
+use App\Modules\Ads\Domain\Enums\AdFunding;
+use App\Modules\Ads\Domain\Enums\AdStatus;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Models\AdContent;
 use App\Modules\Ads\Models\AdFieldValue;
@@ -21,7 +21,7 @@ use App\Modules\Catalog\Support\CategoryFieldResolver;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Support\BusinessClock;
-use App\Modules\Packages\Enums\SubscriptionStatus;
+use App\Modules\Packages\Domain\Enums\SubscriptionStatus;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Services\SubscriptionService;
