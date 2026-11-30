@@ -1,6 +1,6 @@
 # Photo credits
 
-Realistic demo photographs come from Pexels (https://www.pexels.com), used under the Pexels License (https://www.pexels.com/license/): free for commercial use, no attribution required, modification allowed. Credit is given anyway. Files are stored in `database/seeders/photos/` (ads) and `web/public/categories/` (category tiles). These are demo content for seeded ads only; real ads show what their owners upload.
+Realistic demo photographs come from Pexels (https://www.pexels.com), used under the Pexels License (https://www.pexels.com/license/): free for commercial use, no attribution required, modification allowed. Credit is given anyway. Files are stored in `database/seeders/photos/` (ads). These are demo content for seeded ads only; real ads show what their owners upload.
 
 Each photo page: https://www.pexels.com/photo/<id>/
 
