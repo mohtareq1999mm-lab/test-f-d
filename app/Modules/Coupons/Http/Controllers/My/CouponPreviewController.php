@@ -5,7 +5,7 @@ namespace App\Modules\Coupons\Http\Controllers\My;
 use App\Http\Controllers\Controller;
 use App\Modules\Coupons\Http\Requests\My\CouponPreviewStoreRequest;
 use App\Modules\Coupons\Services\CouponService;
-use App\Modules\Packages\Models\Package;
+use App\Modules\Packages\Repositories\Contracts\PackageRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -15,13 +15,16 @@ use Illuminate\Http\Request;
  */
 class CouponPreviewController extends Controller
 {
-    public function __construct(private readonly CouponService $coupons) {}
+    public function __construct(
+        private readonly CouponService $coupons,
+        private readonly PackageRepository $packages,
+    ) {}
 
     public function store(CouponPreviewStoreRequest $request): JsonResponse
     {
         $data = $request->validated();
 
-        $package = Package::query()->findOrFail($data['package_id']);
+        $package = $this->packages->findOrFail($data['package_id']);
 
         return response()->json([
             'data' => $this->coupons->preview($request->user(), $package, $data['coupon_code']),

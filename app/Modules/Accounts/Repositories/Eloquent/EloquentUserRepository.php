@@ -8,6 +8,11 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class EloquentUserRepository implements UserRepository
 {
+    public function findOrFail(int|string $id): User
+    {
+        return User::query()->findOrFail($id);
+    }
+
     public function findByEmail(string $email): ?User
     {
         return User::query()->where('email', $email)->first();

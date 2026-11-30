@@ -51,6 +51,11 @@ class EloquentSubscriptionRepository implements SubscriptionRepository
             ->get();
     }
 
+    public function findForUserOrFail(User $user, int|string $id): Subscription
+    {
+        return Subscription::query()->forUser($user->getKey())->findOrFail($id);
+    }
+
     public function paginateForAdmin(?int $userId, int $perPage = 20): LengthAwarePaginator
     {
         return Subscription::query()

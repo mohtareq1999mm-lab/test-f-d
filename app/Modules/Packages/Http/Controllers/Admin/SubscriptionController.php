@@ -3,15 +3,15 @@
 namespace App\Modules\Packages\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Core\Models\User;
+use App\Modules\Accounts\Repositories\Contracts\UserRepository;
 use App\Modules\Core\Support\BusinessClock;
 use App\Modules\Packages\Domain\Enums\SubscriptionSource;
 use App\Modules\Packages\Http\Requests\Admin\SubscriptionIndexRequest;
 use App\Modules\Packages\Http\Requests\Admin\SubscriptionStoreRequest;
 use App\Modules\Packages\Http\Resources\SubscriptionResource;
-use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Notifications\SubscriptionGifted;
+use App\Modules\Packages\Repositories\Contracts\PackageRepository;
 use App\Modules\Packages\Repositories\Contracts\SubscriptionRepository;
 use App\Modules\Packages\Services\SubscriptionService;
 use Carbon\CarbonImmutable;
@@ -28,6 +28,8 @@ class SubscriptionController extends Controller
         private readonly SubscriptionService $subscriptions,
         private readonly BusinessClock $clock,
         private readonly SubscriptionRepository $repository,
+        private readonly UserRepository $users,
+        private readonly PackageRepository $packages,
     ) {}
 
     public function index(SubscriptionIndexRequest $request): JsonResponse
@@ -51,8 +53,8 @@ class SubscriptionController extends Controller
     {
         $data = $request->validated();
 
-        $user = User::query()->findOrFail($data['user_id']);
-        $package = Package::query()->findOrFail($data['package_id']);
+        $user = $this->users->findOrFail($data['user_id']);
+        $package = $this->packages->findOrFail($data['package_id']);
 
         $subscription = $this->subscriptions->create(
             $user,
