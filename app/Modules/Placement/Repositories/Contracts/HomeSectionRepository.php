@@ -17,6 +17,13 @@ interface HomeSectionRepository
     public function ordered(): Collection;
 
     /**
+     * The sections a visitor sees now, in the Admin's order.
+     *
+     * @return Collection<int, HomeSection>
+     */
+    public function visibleNow(): Collection;
+
+    /**
      * @param  array<string, mixed>  $attributes
      */
     public function create(array $attributes): HomeSection;

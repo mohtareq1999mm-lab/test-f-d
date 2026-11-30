@@ -4,8 +4,9 @@ namespace App\Modules\Placement\Services;
 
 use App\Modules\Ads\Http\Resources\AdCardResource;
 use App\Modules\Catalog\Http\Resources\CategoryResource;
-use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Repositories\Contracts\CategoryRepository;
 use App\Modules\Placement\Models\HomeSection;
+use App\Modules\Placement\Repositories\Contracts\HomeSectionRepository;
 
 /**
  * The home page as the Admin built it: the sections that are visible now, in
@@ -14,18 +15,18 @@ use App\Modules\Placement\Models\HomeSection;
  */
 class HomePage
 {
-    public function __construct(private readonly HomePlacements $placements) {}
+    public function __construct(
+        private readonly HomePlacements $placements,
+        private readonly HomeSectionRepository $sections,
+        private readonly CategoryRepository $categories,
+    ) {}
 
     /**
      * @return array<int, array<string, mixed>>
      */
     public function sections(): array
     {
-        return HomeSection::query()
-            ->visibleNow()
-            ->orderBy('position')
-            ->orderBy('id')
-            ->get()
+        return $this->sections->visibleNow()
             ->map(fn (HomeSection $section) => $this->payload($section))
             ->values()
             ->all();
@@ -62,15 +63,7 @@ class HomePage
     {
         $ids = $section->settings['category_ids'] ?? null;
 
-        $categories = Category::query()
-            ->visible()
-            ->when(is_array($ids) && $ids !== [], fn ($query) => $query->whereIn('id', $ids))
-            ->when(! is_array($ids) || $ids === [], fn ($query) => $query->whereNull('parent_id'))
-            ->orderBy('position')
-            ->with('visibleChildren')
-            ->get();
-
-        return CategoryResource::collection($categories)->resolve();
+        return CategoryResource::collection($this->categories->forHome(is_array($ids) ? $ids : []))->resolve();
     }
 
     /**
