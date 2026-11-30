@@ -32,6 +32,12 @@ interface AdRepository
     public function paginateOwned(int $userId, int $perPage = 20): LengthAwarePaginator;
 
     /**
+     * The ad behind an id, whatever its state: for the Admin screens that act
+     * on an ad before it is live.
+     */
+    public function findOrFail(int|string $id): Ad;
+
+    /**
      * Every ad an owner has, newest first, with the versions the dashboard
      * reads. Not paginated: the dashboard shows them all.
      *
