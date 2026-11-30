@@ -2,6 +2,10 @@
 
 namespace App\Modules\Accounts\Providers;
 
+use App\Modules\Accounts\Repositories\Contracts\RefreshTokenRepository;
+use App\Modules\Accounts\Repositories\Contracts\VerificationCodeRepository;
+use App\Modules\Accounts\Repositories\Eloquent\EloquentRefreshTokenRepository;
+use App\Modules\Accounts\Repositories\Eloquent\EloquentVerificationCodeRepository;
 use App\Modules\Core\Support\LoadsModuleRoutes;
 use Illuminate\Support\ServiceProvider;
 
@@ -17,6 +21,9 @@ class AccountsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../Config/accounts.php', 'accounts');
+
+        $this->app->bind(RefreshTokenRepository::class, EloquentRefreshTokenRepository::class);
+        $this->app->bind(VerificationCodeRepository::class, EloquentVerificationCodeRepository::class);
     }
 
     public function boot(): void

@@ -3,8 +3,8 @@
 namespace App\Modules\Accounts\Services;
 
 use App\Modules\Accounts\Domain\Exceptions\Auth\InvalidRefreshTokenException;
+use App\Modules\Accounts\Repositories\Contracts\RefreshTokenRepository;
 use App\Modules\Accounts\Support\SessionTokens;
-use App\Modules\Core\Models\RefreshToken;
 use App\Modules\Core\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -17,6 +17,8 @@ use Illuminate\Support\Str;
  */
 class TokenService
 {
+    public function __construct(private readonly RefreshTokenRepository $tokens) {}
+
     public function startSession(User $user, Request $request): SessionTokens
     {
         return $this->issue($user, $request, (string) Str::uuid());
@@ -24,9 +26,7 @@ class TokenService
 
     public function rotate(string $plainRefreshToken, Request $request): SessionTokens
     {
-        $record = RefreshToken::query()
-            ->where('token_hash', $this->hash($plainRefreshToken))
-            ->first();
+        $record = $this->tokens->findByHash($this->hash($plainRefreshToken));
 
         if ($record === null) {
             throw new InvalidRefreshTokenException;
@@ -55,10 +55,7 @@ class TokenService
 
     public function endSession(string $plainRefreshToken): void
     {
-        RefreshToken::query()
-            ->where('token_hash', $this->hash($plainRefreshToken))
-            ->whereNull('revoked_at')
-            ->update(['revoked_at' => now()]);
+        $this->tokens->revokeByHash($this->hash($plainRefreshToken));
     }
 
     /**
@@ -67,10 +64,7 @@ class TokenService
      */
     public function revokeEverySession(User $user): void
     {
-        RefreshToken::query()
-            ->where('user_id', $user->id)
-            ->whereNull('revoked_at')
-            ->update(['revoked_at' => now()]);
+        $this->tokens->revokeAllForUser($user->id);
 
         $user->increment('token_version');
     }
@@ -81,7 +75,7 @@ class TokenService
         $plain = Str::random(64);
         $expiresAt = now()->addDays((int) config('accounts.auth.refresh_token_ttl_days'));
 
-        RefreshToken::create([
+        $this->tokens->create([
             'user_id' => $user->id,
             'session_id' => $sessionId,
             'token_hash' => $this->hash($plain),
@@ -100,10 +94,7 @@ class TokenService
 
     private function revokeFamily(string $sessionId): void
     {
-        RefreshToken::query()
-            ->where('session_id', $sessionId)
-            ->whereNull('revoked_at')
-            ->update(['revoked_at' => now()]);
+        $this->tokens->revokeSession($sessionId);
     }
 
     private function hash(string $plain): string
