@@ -4,7 +4,9 @@
 والأدمن بيراجع الإعلانات والمدفوعات ويدير المنصة.
 
 - **الـAPI:** Laravel 13 (PHP 8.4)، JWT، Scout للبحث، تقسيم لـmodules داخل `app/Modules`.
-- **الوثائق:** `docs/specs/` (لكل ticket ملف: إيه اللي اتعمل وليه والبدائل).
+- **الوثائق:** `docs/specs/` (لكل ticket ملف: إيه اللي اتعمل وليه والبدائل)،
+  و`docs/modules/` (كل وحدة وطبقاتها)، و`docs/decisions/` (القرارات وليه)،
+  و`docs/testing.md`، و`docs/api-walkthrough.md` (جولة على الـAPI).
 
 ## تشغيل سريع على جهازك (SQLite، من غير MySQL ولا Meilisearch)
 
