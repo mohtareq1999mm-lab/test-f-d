@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders;
+namespace App\Modules\Accounts\Database\Seeders;
 
 use App\Modules\Core\Support\AdminPermissions;
 use Illuminate\Database\Seeder;

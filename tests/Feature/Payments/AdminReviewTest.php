@@ -1,5 +1,8 @@
 <?php
 
+use App\Modules\Accounts\Database\Seeders\RolesAndPermissionsSeeder;
+use App\Modules\Catalog\Database\Seeders\FieldTypesSeeder;
+use App\Modules\Core\Database\Seeders\SettingsSeeder;
 use App\Modules\Core\Models\User;
 use App\Modules\Packages\Enums\SubscriptionStatus;
 use App\Modules\Packages\Models\Subscription;
@@ -9,9 +12,6 @@ use App\Modules\Payments\Models\PaymentMethod;
 use App\Modules\Payments\Models\PaymentRequest;
 use App\Modules\Payments\Notifications\PaymentApproved;
 use App\Modules\Payments\Notifications\PaymentRejected;
-use Database\Seeders\FieldTypesSeeder;
-use Database\Seeders\RolesAndPermissionsSeeder;
-use Database\Seeders\SettingsSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 

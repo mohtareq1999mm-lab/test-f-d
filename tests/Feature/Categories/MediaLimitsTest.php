@@ -1,15 +1,15 @@
 <?php
 
+use App\Modules\Accounts\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Ads\Support\MediaLimits;
+use App\Modules\Catalog\Database\Seeders\FieldTypesSeeder;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\CategoryField;
 use App\Modules\Catalog\Models\FieldType;
 use App\Modules\Catalog\Services\CategoryMediaRules;
+use App\Modules\Core\Database\Seeders\SettingsSeeder;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\SettingService;
-use Database\Seeders\FieldTypesSeeder;
-use Database\Seeders\RolesAndPermissionsSeeder;
-use Database\Seeders\SettingsSeeder;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;

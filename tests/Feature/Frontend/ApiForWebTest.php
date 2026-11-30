@@ -1,14 +1,14 @@
 <?php
 
+use App\Modules\Accounts\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Ads\Enums\AdStatus;
 use App\Modules\Ads\Notifications\AdApproved;
+use App\Modules\Catalog\Database\Seeders\FieldTypesSeeder;
+use App\Modules\Core\Database\Seeders\SettingsSeeder;
 use App\Modules\Core\Models\User;
 use App\Modules\Payments\Models\PaymentRequest;
 use App\Modules\Reviews\Models\Report;
 use App\Modules\Reviews\Models\Review;
-use Database\Seeders\FieldTypesSeeder;
-use Database\Seeders\RolesAndPermissionsSeeder;
-use Database\Seeders\SettingsSeeder;
 use Illuminate\Support\Facades\Storage;
 
 /*

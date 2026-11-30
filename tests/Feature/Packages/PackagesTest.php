@@ -1,14 +1,14 @@
 <?php
 
+use App\Modules\Accounts\Database\Seeders\RolesAndPermissionsSeeder;
+use App\Modules\Catalog\Database\Seeders\FieldTypesSeeder;
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Core\Database\Seeders\SettingsSeeder;
 use App\Modules\Core\Models\User;
 use App\Modules\Packages\Enums\SubscriptionSource;
 use App\Modules\Packages\Enums\SubscriptionStatus;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
-use Database\Seeders\FieldTypesSeeder;
-use Database\Seeders\RolesAndPermissionsSeeder;
-use Database\Seeders\SettingsSeeder;
 
 /*
 |--------------------------------------------------------------------------

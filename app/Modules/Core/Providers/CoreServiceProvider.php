@@ -33,11 +33,10 @@ class CoreServiceProvider extends ServiceProvider
             ]);
         }
 
-        // Factories stay flat in database/factories even though models now live
-        // in app/Modules/<Domain>/Models, so a model's factory is still found by
-        // its class name alone.
+        // A model's factory lives in its own module: App\Modules\<Module>\Models\Ad
+        // is built by App\Modules\<Module>\Database\Factories\AdFactory.
         Factory::guessFactoryNamesUsing(
-            fn (string $modelName): string => 'Database\\Factories\\'.class_basename($modelName).'Factory',
+            fn (string $modelName): string => preg_replace('/\\\\Models\\\\.*$/', '', $modelName).'\\Database\\Factories\\'.class_basename($modelName).'Factory',
         );
     }
 }
