@@ -5,8 +5,10 @@ namespace App\Modules\Placement\Providers;
 use App\Modules\Core\Support\LoadsModuleRoutes;
 use App\Modules\Placement\Console\RotateCategoryQueue;
 use App\Modules\Placement\Console\SyncCategoryQueue;
+use App\Modules\Placement\Repositories\Contracts\CategoryQueueRepository;
 use App\Modules\Placement\Repositories\Contracts\HomePlacementRepository;
 use App\Modules\Placement\Repositories\Contracts\HomeSectionRepository;
+use App\Modules\Placement\Repositories\Eloquent\EloquentCategoryQueueRepository;
 use App\Modules\Placement\Repositories\Eloquent\EloquentHomePlacementRepository;
 use App\Modules\Placement\Repositories\Eloquent\EloquentHomeSectionRepository;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +25,7 @@ class PlacementServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(HomeSectionRepository::class, EloquentHomeSectionRepository::class);
+        $this->app->bind(CategoryQueueRepository::class, EloquentCategoryQueueRepository::class);
         $this->app->bind(HomePlacementRepository::class, EloquentHomePlacementRepository::class);
     }
 
