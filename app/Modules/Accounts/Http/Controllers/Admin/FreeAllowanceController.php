@@ -5,7 +5,7 @@ namespace App\Modules\Accounts\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Modules\Accounts\Http\Requests\Admin\FreeAllowanceRenewRequest;
 use App\Modules\Accounts\Http\Requests\Admin\FreeAllowanceUpdateRequest;
-use App\Modules\Accounts\Models\FreeGrant;
+use App\Modules\Accounts\Repositories\Contracts\FreeGrantRepository;
 use App\Modules\Accounts\Services\FreeAllowanceService;
 use App\Modules\Accounts\Services\FreeGrantService;
 use Illuminate\Http\JsonResponse;
@@ -20,11 +20,12 @@ class FreeAllowanceController extends Controller
     public function __construct(
         private readonly FreeAllowanceService $allowance,
         private readonly FreeGrantService $grants,
+        private readonly FreeGrantRepository $grantRepository,
     ) {}
 
     public function show(): JsonResponse
     {
-        $lastGrant = FreeGrant::query()->latest('id')->first();
+        $lastGrant = $this->grantRepository->latest();
 
         return response()->json([
             'data' => [

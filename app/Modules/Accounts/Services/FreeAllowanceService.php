@@ -3,6 +3,7 @@
 namespace App\Modules\Accounts\Services;
 
 use App\Modules\Accounts\Models\FreePlace;
+use App\Modules\Accounts\Repositories\Contracts\FreePlaceRepository;
 use App\Modules\Ads\Support\MediaLimits;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
@@ -29,6 +30,7 @@ class FreeAllowanceService
     public function __construct(
         private readonly SettingService $settings,
         private readonly AuditLogger $audit,
+        private readonly FreePlaceRepository $places,
     ) {}
 
     /**
@@ -50,7 +52,7 @@ class FreeAllowanceService
      */
     public function places(): array
     {
-        return FreePlace::query()->orderBy('position')->get()->map(fn (FreePlace $place) => [
+        return $this->places->ordered()->map(fn (FreePlace $place) => [
             'id' => $place->getKey(),
             'position' => $place->position,
             'max_images' => $place->max_images,
@@ -95,7 +97,7 @@ class FreeAllowanceService
     public function syncPlaces(int $count): void
     {
         $count = max(1, $count);
-        $existing = FreePlace::query()->orderBy('position')->get()->keyBy('position');
+        $existing = $this->places->ordered()->keyBy('position');
         $limits = MediaLimits::fromSettings($this->settings);
 
         foreach (range(1, $count) as $position) {
@@ -103,7 +105,7 @@ class FreeAllowanceService
                 continue;
             }
 
-            FreePlace::create([
+            $this->places->create([
                 'position' => $position,
                 'max_images' => $limits->maxImages,
                 'max_image_kb' => $limits->maxImageKb,
@@ -112,7 +114,7 @@ class FreeAllowanceService
             ]);
         }
 
-        FreePlace::query()->where('position', '>', $count)->delete();
+        $this->places->deleteAfter($count);
     }
 
     /**
@@ -121,7 +123,7 @@ class FreeAllowanceService
     private function updatePlaces(array $places): void
     {
         foreach ($places as $row) {
-            $place = FreePlace::query()->find($row['id'] ?? null);
+            $place = $this->places->find($row['id'] ?? null);
 
             if ($place === null) {
                 continue;
