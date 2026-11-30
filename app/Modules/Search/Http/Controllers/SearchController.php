@@ -7,6 +7,7 @@ use App\Modules\Ads\Http\Resources\AdCardResource;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Search\Http\Requests\SearchFiltersRequest;
 use App\Modules\Search\Http\Requests\SearchIndexRequest;
+use App\Modules\Search\Repositories\Contracts\SearchRepository;
 use App\Modules\Search\Services\AdSearchService;
 use Illuminate\Http\JsonResponse;
 
@@ -16,7 +17,10 @@ use Illuminate\Http\JsonResponse;
  */
 class SearchController extends Controller
 {
-    public function __construct(private readonly AdSearchService $search) {}
+    public function __construct(
+        private readonly AdSearchService $search,
+        private readonly SearchRepository $repository,
+    ) {}
 
     public function index(SearchIndexRequest $request): JsonResponse
     {
@@ -43,7 +47,7 @@ class SearchController extends Controller
     {
         $data = $request->validated();
 
-        $category = isset($data['category_id']) ? Category::query()->findOrFail($data['category_id']) : null;
+        $category = isset($data['category_id']) ? $this->repository->findCategory($data['category_id']) : null;
 
         return response()->json([
             'data' => [

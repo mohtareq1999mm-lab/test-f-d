@@ -2,7 +2,7 @@
 
 namespace App\Modules\Search\Services;
 
-use App\Modules\Ads\Models\Ad;
+use App\Modules\Search\Repositories\Contracts\SearchRepository;
 
 /**
  * The whole index from the database. Per-ad updates are Scout's: the Searchable
@@ -15,24 +15,14 @@ use App\Modules\Ads\Models\Ad;
  */
 class AdIndex
 {
+    public function __construct(private readonly SearchRepository $repository) {}
+
     /**
      * The old copy is dropped first, so an ad that stopped being visible cannot
      * survive a rebuild.
      */
     public function rebuild(int $chunk = 200): int
     {
-        Ad::removeAllFromSearch();
-
-        $count = 0;
-
-        Ad::query()
-            ->visible()
-            ->with('approvedContent')
-            ->chunkById($chunk, function ($ads) use (&$count): void {
-                $count += $ads->count();
-                $ads->searchable();
-            });
-
-        return $count;
+        return $this->repository->rebuildIndex($chunk);
     }
 }

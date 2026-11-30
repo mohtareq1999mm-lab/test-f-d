@@ -7,8 +7,8 @@ use App\Modules\Ads\Domain\Enums\AdFunding;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\CategoryField;
-use App\Modules\Catalog\Models\Location;
 use App\Modules\Catalog\Support\CategoryFieldResolver;
+use App\Modules\Search\Repositories\Contracts\SearchRepository;
 use App\Modules\Search\Support\ArabicText;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,7 +27,10 @@ class AdSearchService
 
     public const SORTS = ['top', 'newest', 'price_asc', 'price_desc', 'featured'];
 
-    public function __construct(private readonly CategoryFieldResolver $resolver) {}
+    public function __construct(
+        private readonly CategoryFieldResolver $resolver,
+        private readonly SearchRepository $repository,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $input
@@ -36,9 +39,7 @@ class AdSearchService
     {
         $term = ArabicText::normalize($input['q'] ?? null);
 
-        $query = Ad::query()
-            ->visible()
-            ->with(['category', 'location', 'approvedContent']);
+        $query = $this->repository->visibleAds();
 
         if ($term !== '') {
             $ids = $this->candidates($term);
@@ -130,7 +131,7 @@ class AdSearchService
             return;
         }
 
-        $category = Category::query()->findOrFail($categoryId);
+        $category = $this->repository->findCategory($categoryId);
 
         $query->whereIn('ads.category_id', array_merge([$category->getKey()], $category->descendantIds()));
     }
@@ -141,7 +142,7 @@ class AdSearchService
             return;
         }
 
-        $location = Location::query()->findOrFail($locationId);
+        $location = $this->repository->findLocation($locationId);
 
         $query->whereIn('ads.location_id', array_merge([$location->getKey()], $location->descendantIds()));
     }
@@ -159,7 +160,7 @@ class AdSearchService
             throw ValidationException::withMessages(['filters' => __('search.filters_need_category')]);
         }
 
-        $fields = $this->resolver->forCategory(Category::query()->findOrFail($categoryId))
+        $fields = $this->resolver->forCategory($this->repository->findCategory($categoryId))
             ->filter(fn (CategoryField $field) => (bool) $field->is_filterable)
             ->keyBy('id');
 
