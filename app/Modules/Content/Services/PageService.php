@@ -2,6 +2,7 @@
 
 namespace App\Modules\Content\Services;
 
+use App\Modules\Content\Actions\PublishPage;
 use App\Modules\Content\Models\Page;
 use App\Modules\Content\Models\PageVersion;
 use App\Modules\Core\Models\User;
@@ -14,7 +15,10 @@ use Illuminate\Support\Facades\DB;
  */
 class PageService
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly PublishPage $publishPage,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -76,16 +80,7 @@ class PageService
 
     public function publish(Page $page, bool $published, User $admin): Page
     {
-        $old = ['is_published' => $page->is_published];
-
-        $page->forceFill(['is_published' => $published])->save();
-
-        $this->audit->record($published ? 'page.published' : 'page.unpublished', $page, $old, [
-            'is_published' => $published,
-            'version' => $page->current_version,
-        ], $admin);
-
-        return $page->refresh();
+        return $this->publishPage->execute($page, $published, $admin);
     }
 
     /**
