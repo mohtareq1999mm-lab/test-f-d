@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Support\BusinessClock;
 use App\Modules\Packages\Domain\Enums\SubscriptionSource;
+use App\Modules\Packages\Http\Requests\Admin\SubscriptionIndexRequest;
+use App\Modules\Packages\Http\Requests\Admin\SubscriptionStoreRequest;
 use App\Modules\Packages\Http\Resources\SubscriptionResource;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
@@ -14,7 +16,6 @@ use App\Modules\Packages\Repositories\Contracts\SubscriptionRepository;
 use App\Modules\Packages\Services\SubscriptionService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
  * Gifts: the Admin hands a user a package for a period he chooses. It is a
@@ -29,11 +30,9 @@ class SubscriptionController extends Controller
         private readonly SubscriptionRepository $repository,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(SubscriptionIndexRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'user_id' => ['nullable', 'integer', 'exists:users,id'],
-        ]);
+        $data = $request->validated();
 
         $subscriptions = $this->repository->paginateForAdmin($data['user_id'] ?? null);
 
@@ -48,15 +47,9 @@ class SubscriptionController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(SubscriptionStoreRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'user_id' => ['required', 'integer', 'exists:users,id'],
-            'package_id' => ['required', 'integer', 'exists:packages,id'],
-            'starts_at' => ['required', 'date'],
-            'ends_at' => ['nullable', 'date', 'after:starts_at'],
-            'note' => ['nullable', 'string', 'max:500'],
-        ]);
+        $data = $request->validated();
 
         $user = User::query()->findOrFail($data['user_id']);
         $package = Package::query()->findOrFail($data['package_id']);

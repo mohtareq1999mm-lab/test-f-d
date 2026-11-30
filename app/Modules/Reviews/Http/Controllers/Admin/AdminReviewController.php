@@ -3,14 +3,16 @@
 namespace App\Modules\Reviews\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Reviews\Domain\Enums\ReviewStatus;
+use App\Modules\Reviews\Http\Requests\Admin\AdminReviewBulkApproveRequest;
+use App\Modules\Reviews\Http\Requests\Admin\AdminReviewBulkRejectRequest;
+use App\Modules\Reviews\Http\Requests\Admin\AdminReviewIndexRequest;
+use App\Modules\Reviews\Http\Requests\Admin\AdminReviewRejectRequest;
 use App\Modules\Reviews\Http\Resources\ReviewResource;
 use App\Modules\Reviews\Models\Review;
 use App\Modules\Reviews\Services\ReviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Validation\Rule;
 
 /**
  * The moderation queue for reviews: one by one, or a list of ids at a time.
@@ -19,12 +21,9 @@ class AdminReviewController extends Controller
 {
     public function __construct(private readonly ReviewService $reviews) {}
 
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(AdminReviewIndexRequest $request): AnonymousResourceCollection
     {
-        $data = $request->validate([
-            'status' => ['nullable', Rule::enum(ReviewStatus::class)],
-            'ad_id' => ['nullable', 'integer'],
-        ]);
+        $data = $request->validated();
 
         $reviews = Review::query()
             ->with('user')
@@ -43,34 +42,27 @@ class AdminReviewController extends Controller
         return new ReviewResource($review->load('user'));
     }
 
-    public function reject(Review $review, Request $request): ReviewResource
+    public function reject(Review $review, AdminReviewRejectRequest $request): ReviewResource
     {
-        $data = $request->validate(['reason' => ['nullable', 'string', 'max:500']]);
+        $data = $request->validated();
 
         $review = $this->reviews->reject($review, $request->user(), $data['reason'] ?? null);
 
         return new ReviewResource($review->load('user'));
     }
 
-    public function bulkApprove(Request $request): JsonResponse
+    public function bulkApprove(AdminReviewBulkApproveRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['integer', 'exists:reviews,id'],
-        ]);
+        $data = $request->validated();
 
         $count = $this->reviews->bulkApprove($data['ids'], $request->user());
 
         return response()->json(['data' => ['approved' => $count]]);
     }
 
-    public function bulkReject(Request $request): JsonResponse
+    public function bulkReject(AdminReviewBulkRejectRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['integer', 'exists:reviews,id'],
-            'reason' => ['nullable', 'string', 'max:500'],
-        ]);
+        $data = $request->validated();
 
         $count = $this->reviews->bulkReject($data['ids'], $request->user(), $data['reason'] ?? null);
 

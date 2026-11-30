@@ -4,6 +4,7 @@ namespace App\Modules\Payments\Http\Controllers\My;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Ads\Support\MediaResponse;
+use App\Modules\Payments\Http\Requests\My\PaymentRequestStoreRequest;
 use App\Modules\Payments\Http\Resources\PaymentRequestResource;
 use App\Modules\Payments\Models\PaymentRequest;
 use App\Modules\Payments\Repositories\Contracts\PaymentRequestRepository;
@@ -30,15 +31,9 @@ class PaymentRequestController extends Controller
         return response()->json(['data' => PaymentRequestResource::collection($requests)]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(PaymentRequestStoreRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'package_id' => ['required', 'integer', 'exists:packages,id'],
-            'payment_method_id' => ['required', 'integer', 'exists:payment_methods,id'],
-            'coupon_code' => ['nullable', 'string', 'max:64'],
-            'note' => ['nullable', 'string', 'max:500'],
-            'proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-        ]);
+        $data = $request->validated();
 
         $created = $this->requests->submit(
             $request->user(),

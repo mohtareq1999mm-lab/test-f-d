@@ -3,6 +3,8 @@
 namespace App\Modules\Catalog\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Catalog\Http\Requests\Admin\CategoryReorderRequest;
+use App\Modules\Catalog\Http\Requests\Admin\CategoryStoreRequest;
 use App\Modules\Catalog\Http\Resources\CategoryResource;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Services\CategoryService;
@@ -25,16 +27,9 @@ class CategoryController extends Controller
         return response()->json(['data' => CategoryResource::collection($categories)]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(CategoryStoreRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'parent_id' => ['nullable', 'integer', Rule::exists('categories', 'id')],
-            'name' => ['required', 'array'],
-            'name.ar' => ['required', 'string', 'max:120'],
-            'name.en' => ['nullable', 'string', 'max:120'],
-            'slug' => ['required', 'string', 'max:120', 'alpha_dash', Rule::unique('categories', 'slug')],
-            'is_hidden' => ['sometimes', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $category = $this->categories->create($data, $request->user());
 
@@ -64,13 +59,9 @@ class CategoryController extends Controller
         return response()->json(['message' => __('admin.category_deleted')]);
     }
 
-    public function reorder(Request $request): JsonResponse
+    public function reorder(CategoryReorderRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'parent_id' => ['nullable', 'integer', Rule::exists('categories', 'id')],
-            'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['integer', Rule::exists('categories', 'id')],
-        ]);
+        $data = $request->validated();
 
         $this->categories->reorder($data['parent_id'] ?? null, $data['ids'], $request->user());
 

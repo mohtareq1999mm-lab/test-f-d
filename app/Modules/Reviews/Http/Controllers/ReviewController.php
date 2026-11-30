@@ -4,11 +4,12 @@ namespace App\Modules\Reviews\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Ads\Models\Ad;
+use App\Modules\Reviews\Http\Requests\ReviewStoreRequest;
+use App\Modules\Reviews\Http\Requests\ReviewUpdateRequest;
 use App\Modules\Reviews\Http\Resources\ReviewResource;
 use App\Modules\Reviews\Models\Review;
 use App\Modules\Reviews\Services\ReviewService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
@@ -33,26 +34,18 @@ class ReviewController extends Controller
         return ReviewResource::collection($reviews);
     }
 
-    public function store(Ad $ad, Request $request): JsonResponse
+    public function store(Ad $ad, ReviewStoreRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'ad_rating' => ['required', 'integer', 'min:1', 'max:5'],
-            'advertiser_rating' => ['nullable', 'integer', 'min:1', 'max:5'],
-            'comment' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $data = $request->validated();
 
         $review = $this->reviews->submit($ad, $request->user(), $data);
 
         return (new ReviewResource($review->load('user')))->response()->setStatusCode(201);
     }
 
-    public function update(Review $review, Request $request): ReviewResource
+    public function update(Review $review, ReviewUpdateRequest $request): ReviewResource
     {
-        $data = $request->validate([
-            'ad_rating' => ['sometimes', 'integer', 'min:1', 'max:5'],
-            'advertiser_rating' => ['nullable', 'integer', 'min:1', 'max:5'],
-            'comment' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $data = $request->validated();
 
         $review = $this->reviews->update($review, $request->user(), $data);
 

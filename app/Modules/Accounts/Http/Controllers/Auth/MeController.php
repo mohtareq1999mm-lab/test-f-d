@@ -4,12 +4,12 @@ namespace App\Modules\Accounts\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Accounts\Http\Requests\Auth\ChangePasswordRequest;
+use App\Modules\Accounts\Http\Requests\Auth\MeUpdateLocaleRequest;
 use App\Modules\Accounts\Http\Requests\Auth\UpdateProfileRequest;
 use App\Modules\Accounts\Http\Resources\UserResource;
 use App\Modules\Accounts\Services\TokenService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class MeController extends Controller
 {
@@ -32,11 +32,9 @@ class MeController extends Controller
         ]);
     }
 
-    public function updateLocale(Request $request): JsonResponse
+    public function updateLocale(MeUpdateLocaleRequest $request): JsonResponse
     {
-        $request->validate([
-            'locale' => ['required', 'string', Rule::in(config('core.locales'))],
-        ]);
+        $request->validated();
 
         $user = $request->user();
         $user->forceFill(['locale' => $request->string('locale')->toString()])->save();

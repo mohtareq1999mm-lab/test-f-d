@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Catalog\Http\Requests\Admin\CategoryFieldUpdateRequest;
 use App\Modules\Catalog\Http\Resources\CategoryFieldResource;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\CategoryField;
@@ -43,23 +44,9 @@ class CategoryFieldController extends Controller
         return response()->json(['data' => new CategoryFieldResource($field)], 201);
     }
 
-    public function update(Request $request, CategoryField $field): JsonResponse
+    public function update(CategoryFieldUpdateRequest $request, CategoryField $field): JsonResponse
     {
-        $data = $request->validate([
-            'label' => ['sometimes', 'array'],
-            'label.ar' => ['required_with:label', 'string', 'max:120'],
-            'label.en' => ['nullable', 'string', 'max:120'],
-            'placeholder' => ['sometimes', 'nullable', 'array'],
-            'is_required' => ['sometimes', 'boolean'],
-            'is_filterable' => ['sometimes', 'boolean'],
-            'is_hidden' => ['sometimes', 'boolean'],
-            'allows_link' => ['sometimes', 'boolean'],
-            'options' => ['sometimes', 'array'],
-            'options.*.value' => ['required', 'string', 'max:80'],
-            'options.*.name' => ['required', 'array'],
-            'options.*.name.ar' => ['required', 'string', 'max:120'],
-            'options.*.name.en' => ['nullable', 'string', 'max:120'],
-        ]);
+        $data = $request->validated();
 
         $updated = $this->fields->update($field, $data, $request->user());
 

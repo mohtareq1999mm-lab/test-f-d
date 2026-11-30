@@ -3,13 +3,14 @@
 namespace App\Modules\Coupons\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Coupons\Http\Requests\Admin\CouponBatchIndexRequest;
+use App\Modules\Coupons\Http\Requests\Admin\CouponBatchStoreRequest;
 use App\Modules\Coupons\Http\Resources\CouponBatchResource;
 use App\Modules\Coupons\Models\CouponBatch;
 use App\Modules\Coupons\Repositories\Contracts\CouponBatchRepository;
 use App\Modules\Coupons\Services\CouponBatchService;
 use App\Modules\Coupons\Services\CouponReport;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
  * A batch is the deal: it carries the discount, the dates, the limits and the
@@ -23,11 +24,9 @@ class CouponBatchController extends Controller
         private readonly CouponBatchRepository $batchRepo,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(CouponBatchIndexRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'partner_id' => ['nullable', 'integer', 'exists:partners,id'],
-        ]);
+        $data = $request->validated();
 
         $batches = $this->batchRepo->forAdmin($data['partner_id'] ?? null);
 
@@ -38,26 +37,9 @@ class CouponBatchController extends Controller
         return response()->json(['data' => CouponBatchResource::collection($batches)]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(CouponBatchStoreRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'partner_id' => ['required', 'integer', 'exists:partners,id'],
-            'name' => ['required', 'array'],
-            'name.ar' => ['required', 'string', 'max:120'],
-            'name.en' => ['nullable', 'string', 'max:120'],
-            'quantity' => ['required', 'integer', 'min:1', 'max:5000'],
-            'prefix' => ['required', 'string', 'regex:/^[A-Za-z]{3}$/'],
-            'digits' => ['nullable', 'integer', 'min:6', 'max:12'],
-            'discount_type' => ['required', 'string', 'in:percent,fixed'],
-            'discount_value' => ['required', 'numeric', 'min:0'],
-            'starts_at' => ['required', 'date'],
-            'ends_at' => ['required', 'date', 'after:starts_at'],
-            'total_uses' => ['nullable', 'integer', 'min:1'],
-            'uses_per_code' => ['nullable', 'integer', 'min:1', 'max:100'],
-            'uses_per_user' => ['nullable', 'integer', 'min:1', 'max:100'],
-            'package_ids' => ['nullable', 'array'],
-            'package_ids.*' => ['integer', 'exists:packages,id'],
-        ]);
+        $data = $request->validated();
 
         if ($data['discount_type'] === 'percent' && (float) $data['discount_value'] > 100) {
             return response()->json([

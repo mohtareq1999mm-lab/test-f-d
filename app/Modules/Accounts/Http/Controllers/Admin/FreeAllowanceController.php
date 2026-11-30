@@ -3,11 +3,12 @@
 namespace App\Modules\Accounts\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Accounts\Http\Requests\Admin\FreeAllowanceRenewRequest;
+use App\Modules\Accounts\Http\Requests\Admin\FreeAllowanceUpdateRequest;
 use App\Modules\Accounts\Models\FreeGrant;
 use App\Modules\Accounts\Services\FreeAllowanceService;
 use App\Modules\Accounts\Services\FreeGrantService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
  * The free ads, which are not a package: how many there are, how long each
@@ -41,23 +42,9 @@ class FreeAllowanceController extends Controller
         ]);
     }
 
-    public function update(Request $request): JsonResponse
+    public function update(FreeAllowanceUpdateRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'ads_count' => ['sometimes', 'integer', 'min:1', 'max:50'],
-            'duration_days' => ['sometimes', 'integer', 'min:1', 'max:3650'],
-            'renews_monthly' => ['sometimes', 'boolean'],
-            'auto_grant' => ['sometimes', 'boolean'],
-            'home_ads_count' => ['sometimes', 'integer', 'min:0', 'max:50'],
-            'top_of_category' => ['sometimes', 'boolean'],
-            'related_ads' => ['sometimes', 'boolean'],
-            'places' => ['sometimes', 'array'],
-            'places.*.id' => ['required', 'integer', 'exists:free_places,id'],
-            'places.*.max_images' => ['sometimes', 'integer', 'min:0', 'max:50'],
-            'places.*.max_image_kb' => ['sometimes', 'integer', 'min:1', 'max:51200'],
-            'places.*.max_video_files' => ['sometimes', 'integer', 'min:0', 'max:10'],
-            'places.*.max_video_kb' => ['sometimes', 'integer', 'min:1', 'max:512000'],
-        ]);
+        $data = $request->validated();
 
         $this->allowance->update($data, $request->user());
 
@@ -73,11 +60,9 @@ class FreeAllowanceController extends Controller
     /**
      * The renew button: reset the free places of every registered user.
      */
-    public function renew(Request $request): JsonResponse
+    public function renew(FreeAllowanceRenewRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'force' => ['sometimes', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $grant = $this->grants->start($request->user(), (bool) ($data['force'] ?? false));
 

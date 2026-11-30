@@ -3,13 +3,13 @@
 namespace App\Modules\Reviews\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Reviews\Domain\Enums\ReportStatus;
+use App\Modules\Reviews\Http\Requests\Admin\AdminReportHandleRequest;
+use App\Modules\Reviews\Http\Requests\Admin\AdminReportIndexRequest;
+use App\Modules\Reviews\Http\Requests\Admin\AdminReportSuspendRequest;
 use App\Modules\Reviews\Http\Resources\ReportResource;
 use App\Modules\Reviews\Models\Report;
 use App\Modules\Reviews\Services\ReportService;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Validation\Rule;
 
 /**
  * The report queue. An admin reads each report and either closes it or suspends
@@ -19,12 +19,9 @@ class AdminReportController extends Controller
 {
     public function __construct(private readonly ReportService $reports) {}
 
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(AdminReportIndexRequest $request): AnonymousResourceCollection
     {
-        $data = $request->validate([
-            'status' => ['nullable', Rule::enum(ReportStatus::class)],
-            'ad_id' => ['nullable', 'integer'],
-        ]);
+        $data = $request->validated();
 
         $reports = Report::query()
             ->with(['reason', 'ad'])
@@ -36,18 +33,18 @@ class AdminReportController extends Controller
         return ReportResource::collection($reports);
     }
 
-    public function handle(Report $report, Request $request): ReportResource
+    public function handle(Report $report, AdminReportHandleRequest $request): ReportResource
     {
-        $data = $request->validate(['note' => ['nullable', 'string', 'max:1000']]);
+        $data = $request->validated();
 
         $report = $this->reports->handle($report, $request->user(), $data['note'] ?? null);
 
         return new ReportResource($report->load('reason'));
     }
 
-    public function suspend(Report $report, Request $request): ReportResource
+    public function suspend(Report $report, AdminReportSuspendRequest $request): ReportResource
     {
-        $data = $request->validate(['note' => ['nullable', 'string', 'max:1000']]);
+        $data = $request->validated();
 
         $report = $this->reports->suspend($report, $request->user(), $data['note'] ?? null);
 

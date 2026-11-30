@@ -4,6 +4,7 @@ namespace App\Modules\Ads\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Ads\Domain\Enums\AdFunding;
+use App\Modules\Ads\Http\Requests\MyAdMediaLimitsRequest;
 use App\Modules\Ads\Http\Resources\MyAdDetailResource;
 use App\Modules\Ads\Http\Resources\MyAdResource;
 use App\Modules\Ads\Models\Ad;
@@ -57,12 +58,9 @@ class MyAdController extends Controller
      * The media limits a new ad will be checked against, so the form can refuse
      * a file before it is uploaded. The server still enforces them on save.
      */
-    public function mediaLimits(Request $request): JsonResponse
+    public function mediaLimits(MyAdMediaLimitsRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
-            'funding' => ['nullable', Rule::enum(AdFunding::class)],
-        ]);
+        $data = $request->validated();
 
         $category = Category::query()->findOrFail($data['category_id']);
         $limits = $this->limitsFor($request->user(), $category, $data['funding'] ?? null);

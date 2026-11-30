@@ -3,6 +3,7 @@
 namespace App\Modules\Coupons\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Coupons\Http\Requests\Admin\PartnerIndexRequest;
 use App\Modules\Coupons\Http\Resources\PartnerResource;
 use App\Modules\Coupons\Models\Partner;
 use App\Modules\Coupons\Services\CouponReport;
@@ -21,11 +22,9 @@ class PartnerController extends Controller
         private readonly CouponReport $report,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(PartnerIndexRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $partners = Partner::query()
             ->withCount('batches')

@@ -4,14 +4,13 @@ namespace App\Modules\Accounts\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Accounts\Http\Requests\Admin\AssignRolesRequest;
+use App\Modules\Accounts\Http\Requests\Admin\UserIndexRequest;
 use App\Modules\Accounts\Http\Resources\UserResource;
 use App\Modules\Accounts\Services\TokenService;
 use App\Modules\Core\Domain\Enums\UserStatus;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
@@ -25,14 +24,9 @@ class UserController extends Controller
      * The user list the moderation screens need: who is here, in what state,
      * and with which roles.
      */
-    public function index(Request $request): JsonResponse
+    public function index(UserIndexRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'q' => ['sometimes', 'nullable', 'string', 'max:120'],
-            'status' => ['sometimes', 'nullable', Rule::enum(UserStatus::class)],
-            'role' => ['sometimes', 'nullable', 'string', 'max:50'],
-            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
-        ]);
+        $data = $request->validated();
 
         $users = User::query()
             ->with('roles')

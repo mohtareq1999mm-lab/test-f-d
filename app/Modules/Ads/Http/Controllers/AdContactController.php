@@ -3,11 +3,10 @@
 namespace App\Modules\Ads\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Ads\Http\Requests\AdContactStoreRequest;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Models\AdContactEvent;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /**
  * Contact details are for logged-in users only, and only when the advertiser
@@ -28,17 +27,11 @@ class AdContactController extends Controller
         ]);
     }
 
-    public function store(Request $request, Ad $ad): JsonResponse
+    public function store(AdContactStoreRequest $request, Ad $ad): JsonResponse
     {
         abort_unless($ad->isVisible(), 404);
 
-        $data = $request->validate([
-            'type' => ['required', 'string', Rule::in([
-                AdContactEvent::TYPE_REVEAL,
-                AdContactEvent::TYPE_WHATSAPP,
-                AdContactEvent::TYPE_CALL,
-            ])],
-        ]);
+        $data = $request->validated();
 
         AdContactEvent::create([
             'ad_id' => $ad->getKey(),

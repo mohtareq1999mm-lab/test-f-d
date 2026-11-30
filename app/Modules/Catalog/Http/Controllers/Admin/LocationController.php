@@ -3,6 +3,8 @@
 namespace App\Modules\Catalog\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Catalog\Http\Requests\Admin\LocationReorderRequest;
+use App\Modules\Catalog\Http\Requests\Admin\LocationStoreRequest;
 use App\Modules\Catalog\Http\Resources\LocationResource;
 use App\Modules\Catalog\Models\Location;
 use App\Modules\Catalog\Services\LocationService;
@@ -25,16 +27,9 @@ class LocationController extends Controller
         return response()->json(['data' => LocationResource::collection($locations)]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(LocationStoreRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'parent_id' => ['nullable', 'integer', Rule::exists('locations', 'id')],
-            'name' => ['required', 'array'],
-            'name.ar' => ['required', 'string', 'max:120'],
-            'name.en' => ['nullable', 'string', 'max:120'],
-            'slug' => ['required', 'string', 'max:120', 'alpha_dash', Rule::unique('locations', 'slug')],
-            'is_hidden' => ['sometimes', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $location = $this->locations->create($data, $request->user());
 
@@ -64,13 +59,9 @@ class LocationController extends Controller
         return response()->json(['message' => __('admin.location_deleted')]);
     }
 
-    public function reorder(Request $request): JsonResponse
+    public function reorder(LocationReorderRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'parent_id' => ['nullable', 'integer', Rule::exists('locations', 'id')],
-            'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['integer', Rule::exists('locations', 'id')],
-        ]);
+        $data = $request->validated();
 
         $this->locations->reorder($data['parent_id'] ?? null, $data['ids'], $request->user());
 

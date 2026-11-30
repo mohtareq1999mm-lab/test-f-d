@@ -3,12 +3,13 @@
 namespace App\Modules\Content\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Content\Http\Requests\Admin\PagePublishRequest;
+use App\Modules\Content\Http\Requests\Admin\PageStoreRequest;
+use App\Modules\Content\Http\Requests\Admin\PageUpdateRequest;
 use App\Modules\Content\Http\Resources\PageResource;
 use App\Modules\Content\Models\Page;
 use App\Modules\Content\Services\PageService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /**
  * The Admin writes the pages himself. Terms and Privacy keep a version for
@@ -25,44 +26,27 @@ class PageController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(PageStoreRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'slug' => ['required', 'string', 'max:120', 'alpha_dash', Rule::unique('pages', 'slug')],
-            'type' => ['sometimes', Rule::in(Page::TYPES)],
-            'title' => ['required', 'array'],
-            'title.ar' => ['required', 'string', 'max:160'],
-            'title.en' => ['nullable', 'string', 'max:160'],
-            'body' => ['required', 'array'],
-            'body.ar' => ['required', 'string'],
-            'body.en' => ['nullable', 'string'],
-            'is_published' => ['sometimes', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $page = $this->pages->create($data, $request->user());
 
         return response()->json(['data' => new PageResource($page)], 201);
     }
 
-    public function update(Request $request, Page $page): JsonResponse
+    public function update(PageUpdateRequest $request, Page $page): JsonResponse
     {
-        $data = $request->validate([
-            'title' => ['sometimes', 'array'],
-            'title.ar' => ['required_with:title', 'string', 'max:160'],
-            'title.en' => ['nullable', 'string', 'max:160'],
-            'body' => ['sometimes', 'array'],
-            'body.ar' => ['required_with:body', 'string'],
-            'body.en' => ['nullable', 'string'],
-        ]);
+        $data = $request->validated();
 
         $updated = $this->pages->update($page, $data, $request->user());
 
         return response()->json(['data' => new PageResource($updated)]);
     }
 
-    public function publish(Request $request, Page $page): JsonResponse
+    public function publish(PagePublishRequest $request, Page $page): JsonResponse
     {
-        $data = $request->validate(['is_published' => ['required', 'boolean']]);
+        $data = $request->validated();
 
         $updated = $this->pages->publish($page, (bool) $data['is_published'], $request->user());
 
