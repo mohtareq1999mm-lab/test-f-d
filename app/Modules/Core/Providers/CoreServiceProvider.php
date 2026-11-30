@@ -24,6 +24,7 @@ class CoreServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadModuleRoutes(__DIR__.'/../Routes/api.php');
+        $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
         // Laravel only auto-discovers commands under app/Console/Commands, and
         // the deployment check now lives with the settings it checks.
         if ($this->app->runningInConsole()) {

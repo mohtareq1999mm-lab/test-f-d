@@ -29,6 +29,7 @@ class AdsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadModuleRoutes(__DIR__.'/../Routes/api.php');
+        $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
         // The scheduled work that keeps ads honest lives with the module that
         // owns the ads, so it is registered here rather than auto-discovered
         // from app/Console/Commands.
