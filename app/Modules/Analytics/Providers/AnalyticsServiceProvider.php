@@ -2,6 +2,10 @@
 
 namespace App\Modules\Analytics\Providers;
 
+use App\Modules\Analytics\Repositories\Contracts\AdVisitRepository;
+use App\Modules\Analytics\Repositories\Contracts\DashboardRepository;
+use App\Modules\Analytics\Repositories\Eloquent\EloquentAdVisitRepository;
+use App\Modules\Analytics\Repositories\Eloquent\EloquentDashboardRepository;
 use App\Modules\Core\Support\LoadsModuleRoutes;
 use Illuminate\Support\ServiceProvider;
 
@@ -15,7 +19,8 @@ class AnalyticsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        //
+        $this->app->bind(AdVisitRepository::class, EloquentAdVisitRepository::class);
+        $this->app->bind(DashboardRepository::class, EloquentDashboardRepository::class);
     }
 
     public function boot(): void
