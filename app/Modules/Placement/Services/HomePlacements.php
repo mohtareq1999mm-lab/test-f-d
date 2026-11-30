@@ -6,10 +6,11 @@ use App\Modules\Ads\Domain\Enums\AdFunding;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
-use App\Modules\Packages\Domain\Enums\SubscriptionStatus;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Placement\Models\HomePlacement;
+use App\Modules\Placement\Repositories\Contracts\HomePlacementRepository;
+use App\Modules\Placement\Repositories\Contracts\PlacementAdRepository;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -22,19 +23,18 @@ use Illuminate\Validation\ValidationException;
  */
 class HomePlacements
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly PlacementAdRepository $ads,
+        private readonly HomePlacementRepository $repository,
+    ) {}
 
     /**
      * @return Builder<Ad>
      */
     public function eligibleQuery(): Builder
     {
-        return Ad::query()
-            ->visible()
-            ->whereNotNull('subscription_id')
-            ->where('funding_source', AdFunding::Package)
-            ->whereHas('subscription', fn (Builder $query) => $query->where('status', SubscriptionStatus::Active))
-            ->whereHas('subscription.package', fn (Builder $query) => $query->where('home_ads_count', '>', 0));
+        return $this->ads->homeCandidates();
     }
 
     /**
@@ -45,10 +45,7 @@ class HomePlacements
      */
     public function eligible(): Collection
     {
-        return $this->eligibleQuery()
-            ->with(['approvedContent', 'subscription.package'])
-            ->orderByDesc('published_at')
-            ->get()
+        return $this->ads->homeAds()
             ->filter(fn (Ad $ad) => $ad->subscription !== null && $this->hasRoom($ad->subscription))
             ->values();
     }
@@ -61,13 +58,7 @@ class HomePlacements
             return false;
         }
 
-        $used = HomePlacement::query()
-            ->where('subscription_id', $subscription->getKey())
-            ->where('is_override', false)
-            ->where('ends_at', '>', now())
-            ->count();
-
-        return $used < $limit;
+        return $this->repository->countActiveForSubscription((int) $subscription->getKey()) < $limit;
     }
 
     public function place(Ad $ad, CarbonInterface $startsAt, CarbonInterface $endsAt, User $admin, bool $override = false): HomePlacement
@@ -81,7 +72,7 @@ class HomePlacements
 
         if ($override) {
             // An override can promote any ad, but only one a visitor may see.
-            if (! Ad::query()->visible()->whereKey($ad->getKey())->exists()) {
+            if (! $this->ads->isVisible((int) $ad->getKey())) {
                 throw ValidationException::withMessages(['ad_id' => __('home.not_live')]);
             }
         }
@@ -98,7 +89,7 @@ class HomePlacements
             }
         }
 
-        $placement = HomePlacement::query()->create([
+        $placement = $this->repository->create([
             'ad_id' => $ad->getKey(),
             'subscription_id' => $override ? null : $ad->subscription_id,
             'starts_at' => $startsAt,
@@ -173,16 +164,7 @@ class HomePlacements
      */
     public function slider(): Collection
     {
-        return HomePlacement::query()
-            ->running()
-            ->with(['ad.approvedContent', 'ad.location', 'subscription'])
-            // A placement the Admin dragged has a position and comes first in
-            // that order; the rest stay newest first.
-            ->orderByRaw('case when position = 0 then 1 else 0 end')
-            ->orderBy('position')
-            ->orderByDesc('starts_at')
-            ->orderByDesc('id')
-            ->get()
+        return $this->repository->slider()
             ->filter(fn (HomePlacement $placement) => $placement->ad !== null && $placement->isShowing())
             ->values();
     }

@@ -8,9 +8,11 @@ use App\Modules\Placement\Console\SyncCategoryQueue;
 use App\Modules\Placement\Repositories\Contracts\CategoryQueueRepository;
 use App\Modules\Placement\Repositories\Contracts\HomePlacementRepository;
 use App\Modules\Placement\Repositories\Contracts\HomeSectionRepository;
+use App\Modules\Placement\Repositories\Contracts\PlacementAdRepository;
 use App\Modules\Placement\Repositories\Eloquent\EloquentCategoryQueueRepository;
 use App\Modules\Placement\Repositories\Eloquent\EloquentHomePlacementRepository;
 use App\Modules\Placement\Repositories\Eloquent\EloquentHomeSectionRepository;
+use App\Modules\Placement\Repositories\Eloquent\EloquentPlacementAdRepository;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -27,6 +29,7 @@ class PlacementServiceProvider extends ServiceProvider
         $this->app->bind(HomeSectionRepository::class, EloquentHomeSectionRepository::class);
         $this->app->bind(CategoryQueueRepository::class, EloquentCategoryQueueRepository::class);
         $this->app->bind(HomePlacementRepository::class, EloquentHomePlacementRepository::class);
+        $this->app->bind(PlacementAdRepository::class, EloquentPlacementAdRepository::class);
     }
 
     public function boot(): void
