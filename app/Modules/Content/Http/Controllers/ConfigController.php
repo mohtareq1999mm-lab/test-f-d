@@ -19,11 +19,11 @@ class ConfigController extends Controller
         return response()->json([
             'data' => [
                 'terms_version' => $version === null
-                    ? (string) config('ads.terms.current_version')
+                    ? (string) config('accounts.terms.current_version')
                     : (string) $version,
-                'locales' => array_values((array) config('ads.locales', ['ar', 'en'])),
-                'default_locale' => config('ads.default_locale', 'ar'),
-                'currency' => config('ads.currency', 'EGP'),
+                'locales' => array_values((array) config('core.locales', ['ar', 'en'])),
+                'default_locale' => config('core.default_locale', 'ar'),
+                'currency' => config('core.currency', 'EGP'),
             ],
         ]);
     }

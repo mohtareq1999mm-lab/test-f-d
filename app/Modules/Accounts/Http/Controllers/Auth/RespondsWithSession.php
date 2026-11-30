@@ -24,23 +24,23 @@ trait RespondsWithSession
         ], $status);
 
         return $response->withCookie(cookie(
-            name: config('ads.auth.refresh_cookie'),
+            name: config('accounts.auth.refresh_cookie'),
             value: $tokens->refreshToken,
-            minutes: (int) config('ads.auth.refresh_token_ttl_days') * 24 * 60,
-            path: config('ads.auth.refresh_cookie_path'),
-            domain: config('ads.auth.refresh_cookie_domain'),
-            secure: (bool) config('ads.auth.refresh_cookie_secure'),
+            minutes: (int) config('accounts.auth.refresh_token_ttl_days') * 24 * 60,
+            path: config('accounts.auth.refresh_cookie_path'),
+            domain: config('accounts.auth.refresh_cookie_domain'),
+            secure: (bool) config('accounts.auth.refresh_cookie_secure'),
             httpOnly: true,
-            sameSite: config('ads.auth.refresh_cookie_samesite'),
+            sameSite: config('accounts.auth.refresh_cookie_samesite'),
         ));
     }
 
     protected function forgetRefreshCookie(): Cookie
     {
         return cookie()->forget(
-            config('ads.auth.refresh_cookie'),
-            config('ads.auth.refresh_cookie_path'),
-            config('ads.auth.refresh_cookie_domain'),
+            config('accounts.auth.refresh_cookie'),
+            config('accounts.auth.refresh_cookie_path'),
+            config('accounts.auth.refresh_cookie_domain'),
         );
     }
 }

@@ -18,7 +18,7 @@ class CoreServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        //
+        $this->mergeConfigFrom(__DIR__.'/../Config/core.php', 'core');
     }
 
     public function boot(): void

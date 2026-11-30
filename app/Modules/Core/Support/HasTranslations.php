@@ -26,7 +26,7 @@ trait HasTranslations
         $value = $values[$locale] ?? null;
 
         if (blank($value)) {
-            $value = $values[config('ads.fallback_locale')] ?? null;
+            $value = $values[config('core.fallback_locale')] ?? null;
         }
 
         return $value === null ? null : (string) $value;

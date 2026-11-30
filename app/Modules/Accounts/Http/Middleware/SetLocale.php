@@ -22,7 +22,7 @@ class SetLocale
 
     private function resolve(Request $request): string
     {
-        $supported = config('ads.locales');
+        $supported = config('core.locales');
 
         foreach (explode(',', (string) $request->header('Accept-Language')) as $header) {
             $candidate = substr(trim(explode(';', $header)[0]), 0, 2);
@@ -32,6 +32,6 @@ class SetLocale
             }
         }
 
-        return config('ads.default_locale');
+        return config('core.default_locale');
     }
 }

@@ -25,7 +25,7 @@ class VerifyEmailRequest extends FormRequest
     {
         return [
             'email' => ['required', 'string', 'email'],
-            'code' => ['required', 'string', 'digits:'.config('ads.codes.length')],
+            'code' => ['required', 'string', 'digits:'.config('accounts.codes.length')],
         ];
     }
 }

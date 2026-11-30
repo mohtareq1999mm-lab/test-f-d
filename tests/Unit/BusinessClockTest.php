@@ -4,7 +4,7 @@ use App\Modules\Core\Support\BusinessClock;
 use Carbon\CarbonImmutable;
 
 beforeEach(function () {
-    config()->set('ads.timezone', 'Africa/Cairo');
+    config()->set('core.timezone', 'Africa/Cairo');
 });
 
 it('turns a business wall clock time into UTC', function () {

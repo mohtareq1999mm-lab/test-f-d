@@ -40,7 +40,7 @@ class VerificationCodeService
                 'user_id' => $user->id,
                 'purpose' => $purpose,
                 'code_hash' => Hash::make($code),
-                'expires_at' => now()->addMinutes((int) config('ads.codes.ttl_minutes')),
+                'expires_at' => now()->addMinutes((int) config('accounts.codes.ttl_minutes')),
                 'sent_at' => now(),
                 'ip' => $ip,
             ]);
@@ -64,7 +64,7 @@ class VerificationCodeService
             throw new InvalidCodeException;
         }
 
-        if ($record->attempts >= (int) config('ads.codes.max_attempts')) {
+        if ($record->attempts >= (int) config('accounts.codes.max_attempts')) {
             throw new CodeLockedException;
         }
 
@@ -91,13 +91,13 @@ class VerificationCodeService
 
         $lastMinute = (clone $sent)->where('sent_at', '>=', now()->subMinute())->count();
 
-        if ($lastMinute >= (int) config('ads.codes.resend_per_minute')) {
+        if ($lastMinute >= (int) config('accounts.codes.resend_per_minute')) {
             throw new TooManyCodeRequestsException;
         }
 
         $lastHour = (clone $sent)->where('sent_at', '>=', now()->subHour())->count();
 
-        if ($lastHour >= (int) config('ads.codes.resend_per_hour')) {
+        if ($lastHour >= (int) config('accounts.codes.resend_per_hour')) {
             throw new TooManyCodeRequestsException;
         }
     }
@@ -112,7 +112,7 @@ class VerificationCodeService
 
     private function generateCode(): string
     {
-        $length = (int) config('ads.codes.length');
+        $length = (int) config('accounts.codes.length');
 
         return str_pad((string) random_int(0, (10 ** $length) - 1), $length, '0', STR_PAD_LEFT);
     }

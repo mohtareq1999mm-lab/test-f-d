@@ -79,7 +79,7 @@ class TokenService
     {
         $accessToken = (string) auth('api')->login($user);
         $plain = Str::random(64);
-        $expiresAt = now()->addDays((int) config('ads.auth.refresh_token_ttl_days'));
+        $expiresAt = now()->addDays((int) config('accounts.auth.refresh_token_ttl_days'));
 
         RefreshToken::create([
             'user_id' => $user->id,
@@ -92,7 +92,7 @@ class TokenService
 
         return new SessionTokens(
             accessToken: $accessToken,
-            expiresInSeconds: (int) config('ads.auth.access_token_ttl_minutes') * 60,
+            expiresInSeconds: (int) config('accounts.auth.access_token_ttl_minutes') * 60,
             refreshToken: $plain,
             refreshExpiresAt: $expiresAt,
         );

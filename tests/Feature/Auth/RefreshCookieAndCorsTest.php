@@ -6,7 +6,7 @@ use Symfony\Component\HttpFoundation\Cookie;
 function refreshCookie($response): Cookie
 {
     foreach ($response->headers->getCookies() as $cookie) {
-        if ($cookie->getName() === config('ads.auth.refresh_cookie')) {
+        if ($cookie->getName() === config('accounts.auth.refresh_cookie')) {
             return $cookie;
         }
     }
@@ -34,8 +34,8 @@ it('keeps the refresh token in an HttpOnly cookie scoped to the auth routes', fu
 
 it('shares the cookie with the parent domain over HTTPS in production', function () {
     config([
-        'ads.auth.refresh_cookie_domain' => '.site.com',
-        'ads.auth.refresh_cookie_secure' => true,
+        'accounts.auth.refresh_cookie_domain' => '.site.com',
+        'accounts.auth.refresh_cookie_secure' => true,
     ]);
 
     $user = User::factory()->create(['password' => 'password123']);

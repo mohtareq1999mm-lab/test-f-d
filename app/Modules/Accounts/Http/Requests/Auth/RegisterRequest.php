@@ -44,7 +44,7 @@ class RegisterRequest extends FormRequest
         $version = app(PageService::class)->currentVersion('terms');
 
         return $version === null
-            ? (string) config('ads.terms.current_version')
+            ? (string) config('accounts.terms.current_version')
             : (string) $version;
     }
 }

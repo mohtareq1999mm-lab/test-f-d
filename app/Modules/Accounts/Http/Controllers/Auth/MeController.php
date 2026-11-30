@@ -35,7 +35,7 @@ class MeController extends Controller
     public function updateLocale(Request $request): JsonResponse
     {
         $request->validate([
-            'locale' => ['required', 'string', Rule::in(config('ads.locales'))],
+            'locale' => ['required', 'string', Rule::in(config('core.locales'))],
         ]);
 
         $user = $request->user();

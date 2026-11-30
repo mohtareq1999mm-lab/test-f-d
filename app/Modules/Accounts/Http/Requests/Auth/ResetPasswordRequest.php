@@ -26,7 +26,7 @@ class ResetPasswordRequest extends FormRequest
     {
         return [
             'email' => ['required', 'string', 'email'],
-            'code' => ['required', 'string', 'digits:'.config('ads.codes.length')],
+            'code' => ['required', 'string', 'digits:'.config('accounts.codes.length')],
             'password' => ['required', 'string', Password::min(8)->letters()->numbers()],
         ];
     }
