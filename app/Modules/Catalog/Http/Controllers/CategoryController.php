@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Http\Resources\CategoryFieldResource;
 use App\Modules\Catalog\Http\Resources\CategoryResource;
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Repositories\Contracts\CategoryRepository;
 use App\Modules\Catalog\Support\CategoryFieldResolver;
 use Illuminate\Http\JsonResponse;
 
@@ -15,16 +16,14 @@ use Illuminate\Http\JsonResponse;
  */
 class CategoryController extends Controller
 {
-    public function __construct(private readonly CategoryFieldResolver $fields) {}
+    public function __construct(
+        private readonly CategoryFieldResolver $fields,
+        private readonly CategoryRepository $repository,
+    ) {}
 
     public function index(): JsonResponse
     {
-        $categories = Category::query()
-            ->visible()
-            ->whereNull('parent_id')
-            ->with('visibleChildren')
-            ->orderBy('position')
-            ->get();
+        $categories = $this->repository->visibleTree();
 
         return response()->json(['data' => CategoryResource::collection($categories)]);
     }

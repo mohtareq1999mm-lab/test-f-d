@@ -6,6 +6,7 @@ use App\Modules\Catalog\Actions\CreateLocation;
 use App\Modules\Catalog\Actions\DeleteLocation;
 use App\Modules\Catalog\Actions\ReorderLocations;
 use App\Modules\Catalog\Models\Location;
+use App\Modules\Catalog\Repositories\Contracts\LocationRepository;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Validation\ValidationException;
@@ -21,6 +22,7 @@ class LocationService
         private readonly CreateLocation $createLocation,
         private readonly DeleteLocation $deleteLocation,
         private readonly ReorderLocations $reorderLocations,
+        private readonly LocationRepository $locations,
     ) {}
 
     /**
@@ -52,9 +54,7 @@ class LocationService
 
             if ($parentId !== $location->parent_id) {
                 $attributes['parent_id'] = $parentId;
-                $attributes['position'] = (int) Location::query()
-                    ->where('parent_id', $parentId)
-                    ->max('position') + 1;
+                $attributes['position'] = $this->locations->nextPosition($parentId);
             }
         }
 
@@ -98,7 +98,7 @@ class LocationService
             ]);
         }
 
-        Location::query()->findOrFail($parentId);
+        $this->locations->findOrFail($parentId);
 
         return $parentId;
     }

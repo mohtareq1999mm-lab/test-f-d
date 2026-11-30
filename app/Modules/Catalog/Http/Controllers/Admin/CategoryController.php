@@ -7,6 +7,7 @@ use App\Modules\Catalog\Http\Requests\Admin\CategoryReorderRequest;
 use App\Modules\Catalog\Http\Requests\Admin\CategoryStoreRequest;
 use App\Modules\Catalog\Http\Resources\CategoryResource;
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Repositories\Contracts\CategoryRepository;
 use App\Modules\Catalog\Services\CategoryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,15 +15,14 @@ use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
-    public function __construct(private readonly CategoryService $categories) {}
+    public function __construct(
+        private readonly CategoryService $categories,
+        private readonly CategoryRepository $repository,
+    ) {}
 
     public function index(): JsonResponse
     {
-        $categories = Category::query()
-            ->whereNull('parent_id')
-            ->with('childrenRecursive')
-            ->orderBy('position')
-            ->get();
+        $categories = $this->repository->adminTree();
 
         return response()->json(['data' => CategoryResource::collection($categories)]);
     }
