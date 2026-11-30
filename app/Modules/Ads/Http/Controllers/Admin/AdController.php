@@ -3,7 +3,9 @@
 namespace App\Modules\Ads\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Ads\Domain\Enums\AdStatus;
+use App\Modules\Ads\Http\Requests\Admin\AdIndexRequest;
+use App\Modules\Ads\Http\Requests\Admin\AdRejectRequest;
+use App\Modules\Ads\Http\Requests\Admin\AdSuspendRequest;
 use App\Modules\Ads\Http\Resources\AdminAdResource;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Repositories\Contracts\AdRepository;
@@ -25,15 +27,9 @@ class AdController extends Controller
         private readonly AdRepository $repository,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(AdIndexRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'status' => ['sometimes', 'string', Rule::in([...array_column(AdStatus::cases(), 'value'), 'all'])],
-            'pending_edits' => ['sometimes', 'boolean'],
-            'category_id' => ['sometimes', 'integer', 'exists:categories,id'],
-            'q' => ['sometimes', 'string', 'max:120'],
-            'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
-        ]);
+        $data = $request->validated();
 
         $categoryIds = null;
 
@@ -73,11 +69,9 @@ class AdController extends Controller
         ]);
     }
 
-    public function reject(Request $request, Ad $ad): JsonResponse
+    public function reject(AdRejectRequest $request, Ad $ad): JsonResponse
     {
-        $data = $request->validate([
-            'reason' => ['required', 'string', 'max:500'],
-        ]);
+        $data = $request->validated();
 
         $rejected = $this->ads->reject($ad, $request->user(), $data['reason']);
 
@@ -101,11 +95,9 @@ class AdController extends Controller
         ]);
     }
 
-    public function suspend(Request $request, Ad $ad): JsonResponse
+    public function suspend(AdSuspendRequest $request, Ad $ad): JsonResponse
     {
-        $data = $request->validate([
-            'reason' => ['required', 'string', 'max:500'],
-        ]);
+        $data = $request->validated();
 
         $suspended = $this->ads->suspend($ad, $data['reason'], $request->user());
 

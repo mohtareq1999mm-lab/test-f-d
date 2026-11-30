@@ -5,11 +5,12 @@ namespace App\Modules\Placement\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Placement\Http\Requests\Admin\QueuePinRequest;
+use App\Modules\Placement\Http\Requests\Admin\QueueUpdateRequest;
 use App\Modules\Placement\Http\Resources\QueueEntryResource;
 use App\Modules\Placement\Models\AdQueueEntry;
 use App\Modules\Placement\Services\CategoryQueue;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
  * The Admin's control of a category's paid queue: what is in it, in which order,
@@ -27,12 +28,9 @@ class QueueController extends Controller
         ]);
     }
 
-    public function update(Request $request, AdQueueEntry $entry): JsonResponse
+    public function update(QueueUpdateRequest $request, AdQueueEntry $entry): JsonResponse
     {
-        $data = $request->validate([
-            'position' => ['sometimes', 'integer', 'min:1'],
-            'hold_hours' => ['sometimes', 'integer', 'min:1', 'max:720'],
-        ]);
+        $data = $request->validated();
 
         if (array_key_exists('position', $data)) {
             $entry = $this->queue->move($entry, (int) $data['position']);
@@ -48,9 +46,9 @@ class QueueController extends Controller
         ]);
     }
 
-    public function pin(Request $request, Ad $ad): JsonResponse
+    public function pin(QueuePinRequest $request, Ad $ad): JsonResponse
     {
-        $data = $request->validate(['pinned' => ['required', 'boolean']]);
+        $data = $request->validated();
 
         $pinned = $this->queue->pin($ad, (bool) $data['pinned'], $request->user());
 

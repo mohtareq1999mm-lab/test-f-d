@@ -4,12 +4,12 @@ namespace App\Modules\Reviews\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Ads\Models\Ad;
+use App\Modules\Reviews\Http\Requests\ReportStoreRequest;
 use App\Modules\Reviews\Http\Resources\ReportReasonResource;
 use App\Modules\Reviews\Http\Resources\ReportResource;
 use App\Modules\Reviews\Models\ReportReason;
 use App\Modules\Reviews\Services\ReportService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
@@ -30,12 +30,9 @@ class ReportController extends Controller
         );
     }
 
-    public function store(Ad $ad, Request $request): JsonResponse
+    public function store(Ad $ad, ReportStoreRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'report_reason_id' => ['nullable', 'integer', 'exists:report_reasons,id'],
-            'note' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $data = $request->validated();
 
         $report = $this->reports->report($ad, $request->user(), $data);
 

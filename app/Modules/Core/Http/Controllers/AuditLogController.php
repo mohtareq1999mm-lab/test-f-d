@@ -3,24 +3,17 @@
 namespace App\Modules\Core\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Http\Requests\AuditLogIndexRequest;
 use App\Modules\Core\Http\Resources\AuditLogResource;
 use App\Modules\Core\Models\AuditLog;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 class AuditLogController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(AuditLogIndexRequest $request): JsonResponse
     {
-        $request->validate([
-            'action' => ['sometimes', 'string', 'max:100'],
-            'actor_id' => ['sometimes', 'integer'],
-            'target_type' => ['sometimes', 'string', 'max:100'],
-            'from' => ['sometimes', 'date'],
-            'to' => ['sometimes', 'date'],
-            'per_page' => ['sometimes', 'integer', 'min:1', 'max:200'],
-        ]);
+        $request->validated();
 
         $logs = AuditLog::query()
             ->when($request->query('action'), fn ($query, $action) => $query->where('action', $action))

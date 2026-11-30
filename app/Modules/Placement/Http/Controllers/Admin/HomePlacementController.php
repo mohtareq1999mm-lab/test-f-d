@@ -5,6 +5,8 @@ namespace App\Modules\Placement\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Modules\Ads\Http\Resources\AdCardResource;
 use App\Modules\Ads\Models\Ad;
+use App\Modules\Placement\Http\Requests\Admin\HomePlacementStoreRequest;
+use App\Modules\Placement\Http\Requests\Admin\HomePlacementUpdateRequest;
 use App\Modules\Placement\Http\Resources\HomePlacementResource;
 use App\Modules\Placement\Models\HomePlacement;
 use App\Modules\Placement\Services\HomePlacements;
@@ -45,14 +47,9 @@ class HomePlacementController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(HomePlacementStoreRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'ad_id' => ['required', 'integer', 'exists:ads,id'],
-            'starts_at' => ['required', 'date'],
-            'ends_at' => ['required', 'date', 'after:starts_at'],
-            'is_override' => ['sometimes', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $ad = Ad::query()->findOrFail($data['ad_id']);
 
@@ -70,13 +67,9 @@ class HomePlacementController extends Controller
         ], 201);
     }
 
-    public function update(Request $request, HomePlacement $placement): JsonResponse
+    public function update(HomePlacementUpdateRequest $request, HomePlacement $placement): JsonResponse
     {
-        $data = $request->validate([
-            'starts_at' => ['sometimes', 'date'],
-            'ends_at' => ['sometimes', 'date'],
-            'position' => ['sometimes', 'integer', 'min:0'],
-        ]);
+        $data = $request->validated();
 
         foreach (['starts_at', 'ends_at'] as $field) {
             if (array_key_exists($field, $data)) {

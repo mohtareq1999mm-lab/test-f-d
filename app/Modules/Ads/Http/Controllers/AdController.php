@@ -3,6 +3,7 @@
 namespace App\Modules\Ads\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Ads\Http\Requests\AdIndexRequest;
 use App\Modules\Ads\Http\Resources\AdResource;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Repositories\Contracts\AdRepository;
@@ -24,16 +25,9 @@ class AdController extends Controller
         private readonly AdRepository $ads,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(AdIndexRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'q' => ['nullable', 'string', 'max:120'],
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'location_id' => ['nullable', 'integer', 'exists:locations,id'],
-            'filters' => ['nullable', 'array'],
-            'sort' => ['nullable', 'string', 'in:'.implode(',', AdSearchService::SORTS)],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
-        ]);
+        $data = $request->validated();
 
         $ads = $this->search->paginate($data);
 

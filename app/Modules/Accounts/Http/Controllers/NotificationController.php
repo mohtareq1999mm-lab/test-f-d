@@ -3,6 +3,7 @@
 namespace App\Modules\Accounts\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Accounts\Http\Requests\NotificationIndexRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -12,13 +13,11 @@ use Illuminate\Http\Request;
  */
 class NotificationController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(NotificationIndexRequest $request): JsonResponse
     {
         $user = $request->user();
 
-        $data = $request->validate([
-            'unread' => ['sometimes', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         // The bell asks for the unread ones; the inbox shows everything.
         $page = $user->notifications()

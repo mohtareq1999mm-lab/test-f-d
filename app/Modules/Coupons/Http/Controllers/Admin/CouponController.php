@@ -3,12 +3,12 @@
 namespace App\Modules\Coupons\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Coupons\Http\Requests\Admin\CouponIndexRequest;
 use App\Modules\Coupons\Http\Resources\CouponResource;
 use App\Modules\Coupons\Models\Coupon;
 use App\Modules\Coupons\Repositories\Contracts\CouponRepository;
 use App\Modules\Coupons\Services\CouponReport;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
  * The dashboard: every code with its state, filtered by partner, batch or
@@ -21,13 +21,9 @@ class CouponController extends Controller
         private readonly CouponRepository $coupons,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(CouponIndexRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'partner_id' => ['nullable', 'integer', 'exists:partners,id'],
-            'batch_id' => ['nullable', 'integer', 'exists:coupon_batches,id'],
-            'status' => ['nullable', 'string', 'in:unused,reserved,used,expired,all'],
-        ]);
+        $data = $request->validated();
 
         $status = $data['status'] ?? 'all';
 

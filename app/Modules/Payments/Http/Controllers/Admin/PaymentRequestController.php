@@ -4,6 +4,8 @@ namespace App\Modules\Payments\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Ads\Support\MediaResponse;
+use App\Modules\Payments\Http\Requests\Admin\PaymentRequestIndexRequest;
+use App\Modules\Payments\Http\Requests\Admin\PaymentRequestRejectRequest;
 use App\Modules\Payments\Http\Resources\PaymentRequestResource;
 use App\Modules\Payments\Models\PaymentRequest;
 use App\Modules\Payments\Repositories\Contracts\PaymentRequestRepository;
@@ -23,16 +25,9 @@ class PaymentRequestController extends Controller
         private readonly PaymentRequestRepository $repository,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(PaymentRequestIndexRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'status' => ['nullable', 'string', 'in:pending,approved,rejected,all'],
-            'package_id' => ['nullable', 'integer', 'exists:packages,id'],
-            'payment_method_id' => ['nullable', 'integer', 'exists:payment_methods,id'],
-            'user_id' => ['nullable', 'integer', 'exists:users,id'],
-            'from' => ['nullable', 'date'],
-            'to' => ['nullable', 'date'],
-        ]);
+        $data = $request->validated();
 
         $requests = $this->repository->paginateForAdmin($data);
 
@@ -57,11 +52,9 @@ class PaymentRequestController extends Controller
         ]);
     }
 
-    public function reject(Request $request, PaymentRequest $paymentRequest): JsonResponse
+    public function reject(PaymentRequestRejectRequest $request, PaymentRequest $paymentRequest): JsonResponse
     {
-        $data = $request->validate([
-            'reason' => ['required', 'string', 'max:1000'],
-        ]);
+        $data = $request->validated();
 
         $rejected = $this->requests->reject($paymentRequest, $request->user(), $data['reason']);
 
