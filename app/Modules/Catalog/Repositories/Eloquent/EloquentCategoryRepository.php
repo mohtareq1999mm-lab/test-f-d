@@ -27,6 +27,17 @@ class EloquentCategoryRepository implements CategoryRepository
             ->get();
     }
 
+    public function forHome(array $ids): Collection
+    {
+        return Category::query()
+            ->visible()
+            ->when($ids !== [], fn ($query) => $query->whereIn('id', $ids))
+            ->when($ids === [], fn ($query) => $query->whereNull('parent_id'))
+            ->orderBy('position')
+            ->with('visibleChildren')
+            ->get();
+    }
+
     public function findOrFail(int|string $id): Category
     {
         return Category::query()->findOrFail($id);

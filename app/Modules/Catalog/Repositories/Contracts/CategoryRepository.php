@@ -21,6 +21,15 @@ interface CategoryRepository
      */
     public function visibleTree(): Collection;
 
+    /**
+     * The categories a home page section shows: the ones it names, or the top
+     * level when it names none, with the children a visitor may see.
+     *
+     * @param  array<int, int|string>  $ids
+     * @return Collection<int, Category>
+     */
+    public function forHome(array $ids): Collection;
+
     public function findOrFail(int|string $id): Category;
 
     /**

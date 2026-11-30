@@ -13,6 +13,15 @@ class EloquentHomeSectionRepository implements HomeSectionRepository
         return HomeSection::query()->orderBy('position')->orderBy('id')->get();
     }
 
+    public function visibleNow(): Collection
+    {
+        return HomeSection::query()
+            ->visibleNow()
+            ->orderBy('position')
+            ->orderBy('id')
+            ->get();
+    }
+
     public function create(array $attributes): HomeSection
     {
         return HomeSection::query()->create($attributes);
