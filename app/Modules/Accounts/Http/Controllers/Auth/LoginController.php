@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Modules\Accounts\Domain\Exceptions\Auth\AccountNotActiveException;
 use App\Modules\Accounts\Domain\Exceptions\Auth\InvalidCredentialsException;
 use App\Modules\Accounts\Http\Requests\Auth\LoginRequest;
+use App\Modules\Accounts\Repositories\Contracts\UserRepository;
 use App\Modules\Accounts\Services\TokenService;
 use App\Modules\Core\Domain\Enums\UserStatus;
-use App\Modules\Core\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 
@@ -16,15 +16,16 @@ class LoginController extends Controller
 {
     use RespondsWithSession;
 
-    public function __construct(private readonly TokenService $tokens) {}
+    public function __construct(
+        private readonly TokenService $tokens,
+        private readonly UserRepository $users,
+    ) {}
 
     public function store(LoginRequest $request): JsonResponse
     {
         $identifier = $request->string('identifier')->toString();
 
-        $user = User::query()
-            ->where(filter_var($identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'mobile', $identifier)
-            ->first();
+        $user = $this->users->findByColumn(filter_var($identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'mobile', $identifier);
 
         $password = $request->string('password')->toString();
 

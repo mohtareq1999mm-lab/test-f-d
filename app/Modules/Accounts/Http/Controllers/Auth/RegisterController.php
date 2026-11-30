@@ -8,6 +8,7 @@ use App\Modules\Accounts\Http\Requests\Auth\ResendVerificationCodeRequest;
 use App\Modules\Accounts\Http\Requests\Auth\VerifyEmailRequest;
 use App\Modules\Accounts\Http\Resources\UserResource;
 use App\Modules\Accounts\Jobs\GrantFreeOnRegistration;
+use App\Modules\Accounts\Repositories\Contracts\UserRepository;
 use App\Modules\Accounts\Services\VerificationCodeService;
 use App\Modules\Core\Domain\Enums\UserStatus;
 use App\Modules\Core\Domain\Enums\VerificationPurpose;
@@ -18,11 +19,14 @@ use Illuminate\Validation\ValidationException;
 
 class RegisterController extends Controller
 {
-    public function __construct(private readonly VerificationCodeService $codes) {}
+    public function __construct(
+        private readonly VerificationCodeService $codes,
+        private readonly UserRepository $users,
+    ) {}
 
     public function store(RegisterRequest $request): JsonResponse
     {
-        $user = DB::transaction(fn (): User => User::create([
+        $user = DB::transaction(fn (): User => $this->users->create([
             'email' => $request->string('email')->toString(),
             'mobile' => $request->string('mobile')->toString(),
             'password' => $request->string('password')->toString(),
@@ -73,7 +77,7 @@ class RegisterController extends Controller
 
     private function pendingUser(string $email): User
     {
-        $user = User::query()->where('email', $email)->first();
+        $user = $this->users->findByEmail($email);
 
         if ($user === null) {
             throw ValidationException::withMessages(['email' => __('auth.account_not_found')]);
