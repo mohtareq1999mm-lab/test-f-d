@@ -21,6 +21,7 @@ class CouponsServiceProvider extends ServiceProvider
         $this->app->bind(Contracts\CouponRepository::class, Eloquent\EloquentCouponRepository::class);
         $this->app->bind(Contracts\CouponBatchRepository::class, Eloquent\EloquentCouponBatchRepository::class);
         $this->app->bind(Contracts\CouponUsageRepository::class, Eloquent\EloquentCouponUsageRepository::class);
+        $this->app->bind(Contracts\PartnerRepository::class, Eloquent\EloquentPartnerRepository::class);
     }
 
     public function boot(): void
