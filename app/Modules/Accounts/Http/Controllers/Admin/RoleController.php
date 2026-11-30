@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Accounts\Http\Requests\Admin\StoreRoleRequest;
 use App\Modules\Accounts\Http\Requests\Admin\UpdateRoleRequest;
 use App\Modules\Accounts\Http\Resources\RoleResource;
+use App\Modules\Accounts\Repositories\Contracts\RoleRepository;
 use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,19 +15,22 @@ use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly RoleRepository $roles,
+    ) {}
 
     public function index(): JsonResponse
     {
-        $roles = Role::query()->with('permissions')->withCount('users')->orderBy('name')->get();
-
-        return response()->json(['data' => RoleResource::collection($roles)]);
+        return response()->json(['data' => RoleResource::collection($this->roles->allWithPermissions())]);
     }
 
     public function store(StoreRoleRequest $request): JsonResponse
     {
-        $role = Role::create(['name' => $request->string('name')->toString(), 'guard_name' => 'api']);
-        $role->syncPermissions($request->input('permissions'));
+        $role = $this->roles->create(
+            $request->string('name')->toString(),
+            $request->input('permissions', []),
+        );
 
         $this->audit->record('role.created', $role, [], [
             'name' => $role->name,
@@ -43,15 +47,11 @@ class RoleController extends Controller
             'permissions' => $role->permissions->pluck('name')->all(),
         ];
 
-        if ($request->has('name')) {
-            $role->update(['name' => $request->string('name')->toString()]);
-        }
-
-        if ($request->has('permissions')) {
-            $role->syncPermissions($request->input('permissions'));
-        }
-
-        $role->load('permissions');
+        $role = $this->roles->update(
+            $role,
+            $request->has('name') ? $request->string('name')->toString() : null,
+            $request->has('permissions') ? $request->input('permissions') : null,
+        );
 
         $this->audit->record('role.updated', $role, $old, [
             'name' => $role->name,
@@ -72,7 +72,7 @@ class RoleController extends Controller
             'permissions' => $role->permissions->pluck('name')->all(),
         ], []);
 
-        $role->delete();
+        $this->roles->delete($role);
 
         return response()->json(['message' => __('admin.role_deleted')]);
     }
