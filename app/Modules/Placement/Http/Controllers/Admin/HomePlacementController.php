@@ -9,6 +9,7 @@ use App\Modules\Placement\Http\Requests\Admin\HomePlacementStoreRequest;
 use App\Modules\Placement\Http\Requests\Admin\HomePlacementUpdateRequest;
 use App\Modules\Placement\Http\Resources\HomePlacementResource;
 use App\Modules\Placement\Models\HomePlacement;
+use App\Modules\Placement\Repositories\Contracts\HomePlacementRepository;
 use App\Modules\Placement\Services\HomePlacements;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,17 +21,14 @@ use Illuminate\Support\Carbon;
  */
 class HomePlacementController extends Controller
 {
-    public function __construct(private readonly HomePlacements $placements) {}
+    public function __construct(
+        private readonly HomePlacements $placements,
+        private readonly HomePlacementRepository $repository,
+    ) {}
 
     public function index(): JsonResponse
     {
-        $placements = HomePlacement::query()
-            ->with(['ad.approvedContent', 'subscription'])
-            ->orderBy('position')
-            ->orderByDesc('starts_at')
-            ->get();
-
-        return response()->json(['data' => HomePlacementResource::collection($placements)]);
+        return response()->json(['data' => HomePlacementResource::collection($this->repository->orderedWithAd())]);
     }
 
     /**

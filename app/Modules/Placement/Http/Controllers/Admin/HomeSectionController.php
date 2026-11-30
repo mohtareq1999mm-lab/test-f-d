@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Placement\Http\Resources\HomeSectionResource;
 use App\Modules\Placement\Models\HomeSection;
+use App\Modules\Placement\Repositories\Contracts\HomeSectionRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -16,22 +17,23 @@ use Illuminate\Validation\Rule;
  */
 class HomeSectionController extends Controller
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly HomeSectionRepository $sections,
+    ) {}
 
     public function index(): JsonResponse
     {
-        $sections = HomeSection::query()->orderBy('position')->orderBy('id')->get();
-
-        return response()->json(['data' => HomeSectionResource::collection($sections)]);
+        return response()->json(['data' => HomeSectionResource::collection($this->sections->ordered())]);
     }
 
     public function store(Request $request): JsonResponse
     {
         $data = $this->validated($request);
 
-        $section = HomeSection::query()->create([
+        $section = $this->sections->create([
             'type' => $data['type'],
-            'position' => (int) HomeSection::query()->max('position') + 1,
+            'position' => $this->sections->nextPosition(),
             'is_visible' => (bool) ($data['is_visible'] ?? true),
             'visible_from' => $data['visible_from'] ?? null,
             'visible_until' => $data['visible_until'] ?? null,
@@ -88,16 +90,14 @@ class HomeSectionController extends Controller
             'ids.*' => ['integer', Rule::exists('home_sections', 'id')],
         ]);
 
-        $old = HomeSection::query()->orderBy('position')->pluck('position', 'id')->all();
+        $old = $this->sections->positions();
 
-        foreach ($data['ids'] as $index => $id) {
-            HomeSection::query()->whereKey($id)->update(['position' => $index + 1]);
-        }
+        $this->sections->moveTo($data['ids']);
 
         $this->audit->record('home.sections_reordered', 'home_sections', $old, ['ids' => $data['ids']], $request->user());
 
         return response()->json([
-            'data' => HomeSectionResource::collection(HomeSection::query()->orderBy('position')->get()),
+            'data' => HomeSectionResource::collection($this->sections->ordered()),
         ]);
     }
 
