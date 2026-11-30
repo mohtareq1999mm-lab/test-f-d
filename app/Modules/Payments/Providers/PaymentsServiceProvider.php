@@ -27,5 +27,6 @@ class PaymentsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadModuleRoutes(__DIR__.'/../Routes/api.php');
+        $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
     }
 }
