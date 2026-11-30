@@ -3,19 +3,20 @@
 namespace App\Modules\Packages\Services;
 
 use App\Modules\Ads\Domain\Enums\AdFunding;
-use App\Modules\Ads\Domain\Enums\AdStatus;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use App\Modules\Core\Support\BusinessClock;
+use App\Modules\Packages\Actions\ActivateSubscription;
+use App\Modules\Packages\Actions\EndSubscription;
+use App\Modules\Packages\Actions\PeriodEnd;
 use App\Modules\Packages\Domain\Enums\SubscriptionSource;
 use App\Modules\Packages\Domain\Enums\SubscriptionStatus;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Models\PackageSlot;
 use App\Modules\Packages\Models\Subscription;
 use App\Modules\Packages\Repositories\Contracts\SubscriptionRepository;
-use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -37,6 +38,9 @@ class SubscriptionService
         private readonly AuditLogger $audit,
         private readonly BusinessClock $clock,
         private readonly SubscriptionRepository $repository,
+        private readonly PeriodEnd $periodEnd,
+        private readonly ActivateSubscription $activateSubscription,
+        private readonly EndSubscription $endSubscription,
     ) {}
 
     /**
@@ -87,24 +91,7 @@ class SubscriptionService
      */
     public function start(Subscription $subscription): Subscription
     {
-        if ($subscription->status !== SubscriptionStatus::Approved) {
-            return $subscription;
-        }
-
-        $startsAt = $this->clock->now();
-
-        $subscription->forceFill([
-            'status' => SubscriptionStatus::Active,
-            'starts_at' => $startsAt,
-            'ends_at' => $this->periodEnd($subscription->package, $startsAt),
-        ])->save();
-
-        $this->audit->record('subscription.started', $subscription, ['status' => SubscriptionStatus::Approved->value], [
-            'status' => SubscriptionStatus::Active->value,
-            'ends_at' => $subscription->ends_at?->toIso8601String(),
-        ]);
-
-        return $subscription->refresh();
+        return $this->activateSubscription->execute($subscription);
     }
 
     /**
@@ -113,30 +100,7 @@ class SubscriptionService
      */
     public function end(Subscription $subscription): bool
     {
-        if ($subscription->status === SubscriptionStatus::Ended) {
-            return false;
-        }
-
-        return DB::transaction(function () use ($subscription) {
-            $old = ['status' => $subscription->status->value];
-
-            $subscription->forceFill([
-                'status' => SubscriptionStatus::Ended,
-                'ended_at' => now(),
-            ])->save();
-
-            // Every ad under it stops at once; a paused or pending one too, so
-            // nothing comes back after the period ended.
-            $subscription->ads()->whereIn('status', [
-                AdStatus::Live, AdStatus::Paused, AdStatus::Pending,
-            ])->update(['status' => AdStatus::Expired]);
-
-            $this->audit->record('subscription.ended', $subscription, $old, [
-                'status' => SubscriptionStatus::Ended->value,
-            ]);
-
-            return true;
-        });
+        return $this->endSubscription->execute($subscription);
     }
 
     /**
@@ -191,16 +155,7 @@ class SubscriptionService
      */
     public function periodEnd(Package $package, ?CarbonInterface $start): ?CarbonInterface
     {
-        if ($start === null) {
-            return null;
-        }
-
-        $date = $this->clock->businessDate($start);
-
-        return CarbonImmutable::parse($date, $this->clock->timezone())
-            ->addDays($package->period_days)
-            ->setTime(23, 59, 59)
-            ->setTimezone('UTC');
+        return $this->periodEnd->execute($package, $start);
     }
 
     /**
