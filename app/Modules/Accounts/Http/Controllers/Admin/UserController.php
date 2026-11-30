@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Accounts\Http\Requests\Admin\AssignRolesRequest;
 use App\Modules\Accounts\Http\Requests\Admin\UserIndexRequest;
 use App\Modules\Accounts\Http\Resources\UserResource;
+use App\Modules\Accounts\Repositories\Contracts\UserRepository;
 use App\Modules\Accounts\Services\TokenService;
 use App\Modules\Core\Domain\Enums\UserStatus;
 use App\Modules\Core\Models\User;
@@ -18,6 +19,7 @@ class UserController extends Controller
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly TokenService $tokens,
+        private readonly UserRepository $users,
     ) {}
 
     /**
@@ -28,24 +30,7 @@ class UserController extends Controller
     {
         $data = $request->validated();
 
-        $users = User::query()
-            ->with('roles')
-            ->when(
-                isset($data['q']),
-                fn ($query) => $query->where(function ($inner) use ($data): void {
-                    $term = '%'.$data['q'].'%';
-                    $inner->where('name', 'like', $term)
-                        ->orWhere('email', 'like', $term)
-                        ->orWhere('mobile', 'like', $term);
-                }),
-            )
-            ->when(isset($data['status']), fn ($query) => $query->where('status', $data['status']))
-            ->when(
-                isset($data['role']),
-                fn ($query) => $query->whereHas('roles', fn ($roles) => $roles->where('name', $data['role'])),
-            )
-            ->orderByDesc('id')
-            ->paginate($data['per_page'] ?? 20);
+        $users = $this->users->paginateForAdmin($data, $data['per_page'] ?? 20);
 
         return response()->json([
             'data' => UserResource::collection($users->items()),

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Accounts\Http\Middleware;
 
+use App\Modules\Accounts\Repositories\Contracts\UserRepository;
 use App\Modules\Core\Models\User;
 use Closure;
 use Illuminate\Http\Request;
@@ -20,6 +21,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureSessionIsCurrent
 {
+    public function __construct(private readonly UserRepository $users) {}
+
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
@@ -34,7 +37,7 @@ class EnsureSessionIsCurrent
             return response()->json(['message' => __('auth.unauthenticated')], 401);
         }
 
-        $currentVersion = (int) User::query()->whereKey($user->getKey())->value('token_version');
+        $currentVersion = $this->users->tokenVersion($user->getKey());
 
         if ($tokenVersion !== $currentVersion) {
             return response()->json(['message' => __('auth.session_ended')], 401);

@@ -5,6 +5,7 @@ namespace App\Modules\Accounts\Actions;
 use App\Modules\Accounts\Domain\Enums\GrantStatus;
 use App\Modules\Accounts\Jobs\RunFreeGrant;
 use App\Modules\Accounts\Models\FreeGrant;
+use App\Modules\Accounts\Repositories\Contracts\UserRepository;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Validation\ValidationException;
@@ -18,6 +19,7 @@ class StartFreeGrant
 {
     public function __construct(
         private readonly AuditLogger $audit,
+        private readonly UserRepository $users,
     ) {}
 
     public function execute(User $admin, bool $force = false): FreeGrant
@@ -47,7 +49,7 @@ class StartFreeGrant
         $grant = FreeGrant::create([
             'granted_by' => $admin->getKey(),
             'status' => GrantStatus::Queued,
-            'total_users' => User::query()->count(),
+            'total_users' => $this->users->count(),
         ]);
 
         $this->audit->record('free.grant_started', $grant, [], [
