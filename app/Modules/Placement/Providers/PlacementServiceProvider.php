@@ -2,6 +2,7 @@
 
 namespace App\Modules\Placement\Providers;
 
+use App\Modules\Core\Support\LoadsModuleRoutes;
 use App\Modules\Placement\Console\RotateCategoryQueue;
 use App\Modules\Placement\Console\SyncCategoryQueue;
 use Illuminate\Support\ServiceProvider;
@@ -13,6 +14,8 @@ use Illuminate\Support\ServiceProvider;
  */
 class PlacementServiceProvider extends ServiceProvider
 {
+    use LoadsModuleRoutes;
+
     public function register(): void
     {
         //
@@ -20,6 +23,7 @@ class PlacementServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadModuleRoutes(__DIR__.'/../Routes/api.php');
         if ($this->app->runningInConsole()) {
             $this->commands([
                 RotateCategoryQueue::class,

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Reviews\Providers;
 
+use App\Modules\Core\Support\LoadsModuleRoutes;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -10,6 +11,8 @@ use Illuminate\Support\ServiceProvider;
  */
 class ReviewsServiceProvider extends ServiceProvider
 {
+    use LoadsModuleRoutes;
+
     public function register(): void
     {
         //
@@ -17,6 +20,6 @@ class ReviewsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        $this->loadModuleRoutes(__DIR__.'/../Routes/api.php');
     }
 }

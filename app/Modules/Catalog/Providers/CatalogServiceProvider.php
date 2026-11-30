@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Providers;
 
+use App\Modules\Core\Support\LoadsModuleRoutes;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -11,6 +12,8 @@ use Illuminate\Support\ServiceProvider;
  */
 class CatalogServiceProvider extends ServiceProvider
 {
+    use LoadsModuleRoutes;
+
     public function register(): void
     {
         //
@@ -18,6 +21,6 @@ class CatalogServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        $this->loadModuleRoutes(__DIR__.'/../Routes/api.php');
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Providers;
 
 use App\Modules\Core\Console\CheckConfiguration;
+use App\Modules\Core\Support\LoadsModuleRoutes;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\ServiceProvider;
 
@@ -13,6 +14,8 @@ use Illuminate\Support\ServiceProvider;
  */
 class CoreServiceProvider extends ServiceProvider
 {
+    use LoadsModuleRoutes;
+
     public function register(): void
     {
         //
@@ -20,6 +23,7 @@ class CoreServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadModuleRoutes(__DIR__.'/../Routes/api.php');
         // Laravel only auto-discovers commands under app/Console/Commands, and
         // the deployment check now lives with the settings it checks.
         if ($this->app->runningInConsole()) {

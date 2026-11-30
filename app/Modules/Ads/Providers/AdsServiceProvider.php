@@ -6,6 +6,7 @@ use App\Modules\Ads\Console\ExpireAds;
 use App\Modules\Ads\Console\PurgeDeletedAds;
 use App\Modules\Ads\Repositories\Contracts\AdRepository;
 use App\Modules\Ads\Repositories\Eloquent\EloquentAdRepository;
+use App\Modules\Core\Support\LoadsModuleRoutes;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -15,6 +16,8 @@ use Illuminate\Support\ServiceProvider;
  */
 class AdsServiceProvider extends ServiceProvider
 {
+    use LoadsModuleRoutes;
+
     public function register(): void
     {
         // The ad queries live behind one contract, so a caller states what it
@@ -25,6 +28,7 @@ class AdsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadModuleRoutes(__DIR__.'/../Routes/api.php');
         // The scheduled work that keeps ads honest lives with the module that
         // owns the ads, so it is registered here rather than auto-discovered
         // from app/Console/Commands.
