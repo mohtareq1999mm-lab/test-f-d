@@ -10,14 +10,15 @@ import { Alert, Button, Card, Field, Input, Select, Textarea } from './ui';
 
 type Values = Record<string, unknown>;
 
-function flattenCategories(categories: Category[], depth = 0): Array<{ id: number; label: string; restricted: boolean }> {
+function flattenCategories(categories: Category[], depth = 0, rootSlug = ''): Array<{ id: number; label: string; restricted: boolean; slug: string }> {
   return categories.flatMap((category) => [
     {
       id: category.id,
       label: `${'— '.repeat(depth)}${localized(category.name, 'ar')}`,
       restricted: category.is_restricted,
+      slug: rootSlug || category.slug,
     },
-    ...flattenCategories(category.children ?? [], depth + 1),
+    ...flattenCategories(category.children ?? [], depth + 1, rootSlug || category.slug),
   ]);
 }
 
@@ -527,12 +528,15 @@ export default function AdForm({
         <p className="text-xs text-muted">{t.previewHint}</p>
         <div className="w-full max-w-xs overflow-hidden rounded-3xl border border-line/70 bg-card shadow-(--shadow-soft)">
           <div className="relative aspect-4/3 bg-surface">
-            {previewImage === null ? (
-              <div className="flex h-full items-center justify-center text-sm text-muted">{t.brand}</div>
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={previewImage} alt="" className="h-full w-full object-cover" />
-            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={previewImage ?? (selectedCategory ? `/categories/${selectedCategory.slug}.jpg` : '/categories/default.svg')}
+              alt=""
+              className="h-full w-full object-cover"
+              onError={(event) => {
+                event.currentTarget.src = '/categories/default.svg';
+              }}
+            />
             <span className="absolute bottom-3 start-3 rounded-xl bg-white px-3 py-1 font-display text-base font-bold text-ink shadow-md">
               {formatPrice(values[String(form?.fields.find((field) => field.key === 'price')?.id ?? '')] as string | number | undefined, locale) ?? t.negotiable}
             </span>
