@@ -38,8 +38,7 @@ FRONTEND_URL=http://localhost:3000
 
 ```bash
 touch database/demo.sqlite
-php artisan migrate
-php artisan db:seed --class=DemoSeeder   # بيانات عربية واقعية
+php artisan migrate --seed               # أمر واحد: البيانات الأساسية + بيانات تجريبية كاملة (راجع docs/seeding.md)
 php artisan storage:link
 php artisan serve                        # http://localhost:8000
 ```
@@ -55,6 +54,7 @@ php artisan serve                        # http://localhost:8000
 | معلن | `ahmed@4deal.test` (وكمان `sara@`, `karim@`, `hala@`) |
 
 الـDemoSeeder بيرفض يشتغل في production، ولو اتشغّل مرتين مش بيكرر البيانات.
+في production الأمر `migrate --seed` بيحمّل البيانات الأساسية بس (أدوار، إعدادات، أنواع الحقول، المحافظات، أسباب البلاغ، الصفحات القانونية، الهوم، وأول أدمن من `SEED_ADMIN_EMAIL` و`SEED_ADMIN_PASSWORD`). للبيانات الأساسية بس في أي بيئة: `SEED_DEMO=false`.
 
 ## الإنتاج
 
