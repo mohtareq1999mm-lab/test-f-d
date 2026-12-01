@@ -2,26 +2,21 @@
 
 namespace Database\Seeders;
 
-use App\Modules\Accounts\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Ads\Models\Ad;
 use App\Modules\Ads\Models\AdContactEvent;
 use App\Modules\Ads\Notifications\AdApproved;
 use App\Modules\Ads\Services\AdService;
-use App\Modules\Catalog\Database\Seeders\FieldTypesSeeder;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\FieldType;
 use App\Modules\Catalog\Models\Location;
 use App\Modules\Catalog\Services\CategoryService;
 use App\Modules\Content\Services\PageService;
-use App\Modules\Core\Database\Seeders\SettingsSeeder;
 use App\Modules\Core\Domain\Enums\UserStatus;
 use App\Modules\Core\Models\User;
 use App\Modules\Coupons\Services\CouponBatchService;
 use App\Modules\Coupons\Services\PartnerService;
-use App\Modules\Packages\Domain\Enums\SubscriptionSource;
 use App\Modules\Packages\Models\Package;
 use App\Modules\Packages\Services\PackageService;
-use App\Modules\Packages\Services\SubscriptionService;
 use App\Modules\Payments\Services\PaymentMethodService;
 use App\Modules\Placement\Models\HomeSection;
 use App\Modules\Reviews\Models\ReportReason;
@@ -52,20 +47,29 @@ class DemoSeeder extends Seeder
             throw new RuntimeException('The demo seeder never runs in production.');
         }
 
-        $this->call([RolesAndPermissionsSeeder::class, FieldTypesSeeder::class, SettingsSeeder::class]);
+        $this->call(BaseSeeder::class);
 
-        if (User::query()->where('email', self::ADMIN_EMAIL)->exists()) {
+        if (User::query()->where('email', 'ahmed@4deal.test')->exists()) {
             $this->command?->info('Demo data already there.');
 
             return;
         }
 
+        // Jobs (the free-place renewal, the placement queue) run right here, so
+        // the demo is complete even when no queue worker is running.
+        $queue = config('queue.default');
+        config(['queue.default' => 'sync']);
+
         DB::transaction(function (): void {
-            $admin = $this->user('محمد طارق', self::ADMIN_EMAIL, '+201000000001', 'القاهرة');
-            $admin->assignRole('super-admin');
+            $admin = User::query()->role('super-admin', 'api')->orderBy('id')->first()
+                ?? $this->user('محمد طارق', self::ADMIN_EMAIL, '+201000000001', 'القاهرة');
+            $admin->hasRole('super-admin') || $admin->assignRole('super-admin');
 
             $moderator = $this->user('منى السيد', 'moderator@4deal.test', '+201000000002', 'الجيزة');
             $moderator->assignRole('moderator');
+
+            $editor = $this->user('ليلى حسام', 'editor@4deal.test', '+201000000003', 'القاهرة');
+            $editor->assignRole('content-editor');
 
             $people = [
                 $this->user('أحمد حسن', 'ahmed@4deal.test', '+201001112221', 'مدينة نصر'),
@@ -86,29 +90,25 @@ class DemoSeeder extends Seeder
                 $people[] = $this->user($name, $prefix.'@4deal.test', '+2010011123'.str_pad((string) (10 + $index), 2, '0', STR_PAD_LEFT), DemoCatalog::AREAS[$index % count(DemoCatalog::AREAS)]);
             }
 
-            $locations = $this->locations();
-            $categories = $this->categories($admin);
-            $packages = $this->packages($admin);
+            // A suspended and a not yet verified account, so the admin user list shows every state.
+            User::factory()->suspended()->create(['name' => 'حساب موقوف', 'email' => 'suspended@4deal.test', 'mobile' => '+201001119901', 'area' => 'القاهرة']);
+            User::factory()->unverified()->create(['name' => 'حساب جديد', 'email' => 'new@4deal.test', 'mobile' => '+201001119902', 'area' => 'الجيزة']);
 
-            // Ahmed is a subscriber: a Pro subscription that is already running.
-            $subscription = app(SubscriptionService::class)->create($people[0], $packages['pro'], SubscriptionSource::Payment, null, null, null);
-            app(SubscriptionService::class)->start($subscription->refresh());
+            $locations = Location::query()->get()->keyBy('slug')->all();
+            $categories = $this->categories($admin);
+            $this->packages($admin, $categories);
+            $this->payments($admin);
+            app(DemoBillingSeeder::class)->setContainer(app())->run();
 
             $this->ads($admin, $people, $categories, $locations);
             $this->homeSections();
-            $this->reportReasons();
             $this->pages($admin);
             $this->notifications();
-            $this->payments($admin);
             $this->reviewsAndReports($people, $admin);
+            app(DemoActivitySeeder::class)->setContainer(app())->run();
         });
 
-        // Ahmed's Corolla is paid for by his Pro subscription, so it takes a place
-        // in the cars queue.
-        DB::table('ads')->where('id', 1)->update([
-            'funding_source' => 'package',
-            'subscription_id' => DB::table('subscriptions')->value('id'),
-        ]);
+        config(['queue.default' => $queue]);
 
         // Paid ads join their category queue, so the admin placement screen has rows.
         Artisan::call('queue:sync');
@@ -189,17 +189,50 @@ class DemoSeeder extends Seeder
             'account_number' => '4deal@instapay',
         ], $admin);
 
-        $partner = app(PartnerService::class)->create(['name' => ['ar' => 'شريك تجريبي', 'en' => 'Demo partner']], $admin);
+        $methods->create([
+            'name' => ['ar' => 'تحويل بنكي', 'en' => 'Bank transfer'],
+            'instructions' => ['ar' => 'حوّل على الحساب البنكي واكتب اسمك في الملاحظات.', 'en' => 'Transfer to the bank account and put your name in the note.'],
+            'account_number' => 'EG380019000500000000263180002',
+            'is_enabled' => false,
+        ], $admin);
 
-        app(CouponBatchService::class)->create([
-            'partner_id' => $partner->getKey(),
+        $partners = app(PartnerService::class);
+        $batches = app(CouponBatchService::class);
+        $packageIds = Package::query()->whereIn('slug', ['standard', 'pro', 'premium'])->pluck('id')->all();
+
+        $batches->create([
+            'partner_id' => $partners->create(['name' => ['ar' => 'شريك تجريبي', 'en' => 'Demo partner']], $admin)->getKey(),
             'name' => 'خصم الافتتاح',
-            'quantity' => 3,
+            'quantity' => 8,
             'prefix' => 'OPEN',
             'discount_type' => 'percent',
             'discount_value' => 20,
             'starts_at' => now()->subDay()->toDateString(),
             'ends_at' => now()->addMonths(3)->toDateString(),
+            'package_ids' => $packageIds,
+        ], $admin);
+
+        $batches->create([
+            'partner_id' => $partners->create(['name' => ['ar' => 'مدرسة الإعلان', 'en' => 'Ad Academy']], $admin)->getKey(),
+            'name' => 'خصم ثابت 50 جنيه',
+            'quantity' => 5,
+            'prefix' => 'SAVE',
+            'discount_type' => 'fixed',
+            'discount_value' => 50,
+            'starts_at' => now()->subWeek()->toDateString(),
+            'ends_at' => now()->addMonths(6)->toDateString(),
+            'total_uses' => 20,
+        ], $admin);
+
+        $batches->create([
+            'partner_id' => $partners->create(['name' => ['ar' => 'حملة رمضان', 'en' => 'Ramadan campaign']], $admin)->getKey(),
+            'name' => 'حملة منتهية',
+            'quantity' => 3,
+            'prefix' => 'OLD',
+            'discount_type' => 'percent',
+            'discount_value' => 30,
+            'starts_at' => now()->subMonths(4)->toDateString(),
+            'ends_at' => now()->subMonth()->toDateString(),
         ], $admin);
     }
 
@@ -221,72 +254,27 @@ class DemoSeeder extends Seeder
 
     private function pages(User $admin): void
     {
-        $service = app(PageService::class);
-
-        $pages = [
-            ['about', 'page', 'عن المنصة', 'About',
-                "4-DEAL منصة إعلانات مبوبة بتجمع البائع والمشتري في مكان واحد، من غير عمولة على التواصل.\n\nبدأنا عشان نخلي البيع والشراء أسهل وأأمن: كل إعلان بيتراجع قبل ما يظهر، وأرقام التواصل بتظهر للمستخدم المسجّل بس.\n\nبتلاقي عندنا سيارات وعقارات وإلكترونيات وأثاث وأزياء ووظائف وخدمات في كل المحافظات، وتقدر تنشر إعلانك مجانًا في دقايق.",
-                "4-DEAL is a classifieds platform that puts buyers and sellers in one place, with no commission on contact.\n\nEvery ad is reviewed before it shows, and contact numbers are shown to signed-in users only.\n\nFind cars, property, electronics, furniture, fashion, jobs and services across Egypt, and post your own ad for free in minutes.", true],
-            ['terms', 'terms', 'الشروط والأحكام', 'Terms',
-                "باستخدامك المنصة بتوافق على الشروط دي:\n\n1. إنت مسؤول عن صحة بيانات إعلانك وصوره.\n2. ممنوع نشر سلع أو خدمات مخالفة للقانون.\n3. التعامل المالي بينك وبين المشتري مباشر، والمنصة مش طرف فيه.\n4. من حقنا نرفض أو نوقف أي إعلان مخالف.\n5. الإعلان المجاني بيخضع للحد المسموح لكل مستخدم، والباقات بتزود الحد وبتدي أولوية في الظهور.",
-                "By using the platform you agree to these terms:\n\n1. You are responsible for the accuracy of your ad and its photos.\n2. Illegal goods or services are not allowed.\n3. Payment is between you and the buyer. The platform is not a party to it.\n4. We may reject or pause any ad that breaks the rules.\n5. Free ads follow the per-user allowance. Packages raise the limit and add placement.", true],
-            ['privacy', 'privacy', 'سياسة الخصوصية', 'Privacy',
-                "بنحترم خصوصيتك:\n\n- بنحتفظ بأرقام التواصل ومبنعرضهاش غير للمستخدم المسجّل.\n- مبنبيعش بياناتك لأي طرف.\n- بنستخدم بيانات الحساب بس لتشغيل الخدمة وإرسال التنبيهات.\n- تقدر تطلب تعديل بياناتك من صفحة حسابي في أي وقت.",
-                "We respect your privacy:\n\n- Contact numbers are shown to signed-in users only.\n- We never sell your data.\n- Account data is used only to run the service and send notifications.\n- You can edit your data from your account page at any time.", true],
-            ['help', 'page', 'مركز المساعدة', 'Help center',
-                "إزاي أنشر إعلان؟\nسجّل دخولك واضغط انشر إعلان، اختار القسم وأضف الصور والتفاصيل وابعته للمراجعة. بيظهر بعد الموافقة.\n\nليه إعلاني لسه مظهرش؟\nكل إعلان بيتراجع قبل النشر. لو اترفض هتلاقي السبب في تنبيهاتك وتقدر تعدّله وتبعته تاني.\n\nإزاي أزود عدد إعلاناتي؟\nمن صفحة الباقات اختار الباقة المناسبة وابعت طلب الدفع.\n\nإزاي أبلّغ عن إعلان مشبوه؟\nمن صفحة الإعلان اضغط بلّغ عن الإعلان واكتب السبب.",
-                "How do I post an ad?\nSign in, press Post an ad, pick a category, add photos and details, then send it for review. It shows after approval.\n\nWhy is my ad not visible yet?\nEvery ad is reviewed first. If it is rejected, the reason is in your notifications and you can edit and resend it.\n\nHow do I get more ads?\nChoose a package on the packages page and send a payment request.\n\nHow do I report a suspicious ad?\nOpen the ad and press Report this ad.", true],
-            ['safety', 'page', 'نصائح الأمان', 'Safety tips',
-                "- قابل البائع في مكان عام ومعاينة المنتج قبل الدفع.\n- متحوّلش فلوس مقدمًا لشخص متعرفوش.\n- اتأكد من أوراق السيارة أو العقار قبل أي اتفاق.\n- لو السعر أقل بكتير من السوق، خد بالك.\n- بلّغنا عن أي إعلان مشبوه من صفحة الإعلان.",
-                "- Meet the seller in a public place and inspect the item before paying.\n- Do not send money in advance to someone you do not know.\n- Check the papers of a car or property before any deal.\n- Be careful when a price is far below the market.\n- Report any suspicious ad from its page.", true],
-            ['draft-offer', 'page', 'صفحة مسودة', 'Draft page', 'لسه ما اتنشرتش.', 'Not published yet.', false],
-        ];
-
-        foreach ($pages as [$slug, $type, $titleAr, $titleEn, $bodyAr, $bodyEn, $published]) {
-            $service->create([
-                'slug' => $slug,
-                'type' => $type,
-                'title' => ['ar' => $titleAr, 'en' => $titleEn],
-                'body' => ['ar' => $bodyAr, 'en' => $bodyEn],
-                'is_published' => $published,
-            ], $admin);
-        }
-    }
-
-    private function reportReasons(): void
-    {
-        $reasons = [
-            ['إعلان مضلل أو سعر غير حقيقي', 'Misleading ad or fake price'],
-            ['محتوى مخالف أو غير لائق', 'Inappropriate content'],
-            ['إعلان مكرر', 'Duplicate ad'],
-            ['اشتباه في احتيال', 'Suspected fraud'],
-        ];
-
-        foreach ($reasons as $position => [$ar, $en]) {
-            ReportReason::create(['name' => ['ar' => $ar, 'en' => $en], 'position' => $position + 1, 'is_active' => true]);
-        }
+        // The real pages (about, terms, privacy, help, safety) come from the base seeder. This one is a draft the public must not see.
+        app(PageService::class)->create([
+            'slug' => 'draft-offer',
+            'type' => 'page',
+            'title' => ['ar' => 'صفحة مسودة', 'en' => 'Draft page'],
+            'body' => ['ar' => 'لسه ما اتنشرتش.', 'en' => 'Not published yet.'],
+            'is_published' => false,
+        ], $admin);
     }
 
     private function homeSections(): void
     {
-        $sections = [
-            ['banner', ['ar' => 'بيع واشتري بسهولة', 'en' => 'Buy and sell with ease'], ['ar' => 'آلاف الإعلانات في مكان واحد، انشر إعلانك مجانًا.', 'en' => 'Thousands of ads in one place. Post yours for free.']],
-            ['categories', ['ar' => 'تصفح الأقسام', 'en' => 'Browse categories'], null],
-            ['ads_slider', ['ar' => 'إعلانات مميزة', 'en' => 'Featured ads'], null],
-            ['text_block', ['ar' => 'ليه 4-DEAL؟', 'en' => 'Why 4-DEAL?'], ['ar' => 'منصة عربية بسيطة، التواصل مباشر مع المعلن من غير وسيط.', 'en' => 'A simple Arabic-first marketplace. Talk to the seller directly.']],
-        ];
+        // The four default sections come from the base seeder. Here: a banner picture, and one hidden section on purpose (the home page must not show it).
+        $banner = HomeSection::query()->where('type', 'banner')->first();
 
-        foreach ($sections as $position => [$type, $title, $body]) {
-            HomeSection::create([
-                'type' => $type,
-                'position' => $position + 1,
-                'is_visible' => true,
-                'title' => $title,
-                'body' => $body,
-            ]);
+        if ($banner !== null && $banner->getMedia(HomeSection::COLLECTION_IMAGE)->isEmpty()) {
+            $path = tempnam(sys_get_temp_dir(), 'banner').'.jpg';
+            copy(__DIR__.'/photos/banner.jpg', $path);
+            $banner->addMedia(new UploadedFile($path, 'banner.jpg', 'image/jpeg', null, true))->toMediaCollection(HomeSection::COLLECTION_IMAGE);
         }
 
-        // Hidden on purpose: the home page must not show it.
         HomeSection::create([
             'type' => 'text_block',
             'position' => 5,
@@ -309,35 +297,6 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * @return array<string, Location>
-     */
-    private function locations(): array
-    {
-        $tree = [
-            'cairo' => ['القاهرة', 'Cairo', ['nasr-city' => ['مدينة نصر', 'Nasr City'], 'maadi' => ['المعادي', 'Maadi'], 'heliopolis' => ['مصر الجديدة', 'Heliopolis'], 'new-cairo' => ['القاهرة الجديدة', 'New Cairo']]],
-            'giza' => ['الجيزة', 'Giza', ['dokki' => ['الدقي', 'Dokki'], 'haram' => ['الهرم', 'Haram'], 'sheikh-zayed' => ['الشيخ زايد', 'Sheikh Zayed']]],
-            'alexandria' => ['الإسكندرية', 'Alexandria', ['smouha' => ['سموحة', 'Smouha'], 'miami' => ['ميامي', 'Miami'], 'sidi-gaber' => ['سيدي جابر', 'Sidi Gaber']]],
-        ];
-
-        $made = [];
-
-        foreach ($tree as $slug => [$ar, $en, $children]) {
-            $parent = Location::create(['name' => ['ar' => $ar, 'en' => $en], 'slug' => $slug]);
-            $made[$slug] = $parent;
-
-            foreach ($children as $childSlug => [$childAr, $childEn]) {
-                $made[$childSlug] = Location::create([
-                    'parent_id' => $parent->getKey(),
-                    'name' => ['ar' => $childAr, 'en' => $childEn],
-                    'slug' => $childSlug,
-                ]);
-            }
-        }
-
-        return $made;
-    }
-
-    /**
      * @return array<string, Category>
      */
     private function categories(User $admin): array
@@ -350,12 +309,15 @@ class DemoSeeder extends Seeder
                 ['price', 'number', 'السعر', 'Price', true, true],
                 ['year', 'number', 'سنة الصنع', 'Year', false, true],
                 ['gear', 'single_choice', 'ناقل الحركة', 'Gear', false, true],
+                ['color', 'color', 'اللون', 'Color', false, false],
+                ['features', 'multiple_choice', 'المواصفات', 'Features', false, false],
             ]],
             'real-estate' => ['عقارات', 'Real estate', [
                 ['title_deed', 'short_text', 'نوع العقار', 'Property type', true, false],
                 ['price', 'number', 'السعر', 'Price', true, true],
                 ['rooms', 'number', 'عدد الغرف', 'Rooms', false, true],
                 ['furnished', 'yes_no', 'مفروش', 'Furnished', false, true],
+                ['available_from', 'date', 'متاح من', 'Available from', false, false],
             ]],
             'electronics' => ['إلكترونيات', 'Electronics', [
                 ['brand', 'short_text', 'الماركة', 'Brand', true, false],
@@ -379,6 +341,7 @@ class DemoSeeder extends Seeder
             'services' => ['خدمات', 'Services', [
                 ['service', 'short_text', 'نوع الخدمة', 'Service', true, false],
                 ['price', 'number', 'السعر', 'Price', true, true],
+                ['details', 'long_text', 'تفاصيل الخدمة', 'Service details', false, false],
             ]],
         ];
 
@@ -397,9 +360,13 @@ class DemoSeeder extends Seeder
                     'position' => $position + 2,
                 ]);
 
-                if ($key === 'gear') {
-                    $field->options()->create(['value' => 'automatic', 'name' => ['ar' => 'أوتوماتيك', 'en' => 'Automatic']]);
-                    $field->options()->create(['value' => 'manual', 'name' => ['ar' => 'مانيوال', 'en' => 'Manual']]);
+                $options = [
+                    'gear' => [['automatic', 'أوتوماتيك', 'Automatic'], ['manual', 'مانيوال', 'Manual']],
+                    'features' => [['sunroof', 'فتحة سقف', 'Sunroof'], ['camera', 'كاميرا خلفية', 'Rear camera'], ['leather', 'فرش جلد', 'Leather seats'], ['abs', 'فرامل ABS', 'ABS brakes']],
+                ][$key] ?? [];
+
+                foreach ($options as [$value, $optionAr, $optionEn]) {
+                    $field->options()->create(['value' => $value, 'name' => ['ar' => $optionAr, 'en' => $optionEn]]);
                 }
             }
 
@@ -410,30 +377,37 @@ class DemoSeeder extends Seeder
     }
 
     /**
+     * @param  array<string, Category>  $categories
      * @return array<string, Package>
      */
-    private function packages(User $admin): array
+    private function packages(User $admin, array $categories): array
     {
         $service = app(PackageService::class);
 
-        return [
-            'basic' => $service->create([
-                'name' => ['ar' => 'الباقة الأساسية', 'en' => 'Basic'],
-                'price' => 150,
-                'ads_count' => 3,
-                'period_days' => 30,
-                'home_ads_count' => 0,
-                'top_of_category' => false,
-            ], $admin),
-            'pro' => $service->create([
-                'name' => ['ar' => 'الباقة المميزة', 'en' => 'Pro'],
-                'price' => 500,
-                'ads_count' => 10,
-                'period_days' => 30,
-                'home_ads_count' => 2,
-                'top_of_category' => true,
-            ], $admin),
+        $make = fn (string $slug, string $ar, string $en, int $price, int $ads, int $days, int $home, bool $top, bool $related, bool $active, array $categoryIds) => $service->create([
+            'slug' => $slug,
+            'name' => ['ar' => $ar, 'en' => $en],
+            'price' => $price,
+            'ads_count' => $ads,
+            'period_days' => $days,
+            'home_ads_count' => $home,
+            'top_of_category' => $top,
+            'related_ads' => $related,
+            'is_active' => $active,
+            'category_ids' => $categoryIds,
+        ], $admin);
+
+        $some = [$categories['cars']->getKey(), $categories['real-estate']->getKey(), $categories['electronics']->getKey()];
+
+        $packages = [
+            'basic' => $make('basic', 'الباقة الأساسية', 'Basic', 150, 3, 30, 0, false, false, true, []),
+            'standard' => $make('standard', 'الباقة القياسية', 'Standard', 300, 6, 30, 1, false, true, true, $some),
+            'pro' => $make('pro', 'الباقة المميزة', 'Pro', 500, 10, 30, 2, true, true, true, $some),
+            'premium' => $make('premium', 'الباقة الذهبية', 'Premium', 1200, 30, 90, 5, true, true, true, array_map(fn (Category $category) => $category->getKey(), array_values($categories))),
+            'legacy' => $make('legacy', 'باقة قديمة', 'Legacy', 99, 1, 15, 0, false, false, false, []),
         ];
+
+        return $packages;
     }
 
     /**
@@ -445,12 +419,16 @@ class DemoSeeder extends Seeder
     {
         $ads = app(AdService::class);
 
+        // Ahmed (Pro), Karim (Premium) and Yasser (Basic) paid for a package, so their first live ads use it. Sara's
+        // Standard package is paid but still waiting for its first ad, so it shows as approved and not started.
+        $quota = [0 => 6, 2 => 12, 4 => 3];
+
         // [owner index, category, location, title ar, title en, description, answers by key, state]
         $rows = [
-            [0, 'cars', 'nasr-city', 'تويوتا كورولا 2020 فبريكا بالكامل', 'Toyota Corolla 2020, all original', 'عربية بحالة ممتازة، أول مالك، صيانة دورية في التوكيل، رخصة سارية لسنة كاملة.', ['model' => 'كورولا', 'price' => 685000, 'year' => 2020, 'gear' => 'automatic'], 'live'],
+            [0, 'cars', 'nasr-city', 'تويوتا كورولا 2020 فبريكا بالكامل', 'Toyota Corolla 2020, all original', 'عربية بحالة ممتازة، أول مالك، صيانة دورية في التوكيل، رخصة سارية لسنة كاملة.', ['model' => 'كورولا', 'price' => 685000, 'year' => 2020, 'gear' => 'automatic', 'color' => '#c0c0c0', 'features' => ['sunroof', 'camera', 'abs']], 'live'],
             [1, 'cars', 'smouha', 'هيونداي النترا 2018 مانيوال', 'Hyundai Elantra 2018, manual', 'السيارة نضيفة جدًا ومتفصلة بالدهانات الأصلية، فتحة سقف وكاميرا خلفية.', ['model' => 'النترا', 'price' => 410000, 'year' => 2018, 'gear' => 'manual'], 'live'],
-            [2, 'cars', 'dokki', 'كيا سبورتاج 2022 زيرو', 'Kia Sportage 2022, like new', 'استخدام شخصي، ماشية 18 ألف كيلو فقط، ضمان ساري.', ['model' => 'سبورتاج', 'price' => 1150000, 'year' => 2022, 'gear' => 'automatic'], 'live'],
-            [0, 'real-estate', 'maadi', 'شقة 3 غرف للإيجار في المعادي', '3 bedroom flat for rent in Maadi', 'شقة هادئة في شارع 9، الدور الرابع بأسانسير، قريبة من المترو والمدارس.', ['title_deed' => 'شقة', 'price' => 14000, 'rooms' => 3, 'furnished' => true], 'live'],
+            [2, 'cars', 'dokki', 'كيا سبورتاج 2022 زيرو', 'Kia Sportage 2022, like new', 'استخدام شخصي، ماشية 18 ألف كيلو فقط، ضمان ساري.', ['model' => 'سبورتاج', 'price' => 1150000, 'year' => 2022, 'gear' => 'automatic', 'color' => '#1f2a44', 'features' => ['sunroof', 'leather']], 'live'],
+            [0, 'real-estate', 'maadi', 'شقة 3 غرف للإيجار في المعادي', '3 bedroom flat for rent in Maadi', 'شقة هادئة في شارع 9، الدور الرابع بأسانسير، قريبة من المترو والمدارس.', ['title_deed' => 'شقة', 'price' => 14000, 'rooms' => 3, 'furnished' => true, 'available_from' => now()->addWeeks(2)->toDateString()], 'live'],
             [3, 'real-estate', 'haram', 'شقة للبيع 150 متر بالهرم', 'Flat for sale in Haram, 150 m²', 'تشطيب سوبر لوكس، ناصية، على شارع رئيسي، تقسيط على 5 سنين.', ['title_deed' => 'شقة', 'price' => 2100000, 'rooms' => 3, 'furnished' => false], 'live'],
             [1, 'real-estate', 'miami', 'استوديو مفروش قريب من البحر', 'Furnished studio near the sea', 'استوديو مفروش بالكامل، إيجار شهري، الفاتورة شاملة النت والمياه.', ['title_deed' => 'استوديو', 'price' => 7500, 'rooms' => 1, 'furnished' => true], 'live'],
             [2, 'electronics', 'heliopolis', 'آيفون 14 برو 256 جيجا', 'iPhone 14 Pro 256 GB', 'الجهاز بحالة الزيرو، متفتحش، معاه العلبة والشاحن والضمان.', ['brand' => 'أبل', 'price' => 52000, 'used' => true], 'live'],
@@ -483,7 +461,7 @@ class DemoSeeder extends Seeder
             [9, 'jobs', 'smouha', 'مصمم جرافيك دوام جزئي', 'Part-time graphic designer', 'مطلوب مصمم بيشتغل على فوتوشوب وإليستريتور.', ['company' => 'استوديو بكسل', 'price' => 7000], 'live'],
             [10, 'services', 'maadi', 'سباك وكهربائي صيانة منازل', 'Plumber and electrician', 'أعمال صيانة وتأسيس، خدمة 24 ساعة وضمان على الشغل.', ['service' => 'صيانة منزلية', 'price' => 250], 'live'],
             [11, 'services', 'dokki', 'نقل أثاث مع فك وتركيب', 'Furniture moving with assembly', 'سيارات نقل مجهزة وعمال محترفين، معاينة مجانية.', ['service' => 'نقل أثاث', 'price' => 1800], 'live'],
-            [4, 'services', 'haram', 'دروس خصوصية رياضيات', 'Private maths lessons', 'مدرس خبرة 10 سنين، ثانوية عامة ودولي.', ['service' => 'دروس خصوصية', 'price' => 200], 'live'],
+            [4, 'services', 'haram', 'دروس خصوصية رياضيات', 'Private maths lessons', 'مدرس خبرة 10 سنين، ثانوية عامة ودولي.', ['service' => 'دروس خصوصية', 'price' => 200, 'details' => 'حصص فردية أو مجموعات صغيرة، أونلاين أو في البيت، مع متابعة أسبوعية لولي الأمر.'], 'live'],
             [5, 'services', 'new-cairo', 'تصوير مناسبات وأفراح', 'Event photography', 'تصوير فوتوغرافي وفيديو، ألبوم وفلاشة مع الباقة.', ['service' => 'تصوير', 'price' => 6500], 'live'],
         ];
 
@@ -507,9 +485,11 @@ class DemoSeeder extends Seeder
                 'fields' => $fields,
                 'contact_whatsapp' => true,
                 'whatsapp_number' => '+2010011122'.str_pad((string) (20 + $owner), 2, '0', STR_PAD_LEFT),
+                ...($state === 'live' && ($quota[$owner] ?? 0) > 0 ? ['funding' => 'package'] : []),
             ], ['images' => $this->images($titleEn, $slug)]);
 
             if ($state === 'live') {
+                $quota[$owner] = ($quota[$owner] ?? 0) - 1;
                 $ads->approve($ad->refresh(), $admin);
             } elseif ($state === 'rejected') {
                 $ads->reject($ad->refresh(), $admin, 'الصور مش واضحة، ارفع صور أحسن للمحل من الداخل والخارج.');

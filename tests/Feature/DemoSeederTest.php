@@ -13,16 +13,16 @@ it('fills the platform with Arabic demo data and can run twice', function () {
 
     expect(User::query()->where('email', DemoSeeder::ADMIN_EMAIL)->count())->toBe(1)
         ->and(Category::query()->count())->toBe(7)
-        ->and(Ad::query()->where('status', AdStatus::Live)->count())->toBe(101)
+        ->and(Ad::query()->where('status', AdStatus::Live)->count())->toBe(94)
         ->and(Ad::query()->where('status', AdStatus::Pending)->count())->toBe(2)
         ->and(Ad::query()->where('status', AdStatus::Rejected)->count())->toBe(1);
 
     $this->getJson('/api/v1/home')->assertOk()->assertJsonCount(4, 'data');
-    expect(Subscription::query()->where('status', 'active')->count())->toBe(1);
+    expect(Subscription::query()->where('status', 'active')->count())->toBe(3);
 
     $this->getJson('/api/v1/pages/terms')->assertOk();
     $this->getJson('/api/v1/pages/draft-offer')->assertNotFound();
-    $this->getJson('/api/v1/report-reasons')->assertOk()->assertJsonCount(4, 'data');
+    $this->getJson('/api/v1/report-reasons')->assertOk()->assertJsonCount(5, 'data');
 
     $this->getJson('/api/v1/ads')->assertOk()->assertJsonCount(20, 'data');
 });
